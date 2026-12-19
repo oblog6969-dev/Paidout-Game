@@ -920,6 +920,7 @@ function RunView({ s, act, onMenu, sound, setSound }) {
     const onKeyDown = (event) => {
       const target = event.target;
       if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (quitAsk || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!/^[1-4]$/.test(event.key)) return;
       const index = Number(event.key) - 1;
       const ev = getEvent(s.event);
@@ -929,7 +930,7 @@ function RunView({ s, act, onMenu, sound, setSound }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [s.phase, s.event, s, c, act]);
+  }, [s.phase, s.event, s, c, act, quitAsk]);
   useEffect(() => { setPv(null); }, [s.phase, s.day, s.ap]);
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [s.log.length]);
   const tip = s.tips && TIPS[s.day] && (s.phase === "actions" || s.phase === "event");
