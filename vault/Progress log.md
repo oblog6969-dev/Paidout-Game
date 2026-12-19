@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [paid-out, log]
 ---
 # Progress log

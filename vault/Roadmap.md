@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [paid-out, plan]
 ---
 # Roadmap
@@ -19,9 +19,9 @@ Rules: the database URL never reaches the browser. Never commit secrets.
 
 ## v0.4 (from docs/plan-summary.md)
 - [x] Share button on ending (text record)
-- [ ] Record of 30 Days: story paragraph, hardest night, where the AP went
-- [ ] Number-key choices (1-4)
+- [x] Record of 30 Days: story paragraph, hardest night, where the AP went
+- [x] Number-key choices (1-4)
 - [ ] Story / Strategy toggle (arrows vs numbers)
 - [ ] Sourced fact on each event card (needs sources)
-- [ ] Pauses on days 5, 15, 25: "Would you have quit by now?"
+- [x] Pauses on days 5, 15, 25: "Would you have quit by now?"
 - [ ] Day 0 case file

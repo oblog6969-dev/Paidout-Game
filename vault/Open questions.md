@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [paid-out, questions]
 ---
 # Open questions

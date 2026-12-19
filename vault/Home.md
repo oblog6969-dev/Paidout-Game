@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [paid-out, home]
 ---
 # Paid Out: project vault
