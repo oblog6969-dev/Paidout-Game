@@ -7,3 +7,6 @@ Work ONLY in src/versions/v0.5. Another branch edits ACTIONS data, ActionCard an
 No new packages. Keep saves compatible.
 Done when: `npm run build` passes (if blocked say so).
 Result:
+Implemented a seven-step spotlight tour with Next/Back/Skip, touch buttons, keyboard navigation, focus containment, and lsg_tour_done persistence. First-visit tours start when the first action cards become available after the opening event; Replay tour is available on the title screen and in the run menu.
+Added a searchable, section-linked Wiki with all requested sections, an ACTIONS-generated action list, code-based thresholds, and no job pay amounts or ending tests. Added only guide hooks, target attributes and buttons to Game.tsx; save format and game rules are unchanged. Optional vault copy omitted.
+Validation blocked: npm run build was blocked by PowerShell's npm.ps1 execution policy; npm.cmd run build reached the build script but failed because tsc is unavailable (project dependencies are not installed). No packages installed. Build and browser behavior remain unverified; stopped as instructed.
