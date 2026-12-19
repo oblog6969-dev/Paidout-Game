@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "name": "paid-out",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Paid Out - Everyone gets paid. Few make it out.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.4"
+  }
+}

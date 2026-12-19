@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# secrets (never commit real keys)
+.env
+.env.*
+!.env.example
+
+# local Neon link (kept locally, not used yet)
+.neon
+
+# cleanup
+*.stale
+_to_delete/
+
+# editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# empty lock left by the skills tool
+skills-lock.json.lock
