@@ -15,3 +15,6 @@ tags: [paid-out, versions]
 3. Run `npm run build`.
 4. Commit, tag `v0.4`.
 5. Open `/?v=v0.4`. The last entry is the default.
+
+## v0.5 (latest, default)
+Copy of v0.4 with: effect-visibility dashboard switches, plain explanations in pop-ups, no future-pay hints, first-visit tour, in-game Wiki, animated Character. Folder `src/versions/v0.5/` (Game.tsx, Character.tsx, Tour.tsx, Wiki.tsx, admin/). Save key `lsg_v5_save`. Dashboard: `/?dev=1`.

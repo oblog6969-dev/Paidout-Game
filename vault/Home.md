@@ -13,3 +13,5 @@ tags: [paid-out, home]
 
 Repo: oblog6969-dev/Paidout-Game. Stack: Vite + React + TypeScript. Later: Neon (Postgres) + Vercel.
 Rule: never put secrets in this vault.
+
+Latest: v0.5 (see [[Versions]]). Dev dashboard: `/?dev=1`. In-game guide: Wiki button.

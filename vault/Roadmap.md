@@ -25,3 +25,13 @@ Rules: the database URL never reaches the browser. Never commit secrets.
 - [ ] Sourced fact on each event card (needs sources)
 - [x] Pauses on days 5, 15, 25: "Would you have quit by now?"
 - [x] Day 0 case file (share button on case file: not yet)
+
+## v0.5
+- [x] Dashboard: hide effect previews / result numbers (player instinct mode)
+- [x] Plain-language explanations in long-press pop-ups
+- [x] No future job pay shown (player ignorance is part of the design)
+- [x] First-visit tour + in-game Wiki
+- [x] Animated Character tied to stats and emotion
+- [ ] Per-stat hide list in the dashboard (skipped in v0.5)
+- [ ] Real temperatures (needs a sourced dataset per city, e.g. published climate averages)
+- [ ] Wiki copy in the vault; playtest tour on a real phone

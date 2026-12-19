@@ -11,6 +11,7 @@ import DevBanner from "./admin/DevBanner";
 import { useRunClock } from "./admin/useRunClock";
 import Tour from "./Tour";
 import Wiki from "./Wiki";
+import Character, { describeMood } from "./Character";
 
 /* ════════════════════════ 1) DATA ════════════════════════ */
 
@@ -605,7 +606,7 @@ const CSS = `
 .lsg .p-bliz{background:#fff;border-radius:50%;filter:blur(1px);animation:lsgBliz linear infinite}
 .lsg .frost{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at top,rgba(180,220,255,.09),transparent 60%),radial-gradient(ellipse at bottom left,rgba(180,220,255,.06),transparent 45%);animation:lsgFrost 4s ease infinite}
 @media (prefers-reduced-motion: reduce){.lsg .ptcl{display:none}.lsg *{animation-duration:.01ms!important}}
-.lsg .scene{position:relative;height:156px;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.lsg .scene{position:relative;height:220px;border-radius:16px;overflow:hidden;margin-bottom:14px}
 .lsg .scene .eyebrow{color:#f7f9fc!important;background:rgba(9,11,16,.74);padding:3px 9px;border-radius:6px;letter-spacing:1.5px}
 .lsg .scene > div:last-child{font-size:13px!important;font-style:normal!important;color:#f7f9fc!important;background:rgba(9,11,16,.78);padding:4px 9px;border-radius:7px;max-width:260px!important;line-height:1.35}
 .lsg .panel{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:20px;font-size:15.5px;line-height:1.6;animation:lsgUp .35s ease}
@@ -917,7 +918,18 @@ function Scene({ s, c }) {
   const night = s.phase === "night" || s.phase === "summary";
   const dusk = night ? 0.55 : (4 - s.ap) * 0.09;
   const time = night ? "Night" : ["Dusk", "Evening", "Afternoon", "Late morning", "Morning"][s.ap] || "Morning";
-  const who = night ? "😴" : s.stats.health < 25 ? "🤕" : s.stats.warmth < 25 ? "🥶" : "🧍";
+  // Brief reaction when the last action helped or hurt (derived from the floating result items)
+  const [reaction, setReaction] = useState<"good" | "bad" | null>(null);
+  const fxN = s.fx?.n;
+  useEffect(() => {
+    const items = s.fx?.items || [];
+    if (!fxN || !items.length) return undefined;
+    const bad = items.filter((i) => i.c === "#e5534b").length, good = items.length - bad;
+    setReaction(bad > good ? "bad" : good > 0 ? "good" : null);
+    const t = setTimeout(() => setReaction(null), 1800);
+    return () => clearTimeout(t);
+  }, [fxN]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mood = describeMood(s.stats, night, s.injury > 0);
   return (
     <div className="scene" style={{ background: `linear-gradient(180deg,${c.sky[0]} 0%,${c.sky[1]} 45%,${c.sky[2]} 75%,#0b0b14 100%)` }}>
       {stars.map((p, i) => <div key={i} style={{ position: "absolute", width: 2, height: 2, borderRadius: "50%", background: "#fff", left: `${p.x}%`, top: `${p.y}%`, opacity: W.cold >= 16 ? 0.08 : p.o }} />)}
@@ -929,10 +941,11 @@ function Scene({ s, c }) {
       </div>
       <div style={{ position: "absolute", inset: 0, background: "#03040a", opacity: dusk, transition: "opacity .8s" }} />
       <div className="eyebrow" style={{ position: "absolute", top: 12, left: 14, color: "rgba(255,255,255,.35)" }}>{c.name} · {time}</div>
-      <section aria-label="Character and weather" style={{ position: "absolute", inset: "48px 12px 10px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", alignItems: "center", gap: 10, color: "#f7f9fc" }}>
+      <section aria-label="Character and weather" style={{ position: "absolute", inset: "34px 12px 6px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", alignItems: "center", gap: 10, color: "#f7f9fc" }}>
         <div style={{ textAlign: "center", minWidth: 0 }}>
-          <div aria-hidden="true" style={{ position: "relative", left: "50%", width: "max-content", transform: "translateX(-50%)", fontSize: 38, lineHeight: 1.2, filter: "drop-shadow(0 0 8px rgba(0,0,0,.7))", animation: who === "🥶" ? "lsgShiver .3s infinite" : "none" }}>{who}</div>
-          <div style={{ fontSize: 12, lineHeight: 1.4, marginTop: 4 }}>T-shirt &amp; pants{s.inv.coat ? " + coat" : ""}</div>
+          <Character stats={s.stats} night={night} coat={!!s.inv.coat} blanket={!!s.inv.blanket} dog={!!s.flags?.dog} weatherFx={W.fx as any} injured={s.injury > 0} reaction={reaction} size={170} />
+          <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.3, marginTop: 2 }}>{mood}</div>
+          <div style={{ fontSize: 11, opacity: 0.8 }}>T-shirt &amp; pants{s.inv.coat ? " + coat" : ""}</div>
         </div>
         <div style={{ padding: "8px 10px", border: "1px solid rgba(180,220,255,.3)", borderRadius: 10, background: "rgba(9,11,16,.82)", minWidth: 0, lineHeight: 1.4 }}>
           <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 14, fontWeight: 600 }}><span aria-hidden="true" style={{ fontSize: 24 }}>{W.icon}</span><span>{W.name}</span></div>
