@@ -24,3 +24,7 @@ Thumbs.db
 
 # empty lock left by the skills tool
 skills-lock.json.lock
+
+# Obsidian local state
+vault/.obsidian/workspace*.json
+vault/.obsidian/cache

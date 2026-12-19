@@ -1,4 +1,4 @@
-# Paid Out
+﻿# Paid Out
 
 > Everyone gets paid. Few make it out.
 
@@ -19,14 +19,22 @@ Then open the URL Vite prints (usually http://localhost:5173).
 
 Other scripts: `npm run build`, `npm run preview`.
 
+## Versions
+
+Each game version lives in `src/versions/<id>/Game.tsx` and is listed in `src/versions/index.ts`. The last entry is the default; open another with `?v=v2`.
+
+**Add a new version:** create `src/versions/v0.4/Game.tsx` (default export), add one line at the end of `src/versions/index.ts`, run `npm run build`, commit, tag `v0.4`.
+
 ## Project layout
 
 ```
+src/versions     game versions + registry
 src/components   UI
 src/data         cities, events, endings
 src/engine       salary, stats, day loop
 src/ai           narrative stubs (no API wired yet)
 docs/            plan and notes
+vault/           Obsidian vault: progress log and plan
 public/          static assets
 ```
 
@@ -41,3 +49,4 @@ public/          static assets
 Later: Neon database and Vercel hosting (not set up yet).
 
 See [CLAUDE.md](CLAUDE.md) for project rules and [docs/plan-summary.md](docs/plan-summary.md) for the design plan.
+
