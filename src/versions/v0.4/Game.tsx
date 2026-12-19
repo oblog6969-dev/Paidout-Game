@@ -790,6 +790,7 @@ function EventCard({ s, c, onChoose, onPv }) {
           const fx = val(ch.fx, s, c);
           return (
             <button key={i} className="choice" disabled={!!why} onClick={() => onChoose(i)} onMouseEnter={() => onPv(fx)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(fx)} onBlur={() => onPv(null)} style={{ animation: `lsgUp .3s ease ${0.06 + i * 0.07}s both` }}>
+              <span className="mono" aria-hidden="true" style={{ fontSize: 10, color: "var(--txd)", border: "1px solid var(--bd)", borderRadius: 4, padding: "2px 5px" }}>{i + 1}</span>
               <span style={{ fontSize: 22 }}>{ch.i}</span>
               <div style={{ flex: 1 }}>
                 <div>{ch.t}</div>
@@ -888,6 +889,21 @@ function RunView({ s, act, onMenu, sound, setSound }) {
   const [pv, setPv] = useState(null);
   const [quitAsk, setQuitAsk] = useState(false);
   const logRef = useRef(null);
+  useEffect(() => {
+    if (s.phase !== "event") return;
+    const onKeyDown = (event) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (!/^[1-4]$/.test(event.key)) return;
+      const index = Number(event.key) - 1;
+      const ev = getEvent(s.event);
+      const choice = ev?.ch[index];
+      if (!choice || (choice.need && choice.need(s, c))) return;
+      act({ type: "CHOOSE", i: index });
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [s.phase, s.event, s, c, act]);
   useEffect(() => { setPv(null); }, [s.phase, s.day, s.ap]);
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [s.log.length]);
   const tip = s.tips && TIPS[s.day] && (s.phase === "actions" || s.phase === "event");
