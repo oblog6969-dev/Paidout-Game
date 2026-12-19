@@ -640,7 +640,7 @@ function useAmbient(on, weatherIdx) {
   const ref = useRef(null);
   useEffect(() => {
     if (!on) return undefined;
-    let ctx;
+    let ctx; let cleanup = () => {};
     try {
       const AC = window.AudioContext || (window as any).webkitAudioContext;
       if (!AC) return undefined;
@@ -663,8 +663,12 @@ function useAmbient(on, weatherIdx) {
       wind.start(); rain.start(); lfo.start();
       ctx.resume?.();
       ref.current = { ctx, wg, wf, rg };
+      // Browsers block audio until the first tap/key: resume then (sound is ON by default)
+      const unlock = () => { ctx.resume?.(); };
+      window.addEventListener("pointerdown", unlock); window.addEventListener("keydown", unlock);
+      cleanup = () => { window.removeEventListener("pointerdown", unlock); window.removeEventListener("keydown", unlock); };
     } catch { ref.current = null; }
-    return () => { try { ctx?.close(); } catch { /* ignore */ } ref.current = null; };
+    return () => { cleanup(); try { ctx?.close(); } catch { /* ignore */ } ref.current = null; };
   }, [on]);
   useEffect(() => {
     const a = ref.current; if (!a) return;
@@ -1224,7 +1228,7 @@ export default function LifeSurvival() {
   const [run, dispatch] = useReducer(reducer, null);
   const [view, setView] = useState("title");
   const [saved, setSaved] = useState(() => loadSave());
-  const [prefs, setPrefsState] = useState(() => ({ sound: false, tips: true, mode: "story", ...LS.get(KEYS.prefs, {}) }));
+  const [prefs, setPrefsState] = useState(() => ({ sound: true, tips: true, mode: "story", ...LS.get(KEYS.prefs, {}) }));
   const recorded = useRef(null);
   const setPrefs = (p) => { setPrefsState(p); LS.set(KEYS.prefs, p); };
 
