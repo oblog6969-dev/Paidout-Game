@@ -447,6 +447,7 @@ function startDay(s) {
   const ev = pickEvent(n, c, r);
   if (ev) { n.event = ev.id; n.phase = "event"; n.recent = [...n.recent.filter((x) => day - x.d < 12), { id: ev.id, d: day }]; }
   n.rng = r.state();
+  if (n.hasJob && [5, 15, 25].includes(day) && n.pauseAnswers?.[day] === undefined) n.phase = "pause";
   return checkDeath(n);
 }
 
@@ -454,7 +455,7 @@ function newRun(cityId, seed, tips = true) {
   return startDay({
     v: 3, cityId, seed, rng: seed >>> 0, day: 0, ap: 4, phase: "actions",
     stats: { ...START_STATS }, money: 0, peak: 0, earnedJob: 0, hasJob: true, quitDay: null, injury: 0, usedSoup: false, usedWarm: false,
-    inv: { coat: false, blanket: false, medicine: 0, spot: false }, flags: {},
+    inv: { coat: false, blanket: false, medicine: 0, spot: false }, flags: {}, pauseAnswers: {},
     tags: { compassionate: 0, pragmatic: 0, criminal: 0, cautious: 0, aggressive: 0, honest: 0 },
     weather: 0, forecast: null, event: null, recent: [], log: [], dayStart: null, summary: null, history: [], ending: null, fx: null, tips,
   });
@@ -476,9 +477,12 @@ function resolveNight(s, where) {
 
 function reducer(s, a) {
   switch (a.type) {
-    case "LOAD": return a.run;
+    case "LOAD": return { ...a.run, pauseAnswers: a.run.pauseAnswers ?? {} };
     case "START": return newRun(a.cityId, a.seed, a.tips);
     case "TIPS": return s ? { ...s, tips: a.on } : s;
+    case "PAUSE_ANSWER":
+      if (!s || s.phase !== "pause" || !s.hasJob || ![5, 15, 25].includes(s.day) || s.pauseAnswers?.[s.day] !== undefined || typeof a.answer !== "boolean") return s;
+      return { ...s, pauseAnswers: { ...s.pauseAnswers, [s.day]: a.answer }, phase: s.event ? "event" : "actions" };
     case "CHOOSE": {
       if (!s || s.phase !== "event") return s;
       const c = CITIES[s.cityId]; const ev = getEvent(s.event); const ch = ev?.ch[a.i];
@@ -514,7 +518,7 @@ function reducer(s, a) {
       return checkDeath(n);
     }
     case "QUIT":
-      if (!s || !s.hasJob) return s;
+      if (!s || !s.hasJob || s.phase === "pause") return s;
       return { ...s, hasJob: false, quitDay: s.day, log: [...s.log, "⚠️ You quit the job. There is no going back."] };
     case "END_DAY": return s && s.phase === "actions" ? { ...s, phase: "night" } : s;
     case "BACK": return s && s.phase === "night" ? { ...s, phase: "actions" } : s;
@@ -883,6 +887,28 @@ function QuitModal({ s, onYes, onNo }) {
   );
 }
 
+function PauseModal({ day, onAnswer }) {
+  return (
+    <div className="modal-bg" role="dialog" aria-modal="true" aria-labelledby="pause-title"
+      onKeyDown={(e) => {
+        if (e.key !== "Tab") return;
+        const buttons = e.currentTarget.querySelectorAll("button");
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }}>
+      <div className="modal">
+        <div className="eyebrow">Day {day}</div>
+        <h3 id="pause-title" style={{ fontSize: 22, color: "var(--txb)", margin: "6px 0 10px" }}>Would you have quit by now?</h3>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button className="ghost" style={{ flex: 1 }} onClick={() => onAnswer(true)} autoFocus>Yes</button>
+          <button className="ghost" style={{ flex: 1 }} onClick={() => onAnswer(false)}>No</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RunView({ s, act, onMenu, sound, setSound }) {
   const c = CITIES[s.cityId];
   const [pv, setPv] = useState(null);
@@ -897,7 +923,7 @@ function RunView({ s, act, onMenu, sound, setSound }) {
     <>
       <Particles type={WEATHER[s.weather].fx} />
       <Floats fx={s.fx} />
-      <div className="wrap">
+      <div className="wrap" inert={s.phase === "pause"}>
         <Scene s={s} c={c} />
 
         {/* header */}
@@ -979,6 +1005,7 @@ function RunView({ s, act, onMenu, sound, setSound }) {
         {s.phase === "summary" && <SummaryCard s={s} onNext={() => act({ type: "NEXT_DAY" })} />}
       </div>
       {quitAsk && <QuitModal s={s} onNo={() => setQuitAsk(false)} onYes={() => { setQuitAsk(false); act({ type: "QUIT" }); }} />}
+      {s.phase === "pause" && <PauseModal day={s.day} onAnswer={(answer) => act({ type: "PAUSE_ANSWER", answer })} />}
     </>
   );
 }
@@ -1149,7 +1176,7 @@ export default function LifeSurvival() {
       const key = `${run.seed}-${run.day}`;
       if (recorded.current !== key) {
         recorded.current = key;
-        const summary = { t: Date.now(), seed: run.seed, city: run.cityId, ending: run.ending, day: run.day, money: run.money, quitDay: run.quitDay, score: scoreOf(run), tags: run.tags };
+        const summary = { t: Date.now(), seed: run.seed, city: run.cityId, ending: run.ending, day: run.day, money: run.money, quitDay: run.quitDay, pauseAnswers: run.pauseAnswers ?? {}, score: scoreOf(run), tags: run.tags };
         LS.set(KEYS.runs, [...LS.get(KEYS.runs, []), summary].slice(-100));
         track("run_end", summary);
       }
