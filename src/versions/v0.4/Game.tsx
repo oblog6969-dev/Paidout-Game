@@ -1204,7 +1204,7 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
 
 function CaseFileView({ s, onBegin }) {
   const c = CITIES[s.cityId];
-  const caseNumber = String(s.seed % 1000000).padStart(6, "0");
+  const caseNumber = String((s.seed >>> 0) % 1000000).padStart(6, "0");
   return (
     <div className="wrap" style={{ paddingTop: 44 }}>
       <div className="panel" style={{ maxWidth: 440, margin: "0 auto", textAlign: "center", padding: 24 }}>

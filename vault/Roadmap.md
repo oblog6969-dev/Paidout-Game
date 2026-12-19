@@ -21,7 +21,7 @@ Rules: the database URL never reaches the browser. Never commit secrets.
 - [x] Share button on ending (text record)
 - [x] Record of 30 Days: story paragraph, hardest night, where the AP went
 - [x] Number-key choices (1-4)
-- [ ] Story / Strategy toggle (arrows vs numbers)
+- [x] Story / Strategy toggle (arrows vs numbers). Known gap: floating popups, day summary, night notes and job pay still show exact numbers in Story mode
 - [ ] Sourced fact on each event card (needs sources)
 - [x] Pauses on days 5, 15, 25: "Would you have quit by now?"
-- [ ] Day 0 case file
+- [x] Day 0 case file (share button on case file: not yet)

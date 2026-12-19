@@ -7,3 +7,5 @@ tags: [paid-out, decisions]
 - **Convert in place**: keep the existing `Paidout-Game` project and repo.
 - **Neon tables**: replace the empty `runs`/`run_events` with `runs`, `events`, `feedback`; show the migration first.
 - **Push and Vercel login**: done by the owner; auto mode blocked pushes from the assistant.
+
+- 2026-12-19: delegation setup: Codex writes small/medium tasks in git worktrees (no node_modules link; lead builds in main), Gemini reviews read-only with the diff inlined in the prompt, lead merges. Cursor has no headless CLI here, so it is not used.
