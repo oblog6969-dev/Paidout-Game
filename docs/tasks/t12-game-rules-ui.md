@@ -7,3 +7,6 @@ Work ONLY in src/versions/v0.5 (v0.4 is frozen).
 No new packages. Keep saves compatible.
 Done when: `npm run build` passes (if blocked say so).
 Result:
+Implemented the two independent Effect visibility controls in lsg_dev flags, using the existing per-run settings, DEV banner and dev:true stamping. Added plain-language explanations to all 15 actions, 91 event choices and both sleep options, with explanations first in long-press help and an AP definition. Hidden previews suppress chips, effect annotations, hover deltas and related tooltips; hidden results suppress floaters, summary delta rows and numeric effects in narrative messages. Removed future job-pay figures and doubling-schedule text from the game UI. Save format unchanged; optional per-stat hiding omitted.
+
+Build verification blocked: `npm.cmd run build` fails because `tsc` is not recognized (local TypeScript executable unavailable). No packages installed. Stopped as instructed; build and runtime behavior remain unverified.

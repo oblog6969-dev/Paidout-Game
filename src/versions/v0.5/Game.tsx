@@ -87,7 +87,7 @@ const hashStr = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i
 /* ── actions (data-driven: fx = preview, run = real result) ── */
 const ACTIONS = [
   {
-    id: "work", icon: "💼", label: "Work your job", ap: 2, wide: true,
+    id: "work", explain: "Work a shift at your regular job to earn money today. The work can be tiring and dangerous.", icon: "💼", label: "Work your job", ap: 2, wide: true,
     check: (s) => (!s.hasJob ? "hide" : s.injury > 0 ? "Injured — no work today" : s.stats.energy < 15 ? "Need 15 ⚡" : null),
     fx: (s) => { const st = stress(s.day); return { money: netPay(s.day, s.devConfig?.mult?.pay ?? 1), energy: -15, health: -st.hp, morale: -st.mp }; },
     run: (s, c, r) => {
@@ -99,7 +99,7 @@ const ACTIONS = [
     },
   },
   {
-    id: "labor", icon: "🧱", label: "Day labor", ap: 2, chance: 0.7,
+    id: "labor", explain: "Do odd jobs paid in cash today. Work is not always available, so you may end up tired with no pay.", icon: "🧱", label: "Day labor", ap: 2, chance: 0.7,
     check: (s) => (s.stats.energy < 20 ? "Need 20 ⚡" : null),
     fx: (s, c) => ({ money: c.labor, energy: -20, food: -8 }),
     run: (s, c, r) => (r() < 0.7
@@ -107,19 +107,19 @@ const ACTIONS = [
       : { fx: { energy: -10 }, msg: "No work available today. Lost 10 ⚡.", bad: true }),
   },
   {
-    id: "soup", icon: "🥣", label: "Soup kitchen", ap: 1, chance: (c) => c.charity,
+    id: "soup", explain: "Join a line for a free hot meal from a charity. It can help when you have no money, but food may run out.", icon: "🥣", label: "Soup kitchen", ap: 1, chance: (c) => c.charity,
     check: (s) => (s.usedSoup ? "Used today" : null),
     fx: () => ({ food: 22, warmth: 4 }),
     run: (s, c, r) => (r() < c.charity
       ? { fx: { food: 22, warmth: 4 }, set: { usedSoup: true }, msg: "Got free hot soup and bread." }
       : { fx: {}, set: { usedSoup: true }, msg: "Food ran out before your turn.", bad: true }),
   },
-  { id: "eat_cheap", icon: "🍞", label: "Cheap meal", ap: 1, fx: (s, c) => ({ money: -c.mealCheap, food: 25, health: 1 }), msg: "Ate a cheap, filling meal." },
-  { id: "eat_good", icon: "🍲", label: "Good meal", ap: 1, fx: (s, c) => ({ money: -c.mealGood, food: 40, morale: 6, health: 4 }), msg: "Ate a hot, hearty meal." },
-  { id: "warm", icon: "📚", label: "Warm up", ap: 1, check: (s) => (s.usedWarm ? "Used today" : null), fx: () => ({ warmth: 12, morale: 2 }), run: () => ({ fx: { warmth: 12, morale: 2 }, set: { usedWarm: true }, msg: "Warmed up inside the public library." }) },
-  { id: "rest", icon: "💤", label: "Rest", ap: 1, fx: () => ({ energy: 15 }), msg: "Rested on a bench to recover energy." },
+  { id: "eat_cheap", explain: "Buy a simple meal to fill your stomach while spending less money.", icon: "🍞", label: "Cheap meal", ap: 1, fx: (s, c) => ({ money: -c.mealCheap, food: 25, health: 1 }), msg: "Ate a cheap, filling meal." },
+  { id: "eat_good", explain: "Buy a larger hot meal. It costs more, but can help you feel fed and cared for.", icon: "🍲", label: "Good meal", ap: 1, fx: (s, c) => ({ money: -c.mealGood, food: 40, morale: 6, health: 4 }), msg: "Ate a hot, hearty meal." },
+  { id: "warm", explain: "Spend time inside the public library to escape the cold. You can use this warm place once each day.", icon: "📚", label: "Warm up", ap: 1, check: (s) => (s.usedWarm ? "Used today" : null), fx: () => ({ warmth: 12, morale: 2 }), run: () => ({ fx: { warmth: 12, morale: 2 }, set: { usedWarm: true }, msg: "Warmed up inside the public library." }) },
+  { id: "rest", explain: "Take a break on a bench. Rest can help you find the energy for your next task.", icon: "💤", label: "Rest", ap: 1, fx: () => ({ energy: 15 }), msg: "Rested on a bench to recover energy." },
   {
-    id: "search", icon: "🔍", label: "Search streets", ap: 1, chance: 0.4,
+    id: "search", explain: "Look through the streets for food or dropped money. You may find nothing or get hurt while searching.", icon: "🔍", label: "Search streets", ap: 1, chance: 0.4,
     check: (s) => (s.stats.energy < 10 ? "Need 10 ⚡" : null),
     fx: () => ({ food: 15, energy: -10 }),
     run: (s, c, r) => {
@@ -131,7 +131,7 @@ const ACTIONS = [
     },
   },
   {
-    id: "help", icon: "🤝", label: "Help someone", ap: 1, tag: "compassionate",
+    id: "help", explain: "Help someone with a small task, such as carrying bags. Being kind can lift your spirits and earn trust.", icon: "🤝", label: "Help someone", ap: 1, tag: "compassionate",
     check: (s) => (s.stats.energy < 10 ? "Need 10 ⚡" : null),
     fx: () => ({ reputation: 5, morale: 4, energy: -10 }),
     run: (s, c, r) => (r() < 0.25
@@ -139,19 +139,19 @@ const ACTIONS = [
       : { fx: { reputation: 5, morale: 4, energy: -10 }, msg: "Helped someone carry their bags." }),
   },
   {
-    id: "beg", icon: "🙏", label: "Ask for money", ap: 1, chance: 0.4,
+    id: "beg", explain: "Ask passing strangers for spare money. Someone may help, but being turned away can be upsetting.", icon: "🙏", label: "Ask for money", ap: 1, chance: 0.4,
     fx: (s, c) => ({ money: Math.max(0.5, r1(scale(c) * 3)), reputation: -2, morale: -2 }),
     run: (s, c, r) => {
       if (r() < 0.4) { const m = Math.max(0.5, r1(scale(c) * (1 + r() * 4))); return { fx: { money: m, reputation: -2, morale: -2 }, msg: `Strangers gave you ${fmt(m)}.` }; }
       return { fx: { reputation: -2, morale: -4 }, msg: "Nobody gave you anything.", bad: true };
     },
   },
-  { id: "buy_coat", icon: "🧥", label: "Buy coat (−40% cold)", ap: 1, check: (s) => (s.inv.coat ? "hide" : null), fx: (s, c) => ({ money: -c.coat }), inv: { coat: true }, msg: "Bought a warm coat. Cold now hurts 40% less." },
-  { id: "buy_blanket", icon: "🛏️", label: "Buy blanket (+6🔥 night)", ap: 1, check: (s) => (s.inv.blanket ? "hide" : null), fx: (s, c) => ({ money: -c.blanket }), inv: { blanket: true }, msg: "Bought a thick blanket for street nights." },
-  { id: "medicine", icon: "💊", label: "Buy medicine", ap: 1, check: (s) => (s.stats.health >= 100 ? "Health is full" : null), fx: (s, c) => ({ money: -c.medicine, health: 15 }), msg: "Bought and took medicine (+15 ❤️)." },
-  { id: "use_med", icon: "💉", label: "Use saved medicine", ap: 1, check: (s) => (s.inv.medicine > 0 ? null : "hide"), fx: () => ({ health: 18 }), inv: (s) => ({ medicine: s.inv.medicine - 1 }), msg: "Used saved medicine (+18 ❤️)." },
+  { id: "buy_coat", explain: "Buy a coat to wear in the cold. It protects you during the day and when you sleep outside.", icon: "🧥", label: "Buy coat (−40% cold)", ap: 1, check: (s) => (s.inv.coat ? "hide" : null), fx: (s, c) => ({ money: -c.coat }), inv: { coat: true }, msg: "Bought a warm coat. Cold now hurts 40% less." },
+  { id: "buy_blanket", explain: "Buy a blanket to wrap around yourself at night. It helps you stay warm when sleeping outside.", icon: "🛏️", label: "Buy blanket (+6🔥 night)", ap: 1, check: (s) => (s.inv.blanket ? "hide" : null), fx: (s, c) => ({ money: -c.blanket }), inv: { blanket: true }, msg: "Bought a thick blanket for street nights." },
+  { id: "medicine", explain: "Buy and take medicine to recover some health. This dose is used right away.", icon: "💊", label: "Buy medicine", ap: 1, check: (s) => (s.stats.health >= 100 ? "Health is full" : null), fx: (s, c) => ({ money: -c.medicine, health: 15 }), msg: "Bought and took medicine (+15 ❤️)." },
+  { id: "use_med", explain: "Take a dose of medicine you saved earlier. It can help you recover without buying another dose.", icon: "💉", label: "Use saved medicine", ap: 1, check: (s) => (s.inv.medicine > 0 ? null : "hide"), fx: () => ({ health: 18 }), inv: (s) => ({ medicine: s.inv.medicine - 1 }), msg: "Used saved medicine (+18 ❤️)." },
   {
-    id: "crime", icon: "🔓", label: "Steal", ap: 2, chance: 0.5, danger: true, tag: "criminal",
+    id: "crime", explain: "Try to take money that belongs to someone else. It may bring quick cash, but getting caught can leave you hurt and distrusted.", icon: "🔓", label: "Steal", ap: 2, chance: 0.5, danger: true, tag: "criminal",
     fx: (s, c) => ({ money: Math.round(scale(c) * 25), reputation: -8, energy: -10 }),
     run: (s, c, r) => {
       if (r() < 0.5) { const m = Math.round(scale(c) * (10 + r() * 30)); return { fx: { money: m, reputation: -8, energy: -10 }, msg: `Stole ${fmt(m)} and escaped.` }; }
@@ -163,165 +163,165 @@ const ACTIONS = [
 /* ── events ── */
 const EVENTS = [
   { id: "wallet", cat: "moral", title: "Lost wallet", desc: "You spot a wallet full of cash in the gutter. Nobody is watching.", ch: [
-    { t: "Keep the cash", i: "💰", fx: (s, c) => ({ money: Math.round(scale(c) * 15), reputation: -6 }), tag: "criminal" },
-    { t: "Turn it in at a shop", i: "🏪", fx: { reputation: 10, morale: 8 }, tag: "honest" },
-    { t: "Take a little, turn in the rest", i: "🤏", fx: (s, c) => ({ money: Math.round(scale(c) * 5), reputation: -2 }), tag: "pragmatic" },
+    { explain: "Take the money from a lost wallet for your own needs. Its owner will be left without it.", t: "Keep the cash", i: "💰", fx: (s, c) => ({ money: Math.round(scale(c) * 15), reputation: -6 }), tag: "criminal" },
+    { explain: "Give the wallet to a shop so its owner has a chance to get it back.", t: "Turn it in at a shop", i: "🏪", fx: { reputation: 10, morale: 8 }, tag: "honest" },
+    { explain: "Keep a small part for your own needs and hand in what remains. You are still taking money from the owner.", t: "Take a little, turn in the rest", i: "🤏", fx: (s, c) => ({ money: Math.round(scale(c) * 5), reputation: -2 }), tag: "pragmatic" },
   ] },
   { id: "dumpster", cat: "survival", title: "Thrown-out food", desc: "A restaurant threw out food behind the alley. It might be fine, or spoiled.", ch: [
-    { t: "Eat it", i: "🍕", fx: { food: 20 }, chance: 0.7, fail: { food: 8, health: -12 }, bad: "It was spoiled. You got sick (−12 ❤️).", tag: "pragmatic" },
-    { t: "Leave it", i: "🚶", fx: { morale: -2 }, tag: "cautious" },
-    { t: "Share it with someone hungry", i: "🤝", fx: { food: 10, reputation: 5, morale: 5 }, tag: "compassionate" },
+    { explain: "Eat discarded food to ease your hunger without spending money. It could be spoiled.", t: "Eat it", i: "🍕", fx: { food: 20 }, chance: 0.7, fail: { food: 8, health: -12 }, bad: "It was spoiled. You got sick (−12 ❤️).", tag: "pragmatic" },
+    { explain: "Avoid the discarded food because you cannot tell if it is safe.", t: "Leave it", i: "🚶", fx: { morale: -2 }, tag: "cautious" },
+    { explain: "Split the discarded food with another hungry person. You get less to eat, but help someone else.", t: "Share it with someone hungry", i: "🤝", fx: { food: 10, reputation: 5, morale: 5 }, tag: "compassionate" },
   ] },
   { id: "mugger", cat: "survival", title: "Mugged", desc: "Someone blocks the alley and demands your cash.", when: (s) => s.money >= 2, ch: [
-    { t: "Hand over the cash", i: "🙌", fx: (s, c) => ({ money: -Math.min(Math.ceil(s.money * 0.5), Math.round(scale(c) * 200)), morale: -8 }), tag: "cautious" },
-    { t: "Fight back", i: "👊", fx: { energy: -15, morale: 5 }, chance: 0.5, fail: (s, c) => ({ health: -18, energy: -15, money: -Math.min(Math.ceil(s.money * 0.7), Math.round(scale(c) * 250)) }), bad: "You lost the fight and your cash.", tag: "aggressive" },
-    { t: "Run away", i: "🏃", fx: { energy: -20 }, chance: 0.7, fail: (s, c) => ({ health: -8, money: -Math.min(Math.ceil(s.money * 0.5), Math.round(scale(c) * 200)) }), bad: "They caught you and took your cash.", tag: "cautious" },
+    { explain: "Give the attacker money to avoid a fight. You lose cash but may avoid getting hurt.", t: "Hand over the cash", i: "🙌", fx: (s, c) => ({ money: -Math.min(Math.ceil(s.money * 0.5), Math.round(scale(c) * 200)), morale: -8 }), tag: "cautious" },
+    { explain: "Try to defend yourself and keep your money. You could get hurt and lose the cash anyway.", t: "Fight back", i: "👊", fx: { energy: -15, morale: 5 }, chance: 0.5, fail: (s, c) => ({ health: -18, energy: -15, money: -Math.min(Math.ceil(s.money * 0.7), Math.round(scale(c) * 250)) }), bad: "You lost the fight and your cash.", tag: "aggressive" },
+    { explain: "Try to escape rather than fight. Running is tiring, and the attacker might catch you.", t: "Run away", i: "🏃", fx: { energy: -20 }, chance: 0.7, fail: (s, c) => ({ health: -8, money: -Math.min(Math.ceil(s.money * 0.5), Math.round(scale(c) * 200)) }), bad: "They caught you and took your cash.", tag: "cautious" },
   ] },
   { id: "van", cat: "opportunity", title: "Free food van", desc: "A charity van is handing out hot soup. The line is long.", ch: [
-    { t: "Wait in line", i: "🍲", fx: { food: 25, warmth: 5, morale: 5 }, tag: "pragmatic" },
-    { t: "Let older people go first", i: "🫶", fx: { food: 12, reputation: 6, morale: 8 }, tag: "compassionate" },
-    { t: "Walk away", i: "😤", fx: { morale: -3 }, tag: "cautious" },
+    { explain: "Wait for a free hot meal from the charity van. Food can help you keep going.", t: "Wait in line", i: "🍲", fx: { food: 25, warmth: 5, morale: 5 }, tag: "pragmatic" },
+    { explain: "Give older people your place in line. You may get less food, but help people who need it.", t: "Let older people go first", i: "🫶", fx: { food: 12, reputation: 6, morale: 8 }, tag: "compassionate" },
+    { explain: "Leave the line to look after your other needs. You will miss this meal.", t: "Walk away", i: "😤", fx: { morale: -3 }, tag: "cautious" },
   ] },
   { id: "alcove", cat: "survival", title: "Sheltered corner", desc: "You find a dry corner behind a building, out of the wind.", when: (s) => !s.inv.spot, ch: [
-    { t: "Claim it as your spot (−40% night cold)", i: "🏕️", fx: { morale: 5 }, inv: { spot: true }, tag: "pragmatic", ok: "Street nights here cause 40% less cold." },
-    { t: "Share the spot with others (−40% night cold)", i: "🤝", fx: { reputation: 5, morale: 3 }, inv: { spot: true }, tag: "compassionate", ok: "Street nights here cause 40% less cold." },
-    { t: "Leave it", i: "🚶", fx: {}, tag: "cautious" },
+    { explain: "Keep this dry corner as a place to sleep. Being out of the wind makes street nights easier.", t: "Claim it as your spot (−40% night cold)", i: "🏕️", fx: { morale: 5 }, inv: { spot: true }, tag: "pragmatic", ok: "Street nights here cause 40% less cold." },
+    { explain: "Use the dry corner together with other people. You keep a sheltered sleeping place while helping others.", t: "Share the spot with others (−40% night cold)", i: "🤝", fx: { reputation: 5, morale: 3 }, inv: { spot: true }, tag: "compassionate", ok: "Street nights here cause 40% less cold." },
+    { explain: "Leave the corner unused and keep looking. You will not have this sleeping spot.", t: "Leave it", i: "🚶", fx: {}, tag: "cautious" },
   ] },
   { id: "sick", cat: "moral", title: "Sick stranger", desc: "Someone is shivering on the sidewalk. They look very sick.", ch: [
-    { t: "Call for help", i: "📞", fx: { energy: -10, reputation: 5, morale: 5 }, tag: "compassionate" },
-    { t: "Give them your blanket", i: "🛏️", need: (s) => (s.inv.blanket ? null : "No blanket"), fx: { reputation: 12, morale: 10 }, inv: { blanket: false }, tag: "compassionate" },
-    { t: "Walk past", i: "🚶", fx: { morale: -5, reputation: -3 }, tag: "pragmatic" },
+    { explain: "Call someone who can help the sick stranger. Helping takes effort but may make a difference.", t: "Call for help", i: "📞", fx: { energy: -10, reputation: 5, morale: 5 }, tag: "compassionate" },
+    { explain: "Give away your blanket to help the stranger stay warm. You will no longer have it for your own nights.", t: "Give them your blanket", i: "🛏️", need: (s) => (s.inv.blanket ? null : "No blanket"), fx: { reputation: 12, morale: 10 }, inv: { blanket: false }, tag: "compassionate" },
+    { explain: "Keep walking to save your effort and supplies. Leaving someone in need may weigh on you.", t: "Walk past", i: "🚶", fx: { morale: -5, reputation: -3 }, tag: "pragmatic" },
   ] },
   { id: "oddjob", cat: "opportunity", title: "Quick cash job", desc: "A shop owner needs a truck unloaded right now. Pays cash.", ch: [
-    { t: "Unload the truck", i: "📦", fx: (s, c) => ({ money: r1(c.labor * 0.6), energy: -20, food: -8 }), tag: "pragmatic" },
-    { t: "Ask for higher pay", i: "🤑", fx: (s, c) => ({ money: c.labor, energy: -20, food: -8 }), chance: 0.5, fail: { energy: -5 }, bad: "He hired someone cheaper.", tag: "aggressive" },
-    { t: "Pass (too tired)", i: "✋", fx: {}, tag: "cautious" },
+    { explain: "Unload boxes for a shop owner in exchange for cash today. The lifting is tiring work.", t: "Unload the truck", i: "📦", fx: (s, c) => ({ money: r1(c.labor * 0.6), energy: -20, food: -8 }), tag: "pragmatic" },
+    { explain: "Ask for more money before doing the lifting. The owner may hire someone else instead.", t: "Ask for higher pay", i: "🤑", fx: (s, c) => ({ money: c.labor, energy: -20, food: -8 }), chance: 0.5, fail: { energy: -5 }, bad: "He hired someone cheaper.", tag: "aggressive" },
+    { explain: "Turn down the lifting job to save your strength. You will not earn money from it.", t: "Pass (too tired)", i: "✋", fx: {}, tag: "cautious" },
   ] },
   { id: "gamble", cat: "risk", title: "Street card game", desc: "People are playing cards for cash on a crate. They invite you in.", when: (s, c) => s.money >= scale(c) * 5, ch: [
-    { t: "Place a small bet", i: "🎰", fx: (s, c) => ({ money: Math.round(scale(c) * 5) }), chance: 0.4, fail: (s, c) => ({ money: -Math.round(scale(c) * 5), morale: -5 }), bad: "You lost the bet.", tag: "aggressive" },
-    { t: "Just watch", i: "👀", fx: { morale: 2 }, tag: "cautious" },
-    { t: "Walk away", i: "🚶", fx: {}, tag: "cautious" },
+    { explain: "Risk some money in a card game to try to win more. You can lose the money you put in.", t: "Place a small bet", i: "🎰", fx: (s, c) => ({ money: Math.round(scale(c) * 5) }), chance: 0.4, fail: (s, c) => ({ money: -Math.round(scale(c) * 5), morale: -5 }), bad: "You lost the bet.", tag: "aggressive" },
+    { explain: "Watch the card game for a break without risking your money.", t: "Just watch", i: "👀", fx: { morale: 2 }, tag: "cautious" },
+    { explain: "Leave the game and keep your money safe.", t: "Walk away", i: "🚶", fx: {}, tag: "cautious" },
   ] },
   { id: "pharmacy", cat: "opportunity", title: "Dropped medicine", desc: "Someone left a pharmacy bag with medicine on a bench.", ch: [
-    { t: "Save it for later (+18 ❤️)", i: "💊", fx: {}, inv: (s) => ({ medicine: s.inv.medicine + 1 }), tag: "pragmatic", ok: "Saved 1 medicine (+18 ❤️ when used)." },
-    { t: "Return it to the pharmacy", i: "🏥", fx: { reputation: 8, morale: 5 }, tag: "honest" },
-    { t: "Take one dose now", i: "💉", fx: { health: 6, reputation: -2 }, tag: "pragmatic" },
+    { explain: "Keep the medicine for a day when you need it. You must choose to use it later.", t: "Save it for later (+18 ❤️)", i: "💊", fx: {}, inv: (s) => ({ medicine: s.inv.medicine + 1 }), tag: "pragmatic", ok: "Saved 1 medicine (+18 ❤️ when used)." },
+    { explain: "Hand the bag back to the pharmacy so it can reach its owner.", t: "Return it to the pharmacy", i: "🏥", fx: { reputation: 8, morale: 5 }, tag: "honest" },
+    { explain: "Use some medicine now to recover health. It belongs to someone else.", t: "Take one dose now", i: "💉", fx: { health: 6, reputation: -2 }, tag: "pragmatic" },
   ] },
   { id: "dog", cat: "survival", title: "Stray dog", desc: "A hungry stray dog follows you down the street.", when: (s) => !s.flags.dog, ch: [
-    { t: "Share your food", i: "🦴", fx: { food: -8, morale: 12, reputation: 2 }, tag: "compassionate" },
-    { t: "Let it stay with you (+3 🔥/night)", i: "🐕", fx: { morale: 8 }, flag: { dog: true }, tag: "compassionate", ok: "Your dog adds +3 🔥 on street nights." },
-    { t: "Send it away", i: "👋", fx: { morale: -3 }, tag: "pragmatic" },
+    { explain: "Give some of your food to the hungry dog. You have less for yourself, but sharing can cheer you up.", t: "Share your food", i: "🦴", fx: { food: -8, morale: 12, reputation: 2 }, tag: "compassionate" },
+    { explain: "Let the dog become your companion. Its company can comfort you and help on cold street nights.", t: "Let it stay with you (+3 🔥/night)", i: "🐕", fx: { morale: 8 }, flag: { dog: true }, tag: "compassionate", ok: "Your dog adds +3 🔥 on street nights." },
+    { explain: "Send the dog away to focus on your own survival. It may feel lonely afterward.", t: "Send it away", i: "👋", fx: { morale: -3 }, tag: "pragmatic" },
   ] },
   { id: "police", cat: "survival", title: "Police sweep", desc: "Police tell you to leave this street right now.", ch: [
-    { t: "Leave quietly", i: "🚶", fx: { morale: -6, warmth: -5 }, tag: "cautious" },
-    { t: "Explain your situation", i: "🗣️", fx: { morale: 3 }, chance: 0.4, fail: { morale: -8, reputation: -3 }, bad: "They made you leave anyway.", tag: "pragmatic" },
-    { t: "Argue back", i: "😡", fx: { reputation: -5, morale: -3 }, tag: "aggressive" },
+    { explain: "Move on without arguing. You avoid a confrontation but lose a place to stay warm.", t: "Leave quietly", i: "🚶", fx: { morale: -6, warmth: -5 }, tag: "cautious" },
+    { explain: "Tell the police why you are here and ask for understanding. They may still make you leave.", t: "Explain your situation", i: "🗣️", fx: { morale: 3 }, chance: 0.4, fail: { morale: -8, reputation: -3 }, bad: "They made you leave anyway.", tag: "pragmatic" },
+    { explain: "Challenge the order to leave. Arguing can make people think less of you.", t: "Argue back", i: "😡", fx: { reputation: -5, morale: -3 }, tag: "aggressive" },
   ] },
   { id: "kind", cat: "opportunity", title: "Kind stranger", desc: "A stranger stops and hands you a hot drink and some cash.", ch: [
-    { t: "Thank them warmly", i: "🙏", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 8, morale: 10 }), tag: "compassionate" },
-    { t: "Ask if they know of any work", i: "💼", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 5, morale: 6 }), tag: "pragmatic" },
-    { t: "Take it silently", i: "😶", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 5 }), tag: "cautious" },
+    { explain: "Accept the drink and money and show your thanks. A kind exchange can lift your spirits.", t: "Thank them warmly", i: "🙏", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 8, morale: 10 }), tag: "compassionate" },
+    { explain: "Accept the help and ask about work. Talking may offer some encouragement.", t: "Ask if they know of any work", i: "💼", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 5, morale: 6 }), tag: "pragmatic" },
+    { explain: "Accept the help without talking. You still receive the drink and cash.", t: "Take it silently", i: "😶", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 5 }), tag: "cautious" },
   ] },
   { id: "register", cat: "risk", title: "Open cash register", desc: "In a corner store, the cash drawer is open and the clerk is turned away.", ch: [
-    { t: "Grab cash and run", i: "💸", fx: (s, c) => ({ money: Math.round(scale(c) * 30), reputation: -15 }), chance: 0.5, fail: { health: -10, reputation: -18 }, bad: "The clerk caught you at the door.", tag: "criminal" },
-    { t: "Buy cheap food instead", i: "🛒", need: (s, c) => (s.money >= c.mealCheap ? null : "Not enough money"), fx: (s, c) => ({ money: -c.mealCheap, food: 20, morale: 3 }), tag: "honest" },
-    { t: "Leave quietly", i: "🚪", fx: { morale: 2 }, tag: "honest" },
+    { explain: "Try to steal from the open drawer. It could bring quick money, but the clerk may catch and hurt you.", t: "Grab cash and run", i: "💸", fx: (s, c) => ({ money: Math.round(scale(c) * 30), reputation: -15 }), chance: 0.5, fail: { health: -10, reputation: -18 }, bad: "The clerk caught you at the door.", tag: "criminal" },
+    { explain: "Pay for food instead of stealing. You spend your own money and get something to eat.", t: "Buy cheap food instead", i: "🛒", need: (s, c) => (s.money >= c.mealCheap ? null : "Not enough money"), fx: (s, c) => ({ money: -c.mealCheap, food: 20, morale: 3 }), tag: "honest" },
+    { explain: "Leave the shop without taking anything. This keeps you out of trouble.", t: "Leave quietly", i: "🚪", fx: { morale: 2 }, tag: "honest" },
   ] },
   { id: "storm", cat: "survival", title: "Sudden freeze", desc: "The wind picks up and the temperature drops fast.", when: (s, c) => c.winter >= 2, ch: [
-    { t: "Run for cover", i: "🏃", fx: { energy: -15, warmth: 4 }, tag: "cautious" },
-    { t: "Wait it out in the cold", i: "🧊", fx: { warmth: -15, health: -6 }, tag: "aggressive" },
-    { t: "Ask a shop to let you warm up", i: "🏪", fx: { warmth: 10 }, chance: 0.6, fail: { warmth: -10, morale: -5 }, bad: "They told you to leave.", tag: "pragmatic" },
+    { explain: "Hurry to a place out of the wind. It takes effort but helps you escape the cold.", t: "Run for cover", i: "🏃", fx: { energy: -15, warmth: 4 }, tag: "cautious" },
+    { explain: "Stay outside until the weather passes. You save the effort of moving, but the cold can hurt you.", t: "Wait it out in the cold", i: "🧊", fx: { warmth: -15, health: -6 }, tag: "aggressive" },
+    { explain: "Ask to wait inside a shop. You can warm up if they agree, but they may turn you away.", t: "Ask a shop to let you warm up", i: "🏪", fx: { warmth: 10 }, chance: 0.6, fail: { warmth: -10, morale: -5 }, bad: "They told you to leave.", tag: "pragmatic" },
   ] },
   { id: "friend", cat: "moral", title: "Old friend", desc: "Someone you used to know spots you on the street.", ch: [
-    { t: "Ask them for money", i: "🤲", fx: (s, c) => ({ money: Math.round(scale(c) * 20), morale: -4 }), chance: 0.5, fail: { morale: -10 }, bad: "They made an excuse and walked away.", tag: "pragmatic" },
-    { t: "Hide your face", i: "🫣", fx: { morale: -6 }, tag: "cautious" },
-    { t: "Stop and talk", i: "💬", fx: { morale: 10 }, tag: "honest" },
+    { explain: "Ask someone you know for financial help. They may give you money or turn you away.", t: "Ask them for money", i: "🤲", fx: (s, c) => ({ money: Math.round(scale(c) * 20), morale: -4 }), chance: 0.5, fail: { morale: -10 }, bad: "They made an excuse and walked away.", tag: "pragmatic" },
+    { explain: "Avoid being recognized because you feel embarrassed. Missing a chance to talk may leave you feeling worse.", t: "Hide your face", i: "🫣", fx: { morale: -6 }, tag: "cautious" },
+    { explain: "Spend a moment talking with someone familiar. Company can help you feel less alone.", t: "Stop and talk", i: "💬", fx: { morale: 10 }, tag: "honest" },
   ] },
   { id: "swap", cat: "opportunity", title: "Coat trade", desc: "A man offers his warm coat in exchange for your blanket.", when: (s) => s.inv.blanket && !s.inv.coat, ch: [
-    { t: "Trade blanket for coat (−40% cold)", i: "🧥", fx: {}, inv: { blanket: false, coat: true }, tag: "pragmatic", ok: "Got a coat. Cold now hurts 40% less." },
-    { t: "Keep your blanket", i: "🛏️", fx: {}, tag: "cautious" },
+    { explain: "Exchange your blanket for a coat. The coat helps in daytime cold too, but you give up your blanket.", t: "Trade blanket for coat (−40% cold)", i: "🧥", fx: {}, inv: { blanket: false, coat: true }, tag: "pragmatic", ok: "Got a coat. Cold now hurts 40% less." },
+    { explain: "Keep the blanket you rely on for street nights. You will not get the coat.", t: "Keep your blanket", i: "🛏️", fx: {}, tag: "cautious" },
   ] },
   { id: "volunteer", cat: "moral", title: "Shelter needs help", desc: "A local shelter needs extra hands to serve dinner tonight.", ch: [
-    { t: "Help serve dinner", i: "🍽️", fx: { energy: -20, reputation: 10, food: 15, morale: 6 }, tag: "compassionate" },
-    { t: "Say no", i: "🙅", fx: {}, tag: "cautious" },
+    { explain: "Help a shelter serve food to people in need. It is tiring, but you can eat and build trust while helping.", t: "Help serve dinner", i: "🍽️", fx: { energy: -20, reputation: 10, food: 15, morale: 6 }, tag: "compassionate" },
+    { explain: "Turn down the volunteer work to save your strength for other needs.", t: "Say no", i: "🙅", fx: {}, tag: "cautious" },
   ] },
   { id: "docks", cat: "opportunity", title: "Work at the docks", desc: "You hear the docks might pay double for loaders today, or have no openings.", when: (s) => s.stats.energy >= 25, ch: [
-    { t: "Walk to the docks", i: "⚓", fx: (s, c) => ({ money: c.labor * 2, energy: -25, food: -8 }), chance: 0.5, fail: { energy: -25 }, bad: "No work left. You wasted the walk.", tag: "aggressive" },
-    { t: "Skip it", i: "🤷", fx: {}, tag: "cautious" },
+    { explain: "Walk to the docks to look for loading work. It can pay well today, but the trip is tiring even if there are no jobs.", t: "Walk to the docks", i: "⚓", fx: (s, c) => ({ money: c.labor * 2, energy: -25, food: -8 }), chance: 0.5, fail: { energy: -25 }, bad: "No work left. You wasted the walk.", tag: "aggressive" },
+    { explain: "Avoid the uncertain trip and save your strength for other tasks.", t: "Skip it", i: "🤷", fx: {}, tag: "cautious" },
   ] },
   { id: "child", cat: "moral", title: "Lost child", desc: "A small child is crying alone at a busy corner.", ch: [
-    { t: "Stay until you find their parent", i: "🧒", fx: { energy: -10, reputation: 12, morale: 8 }, tag: "compassionate" },
-    { t: "Point them to a police officer", i: "👮", fx: { reputation: 3 }, tag: "pragmatic" },
-    { t: "Walk away", i: "🚶", fx: { reputation: -6, morale: -5 }, tag: "cautious" },
+    { explain: "Stay with the lost child and help find their parent. It takes effort but protects someone vulnerable.", t: "Stay until you find their parent", i: "🧒", fx: { energy: -10, reputation: 12, morale: 8 }, tag: "compassionate" },
+    { explain: "Direct the child to an officer who can help find their family.", t: "Point them to a police officer", i: "👮", fx: { reputation: 3 }, tag: "pragmatic" },
+    { explain: "Leave the child and continue your day. Others may judge you for not helping.", t: "Walk away", i: "🚶", fx: { reputation: -6, morale: -5 }, tag: "cautious" },
   ] },
   { id: "fever", cat: "survival", title: "Fever", desc: "You wake up shaking with a high fever.", ch: [
-    { t: "Rest most of the day", i: "🛌", fx: { ap: -2, health: 4, energy: 10 }, tag: "cautious" },
-    { t: "Push through it", i: "😣", fx: { health: -10 }, tag: "aggressive" },
-    { t: "Buy medicine", i: "💊", need: (s, c) => (s.money >= c.medicine ? null : "Not enough money"), fx: (s, c) => ({ money: -c.medicine, health: 6 }), tag: "pragmatic" },
+    { explain: "Spend much of today resting so your body can recover. You will have less time for other actions.", t: "Rest most of the day", i: "🛌", fx: { ap: -2, health: 4, energy: 10 }, tag: "cautious" },
+    { explain: "Carry on while sick to keep your day free. Ignoring the fever can make your health worse.", t: "Push through it", i: "😣", fx: { health: -10 }, tag: "aggressive" },
+    { explain: "Pay for medicine and take it now to help recover from the fever.", t: "Buy medicine", i: "💊", need: (s, c) => (s.money >= c.medicine ? null : "Not enough money"), fx: (s, c) => ({ money: -c.medicine, health: 6 }), tag: "pragmatic" },
   ] },
   { id: "drunk", cat: "moral", title: "Dropped cash", desc: "A drunk man walks past and drops bills from his pocket.", ch: [
-    { t: "Run after him and return it", i: "🏃", fx: { reputation: 6, morale: 4 }, tag: "honest" },
-    { t: "Keep the money", i: "💵", fx: (s, c) => ({ money: Math.round(scale(c) * 12), reputation: -4 }), tag: "criminal" },
-    { t: "Leave it", i: "🙈", fx: {}, tag: "cautious" },
+    { explain: "Catch up with the man and give his money back. Returning it is an honest way to help.", t: "Run after him and return it", i: "🏃", fx: { reputation: 6, morale: 4 }, tag: "honest" },
+    { explain: "Take the dropped money for your own needs. It still belongs to the man who lost it.", t: "Keep the money", i: "💵", fx: (s, c) => ({ money: Math.round(scale(c) * 12), reputation: -4 }), tag: "criminal" },
+    { explain: "Leave the money where it fell and avoid getting involved.", t: "Leave it", i: "🙈", fx: {}, tag: "cautious" },
   ] },
   { id: "turf", cat: "risk", title: "Claimed spot", desc: "Two men say your hidden sleeping spot belongs to them.", when: (s) => s.inv.spot, ch: [
-    { t: "Fight to keep it", i: "👊", fx: { energy: -15, morale: 5 }, chance: 0.5, fail: { health: -15, morale: -5 }, failInv: { spot: false }, bad: "You lost the fight and lost your spot.", tag: "aggressive" },
-    { t: "Give up the spot", i: "🚶", fx: { morale: -6 }, inv: { spot: false }, tag: "cautious" },
-    { t: "Offer to share it", i: "🤝", fx: { reputation: 6, morale: 2 }, tag: "compassionate" },
+    { explain: "Try to defend your sleeping spot. A fight can hurt you, and you might lose the spot anyway.", t: "Fight to keep it", i: "👊", fx: { energy: -15, morale: 5 }, chance: 0.5, fail: { health: -15, morale: -5 }, failInv: { spot: false }, bad: "You lost the fight and lost your spot.", tag: "aggressive" },
+    { explain: "Leave the spot to avoid fighting. You will have to sleep elsewhere.", t: "Give up the spot", i: "🚶", fx: { morale: -6 }, inv: { spot: false }, tag: "cautious" },
+    { explain: "Suggest using the space together. Sharing can keep a sheltered place available without a fight.", t: "Offer to share it", i: "🤝", fx: { reputation: 6, morale: 2 }, tag: "compassionate" },
   ] },
   { id: "snowball", cat: "survival", title: "Snowball fight", desc: "Kids throw snowballs at you and laugh.", when: (s, c) => c.winter >= 3, ch: [
-    { t: "Laugh and throw one back", i: "☃️", fx: { morale: 6, warmth: -4 }, tag: "compassionate" },
-    { t: "Yell at them", i: "😠", fx: { morale: -3, reputation: -2 }, tag: "aggressive" },
+    { explain: "Join the playful snowball fight for a little fun. Staying outside in the snow can leave you colder.", t: "Laugh and throw one back", i: "☃️", fx: { morale: 6, warmth: -4 }, tag: "compassionate" },
+    { explain: "Tell the children off. Anger may leave you and the people around you feeling worse.", t: "Yell at them", i: "😠", fx: { morale: -3, reputation: -2 }, tag: "aggressive" },
   ] },
   { id: "clinic", cat: "opportunity", title: "Free clinic", desc: "A free health clinic is open today, with a long wait.", ch: [
-    { t: "Wait in line for treatment", i: "🏥", fx: { ap: -2, health: 20 }, tag: "cautious" },
-    { t: "Skip it", i: "🙅", fx: {}, tag: "pragmatic" },
+    { explain: "Wait for free medical care. It can help your health, but takes a large part of your day.", t: "Wait in line for treatment", i: "🏥", fx: { ap: -2, health: 20 }, tag: "cautious" },
+    { explain: "Skip the long wait to make time for other needs. You will miss this treatment.", t: "Skip it", i: "🙅", fx: {}, tag: "pragmatic" },
   ] },
   { id: "recruiter", cat: "risk", title: "Shady delivery", desc: "A stranger offers fast cash to deliver a package. No questions allowed.", ch: [
-    { t: "Take the delivery", i: "📦", fx: (s, c) => ({ money: Math.round(scale(c) * 60), reputation: -10 }), chance: 0.6, fail: { health: -20, reputation: -20 }, bad: "The deal went bad. You barely escaped.", tag: "criminal" },
-    { t: "Refuse", i: "✋", fx: { morale: 3 }, tag: "honest" },
+    { explain: "Carry a package for a stranger without knowing what is inside. The cash may be tempting, but the deal could be dangerous.", t: "Take the delivery", i: "📦", fx: (s, c) => ({ money: Math.round(scale(c) * 60), reputation: -10 }), chance: 0.6, fail: { health: -20, reputation: -20 }, bad: "The deal went bad. You barely escaped.", tag: "criminal" },
+    { explain: "Turn down the suspicious delivery to avoid being involved.", t: "Refuse", i: "✋", fx: { morale: 3 }, tag: "honest" },
   ] },
   { id: "patrol", cat: "opportunity", title: "Free blankets", desc: "Volunteers are handing out free blankets from a cart.", when: (s) => !s.inv.blanket, ch: [
-    { t: "Take a blanket (+6 🔥/night)", i: "🛏️", fx: { morale: 4 }, inv: { blanket: true }, tag: "pragmatic" },
-    { t: "Let someone else have it", i: "🫶", fx: { reputation: 6, morale: 4 }, tag: "compassionate" },
+    { explain: "Accept a free blanket to use on cold street nights.", t: "Take a blanket (+6 🔥/night)", i: "🛏️", fx: { morale: 4 }, inv: { blanket: true }, tag: "pragmatic" },
+    { explain: "Leave the blanket for another person who needs it. Helping someone else may lift your spirits.", t: "Let someone else have it", i: "🫶", fx: { reputation: 6, morale: 4 }, tag: "compassionate" },
   ] },
   { id: "music", cat: "survival", title: "Street musician", desc: "Someone plays guitar under a bridge while a small crowd listens.", ch: [
-    { t: "Stop and sing along", i: "🎶", fx: { morale: 10 }, tag: "compassionate" },
-    { t: "Give a small tip", i: "🪙", need: (s, c) => (s.money >= Math.max(1, Math.round(scale(c))) ? null : "Not enough money"), fx: (s, c) => ({ money: -Math.max(1, Math.round(scale(c))), morale: 6, reputation: 3 }), tag: "compassionate" },
-    { t: "Keep walking", i: "🚶", fx: {}, tag: "cautious" },
+    { explain: "Take a break to sing with the musician. A shared song can lift your spirits.", t: "Stop and sing along", i: "🎶", fx: { morale: 10 }, tag: "compassionate" },
+    { explain: "Give the musician a little money to show appreciation. You spend cash but support someone else.", t: "Give a small tip", i: "🪙", need: (s, c) => (s.money >= Math.max(1, Math.round(scale(c))) ? null : "Not enough money"), fx: (s, c) => ({ money: -Math.max(1, Math.round(scale(c))), morale: 6, reputation: 3 }), tag: "compassionate" },
+    { explain: "Pass by without stopping or spending money.", t: "Keep walking", i: "🚶", fx: {}, tag: "cautious" },
   ] },
   { id: "lunch", cat: "opportunity", title: "Extra lunch", desc: "A coworker brought extra food and offers you some.", when: (s) => s.hasJob, ch: [
-    { t: "Accept and say thanks", i: "🥪", fx: { food: 20, morale: 4 }, tag: "compassionate" },
-    { t: "Say no thanks", i: "🙂", fx: { morale: 1 }, tag: "cautious" },
+    { explain: "Accept your coworker's extra food. A shared meal can ease hunger and make the day friendlier.", t: "Accept and say thanks", i: "🥪", fx: { food: 20, morale: 4 }, tag: "compassionate" },
+    { explain: "Politely turn down the food if you prefer not to accept it.", t: "Say no thanks", i: "🙂", fx: { morale: 1 }, tag: "cautious" },
   ] },
 ];
 
 /* ── the job's dark side (only while you still have the job) ── */
 const REV = {
   5: { title: "Strange warning", desc: "Your boss pulls you aside: \"Don't ask where these shipments go. It's safer that way.\"", ch: [
-    { t: "Say nothing", i: "🙈", fx: { morale: -2 }, tag: "cautious" },
-    { t: "Ask questions", i: "❓", fx: { morale: 3 }, tag: "honest" },
-    { t: "Stay quiet and remember it", i: "📝", fx: {}, tag: "pragmatic" },
+    { explain: "Avoid questioning the warning to stay out of trouble. Keeping quiet may still bother you.", t: "Say nothing", i: "🙈", fx: { morale: -2 }, tag: "cautious" },
+    { explain: "Ask what your boss means so you can understand the warning.", t: "Ask questions", i: "❓", fx: { morale: 3 }, tag: "honest" },
+    { explain: "Keep the warning in mind without challenging your boss.", t: "Stay quiet and remember it", i: "📝", fx: {}, tag: "pragmatic" },
   ] },
   10: { title: "Dirty money", desc: "You see the account books. Your company washes illegal money through fake accounts.", ch: [
-    { t: "Keep working for the pay", i: "💰", fx: { morale: -8, reputation: -4 }, tag: "criminal" },
-    { t: "Confront your boss", i: "😤", fx: { reputation: 5, morale: 5 }, chance: 0.5, fail: { morale: -6 }, bad: "He laughs and tells you to get back to work.", tag: "aggressive" },
-    { t: "Save proof secretly", i: "🔍", fx: { morale: -2 }, flag: { evidence: true }, tag: "honest", ok: "You now have proof against the company." },
+    { explain: "Continue taking shifts despite knowing about the illegal money. Keeping the job can weigh on your conscience.", t: "Keep working for the pay", i: "💰", fx: { morale: -8, reputation: -4 }, tag: "criminal" },
+    { explain: "Challenge your boss about the illegal activity. Speaking up might feel right, but the boss may dismiss what you say.", t: "Confront your boss", i: "😤", fx: { reputation: 5, morale: 5 }, chance: 0.5, fail: { morale: -6 }, bad: "He laughs and tells you to get back to work.", tag: "aggressive" },
+    { explain: "Keep evidence of what you saw without telling your boss. Proof could help you expose the company later.", t: "Save proof secretly", i: "🔍", fx: { morale: -2 }, flag: { evidence: true }, tag: "honest", ok: "You now have proof against the company." },
   ] },
   15: { title: "Bigger cut", desc: "Your boss likes your work. \"Bigger shipments, bigger bonus. Just don't ask questions.\"", ch: [
-    { t: "Take the bonus", i: "💵", fx: (s) => ({ money: Math.round(netPay(s.day, s.devConfig?.mult?.pay ?? 1) * 0.5), morale: -8, reputation: -4 }), tag: "criminal" },
-    { t: "Copy the files secretly", i: "📁", fx: { morale: -3 }, chance: 0.75, fail: { morale: -10, health: -5 }, flag: { evidence: true }, bad: "Security almost caught you.", tag: "honest", ok: "You now have proof against the company." },
-    { t: "Turn down the bonus", i: "🙅", fx: { morale: 4 }, tag: "cautious" },
+    { explain: "Accept extra money from the suspicious operation. The cash comes with a cost to your conscience.", t: "Take the bonus", i: "💵", fx: (s) => ({ money: Math.round(netPay(s.day, s.devConfig?.mult?.pay ?? 1) * 0.5), morale: -8, reputation: -4 }), tag: "criminal" },
+    { explain: "Make a secret copy of company records as evidence. Security might catch you trying.", t: "Copy the files secretly", i: "📁", fx: { morale: -3 }, chance: 0.75, fail: { morale: -10, health: -5 }, flag: { evidence: true }, bad: "Security almost caught you.", tag: "honest", ok: "You now have proof against the company." },
+    { explain: "Refuse the extra money because you do not want to benefit from the operation.", t: "Turn down the bonus", i: "🙅", fx: { morale: 4 }, tag: "cautious" },
   ] },
   20: { title: "Someone got hurt", desc: "Someone was badly hurt by this operation. You know too much now.", ch: [
-    { t: "Quit your job", i: "🚪", fx: { morale: 12, reputation: 8 }, quit: true, tag: "honest" },
-    { t: "Keep working", i: "😔", fx: { morale: -15, reputation: -10 }, tag: "criminal" },
-    { t: "Quit and tell reporters", i: "📢", fx: { morale: 10, reputation: 15 }, quit: true, flag: { whistle: true }, tag: "honest" },
+    { explain: "Leave the job permanently after learning someone was hurt. You give up the work to stop taking part.", t: "Quit your job", i: "🚪", fx: { morale: 12, reputation: 8 }, quit: true, tag: "honest" },
+    { explain: "Stay in the job despite the harm it has caused. Living with that choice may be difficult.", t: "Keep working", i: "😔", fx: { morale: -15, reputation: -10 }, tag: "criminal" },
+    { explain: "Leave the job and tell journalists what happened. Speaking publicly can expose the harm.", t: "Quit and tell reporters", i: "📢", fx: { morale: 10, reputation: 15 }, quit: true, flag: { whistle: true }, tag: "honest" },
   ] },
   25: { title: "Federal agents", desc: "Federal agents come to question workers. Your boss watches you closely.", ch: [
-    { t: "Hand over your proof", i: "⚖️", need: (s) => (s.flags.evidence ? null : "You have no proof"), fx: { reputation: 25, morale: 15 }, quit: true, flag: { testified: true }, tag: "honest" },
-    { t: "Stay quiet and keep working", i: "🤐", fx: { reputation: -10, morale: -10 }, tag: "criminal" },
-    { t: "Quit and walk away", i: "🚪", fx: { morale: -5 }, quit: true, tag: "cautious" },
+    { explain: "Give investigators the evidence you collected and leave the job. Your proof can help expose the company.", t: "Hand over your proof", i: "⚖️", need: (s) => (s.flags.evidence ? null : "You have no proof"), fx: { reputation: 25, morale: 15 }, quit: true, flag: { testified: true }, tag: "honest" },
+    { explain: "Do not help the investigators and stay in the job. Keeping the secret may weigh on you.", t: "Stay quiet and keep working", i: "🤐", fx: { reputation: -10, morale: -10 }, tag: "criminal" },
+    { explain: "Leave the job permanently without helping the investigation. You can step away from the operation.", t: "Quit and walk away", i: "🚪", fx: { morale: -5 }, quit: true, tag: "cautious" },
   ] },
 };
 
@@ -336,8 +336,8 @@ const ENDINGS = [
 ];
 
 const TIPS = {
-  1: "Every action costs Action Points (●). Hover or focus a card to preview how it changes your stats.",
-  2: "Your job starts tiny but doubles pay every day. Day labor pays more right now. Balance both.",
+  1: "Every action costs Action Points (●). Hold a card to learn what it does.",
+  2: "Day labor pays cash today, but work is not always available. Think about food, rest and safety as well as money.",
   3: "Keep 🔥 Warmth above 20 and 🍞 Food above 15 before sleeping, or you lose ❤️ Health overnight.",
 };
 
@@ -376,8 +376,8 @@ function nightOptions(s, c) {
   const street = -Math.round(coldOf(s, c, 1) * (s.inv.spot ? 0.6 : 1)) + (s.inv.blanket ? 6 : 0) + (s.flags.dog ? 3 : 0);
   const helps = [s.inv.coat && "coat", s.inv.blanket && "blanket", s.inv.spot && "hidden spot", s.flags.dog && "dog"].filter(Boolean);
   return [
-    { id: "street", icon: s.inv.spot ? "🏕️" : "🌃", label: s.inv.spot ? "Sleep in your spot" : "Sleep on the street", fx: { warmth: street, energy: half(35), health: -2, morale: -2 }, note: helps.length ? `Protected by: ${helps.join(", ")}` : "Free, but cold and exposed" },
-    { id: "shelter", icon: "🏠", label: "Pay for a shelter bed", fx: { money: -c.shelter, warmth: Math.max(12, 45 - s.stats.warmth), energy: half(55), morale: 4 }, need: c.shelter, note: "Warm and safe" },
+    { id: "street", icon: s.inv.spot ? "🏕️" : "🌃", label: s.inv.spot ? "Sleep in your spot" : "Sleep on the street", explain: s.inv.spot ? "Sleep in the dry corner you found, away from some of the wind. It costs nothing, but you are still outside." : "Sleep outdoors without paying for a bed. It saves money, but leaves you exposed to cold and danger.", fx: { warmth: street, energy: half(35), health: -2, morale: -2 }, note: helps.length ? `Protected by: ${helps.join(", ")}` : "Free, but cold and exposed" },
+    { id: "shelter", icon: "🏠", label: "Pay for a shelter bed", explain: "Pay for a warm indoor place to sleep for one night. A bed can help you rest safely away from the cold.", fx: { money: -c.shelter, warmth: Math.max(12, 45 - s.stats.warmth), energy: half(55), morale: 4 }, need: c.shelter, note: "Warm and safe" },
   ];
 }
 
@@ -707,6 +707,22 @@ const helpEffects = (fx) => Object.entries(fx).filter(([, n]) => typeof n === "n
   .map(([k, n]: [string, number]) => `${k === "money" ? "Money" : STATS[k]?.label || k}: ${n > 0 ? "+" : ""}${k === "money" ? fmt(n) : n}`)
   .join("; ") || "No immediate stat changes";
 const helpChance = (chance) => chance != null && chance < 1 ? ` Success chance: ${Math.round(chance * 100)}%.` : "";
+const hidePreviews = (s) => !!s.devConfig?.flags?.hideEffectPreviews;
+const hideResults = (s) => !!s.devConfig?.flags?.hideResultDeltas;
+const effectLabel = (text) => text.replace(/\s*\([^)]*\d[^)]*\)/g, "");
+// Keep saved messages intact; remove numeric effect disclosures only when displayed.
+const plainResult = (text) => text
+  .replace(/\(−15 ❤️, no work tomorrow\)/g, "(no work tomorrow)")
+  .replace(/\s*\([^)]*(?:[+−]\d|half energy)[^)]*\)/g, "")
+  .replace(/Cold air costs −\d+ 🔥\./g, "The cold air chills you.")
+  .replace(/Lost \d+ ⚡\./g, "Looking for work left you tired.")
+  .replace(/Street nights here cause 40% less cold\./g, "This spot offers protection from the cold.")
+  .replace(/Cold now hurts 40% less\./g, "Your coat offers protection from the cold.")
+  .replace(/Your dog adds \+3 🔥 on street nights\./g, "Your dog helps keep you warm on street nights.")
+  .replace(/[+−]?\$[\d,.]+[KMB]?/g, "money")
+  .replace(/[+−]\d+\s*(?:❤️|🔥|🍞|⚡|🙂|⭐)(?:,\s*)?/gu, "")
+  .trim();
+const resultText = (s, text) => hideResults(s) ? effectLabel(plainResult(text)) : text;
 
 const HELP_CSS = `
 /* A background badge also works on textareas, without changing item geometry. */
@@ -930,14 +946,14 @@ const effectArrows = (n) => n === 0 ? "—" : (n > 0 ? "↑" : "↓").repeat(Mat
 // Ring status is relative to the midpoint; the ring fill still shows overall condition.
 const statArrows = (n) => n === 50 ? "—" : (n > 50 ? "↑" : "↓").repeat(Math.abs(n - 50) <= 15 ? 1 : Math.abs(n - 50) <= 35 ? 2 : 3);
 
-function StatRing({ k, value, delta, mode }) {
+function StatRing({ k, value, delta, mode, hidePreview }) {
   const story = mode === "story";
   const m = STATS[k]; const R = 22, C = 2 * Math.PI * R;
   const next = clamp(value + (delta || 0)); const d = next - value;
   const lo = Math.min(value, next), hi = Math.max(value, next);
   const danger = value <= m.danger;
   return (
-    <div {...tipProps(m.label, `${HELP[k]} Hold an action or choice to read its effects; hover or focus it to preview this ring.`)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, minWidth: 52 }} title={`${m.label}: ${story ? statArrows(value) : `${value}/100`}`}>
+    <div {...tipProps(m.label, `${HELP[k]} ${hidePreview ? "Hold an action or choice to learn what it is." : "Hold an action or choice to read its effects; hover or focus it to preview this ring."}`)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, minWidth: 52 }} title={`${m.label}: ${story ? statArrows(value) : `${value}/100`}`}>
       <div style={{ position: "relative", width: 54, height: 54, animation: danger ? "lsgPulse 1s infinite" : "none" }}>
         <svg width="54" height="54" viewBox="0 0 56 56" style={{ transform: "rotate(-90deg)" }}>
           <circle cx="28" cy="28" r={R} fill="none" stroke="var(--bd)" strokeWidth="4" />
@@ -968,7 +984,9 @@ function ActionCard({ a, s, c, onAct, onPv, mode }) {
   const st = actionStatus(a, s, c);
   if (st.hidden) return null;
   const fx = a.fx(s, c);
-  const help = tipProps(a.label, `${helpEffects(fx)}.${helpChance(chanceOf(a, c))} Costs ${a.ap} AP. ${st.ok ? "Tap to perform this action." : `Unavailable: ${st.reason}.`}`);
+  const hidden = hidePreviews(s);
+  const label = hidden ? effectLabel(a.label) : a.label;
+  const help = tipProps(label, `${a.explain} ${hidden ? "" : `${helpEffects(fx)}.${helpChance(chanceOf(a, c))} `}Costs ${a.ap} AP (Action Points: your actions for today). ${st.ok ? "Tap to perform this action." : `Unavailable: ${st.reason}.`}`);
   const pv = { onMouseEnter: () => onPv(fx), onMouseLeave: () => onPv(null), onFocus: () => onPv(fx), onBlur: () => onPv(null) };
   if (a.wide) {
     return (
@@ -976,21 +994,17 @@ function ActionCard({ a, s, c, onAct, onPv, mode }) {
         <span style={{ fontSize: 28 }}>{a.icon}</span>
         <div style={{ flex: 1 }}>
           <div className="act-l" style={{ fontSize: 13.5 }}>{a.label} <span style={{ color: "var(--ac)", fontSize: 9, letterSpacing: 2 }}>{"●".repeat(a.ap)}</span></div>
-          {st.ok ? <Chips fx={fx} mode={mode} /> : <div className="act-why">{st.reason}</div>}
-        </div>
-        <div className="mono" style={{ textAlign: "right", fontSize: 10, color: "var(--txd)", lineHeight: 1.5 }}>
-          <div>Tomorrow <span style={{ color: "var(--gold)" }}>{fmt(netPay(Math.min(30, s.day + 1), s.devConfig?.mult?.pay ?? 1))}</span></div>
-          <div>Day 30 <span style={{ color: "var(--gold)" }}>{fmt(netPay(30, s.devConfig?.mult?.pay ?? 1))}</span></div>
+          {st.ok ? !hidden && <Chips fx={fx} mode={mode} /> : <div className="act-why">{st.reason}</div>}
         </div>
       </button>
     );
   }
   return (
-    <button {...help} className={`act${a.danger ? " danger" : ""}`} disabled={!st.ok} onClick={() => onAct(a.id)} aria-label={`${a.label}${st.ok ? "" : ` — ${st.reason}`}`} {...pv}>
+    <button {...help} className={`act${a.danger ? " danger" : ""}`} disabled={!st.ok} onClick={() => onAct(a.id)} aria-label={`${label}${st.ok ? "" : ` — ${st.reason}`}`} {...pv}>
       <span className="pips">{"●".repeat(a.ap)}</span>
       <span className="act-ic">{a.icon}</span>
-      <span className="act-l">{a.label}</span>
-      {st.ok ? <Chips fx={fx} chance={chanceOf(a, c)} mode={mode} /> : <span className="act-why">{st.reason}</span>}
+      <span className="act-l">{label}</span>
+      {st.ok ? !hidden && <Chips fx={fx} chance={chanceOf(a, c)} mode={mode} /> : <span className="act-why">{st.reason}</span>}
     </button>
   );
 }
@@ -1016,6 +1030,7 @@ function Floats({ fx }) {
 function EventCard({ s, c, onChoose, onPv, mode }) {
   const ev = getEvent(s.event); if (!ev) return null;
   const rev = ev.cat === "revelation";
+  const hidden = hidePreviews(s);
   return (
     <div className="panel" style={{ borderColor: rev ? "rgba(229,83,75,.4)" : "var(--bd)", position: "relative", overflow: "hidden", marginBottom: 12 }}>
       {rev && <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg,#8b2020,#e5534b,#8b2020)", backgroundSize: "200% 100%", animation: "lsgShimmer 2s linear infinite" }} />}
@@ -1027,12 +1042,12 @@ function EventCard({ s, c, onChoose, onPv, mode }) {
           const why = ch.need ? ch.need(s, c) : null;
           const fx = val(ch.fx, s, c);
           return (
-            <button {...tipProps(ch.t, `${ev.title}: ${ev.desc} ${helpEffects(fx)}.${helpChance(ch.chance)}${ch.fail ? ` On failure: ${helpEffects(val(ch.fail, s, c))}.` : ""}${ch.ok ? ` ${ch.ok}` : ""}${ch.quit ? " Permanently ends the job." : ""} ${why ? `Unavailable: ${why}.` : `Tap or press ${i + 1} to choose.`}`)} key={i} className="choice" disabled={!!why} onClick={() => onChoose(i)} onMouseEnter={() => onPv(fx)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(fx)} onBlur={() => onPv(null)} style={{ animation: `lsgUp .3s ease ${0.06 + i * 0.07}s both` }}>
+            <button {...tipProps(hidden ? effectLabel(ch.t) : ch.t, `${ch.explain} ${ev.title}: ${ev.desc}${hidden ? "" : ` ${helpEffects(fx)}.${helpChance(ch.chance)}${ch.fail ? ` On failure: ${helpEffects(val(ch.fail, s, c))}.` : ""}${ch.ok ? ` ${ch.ok}` : ""}`}${ch.quit ? " Permanently ends the job." : ""} ${why ? `Unavailable: ${why}.` : `Tap or press ${i + 1} to choose.`}`)} key={i} className="choice" disabled={!!why} onClick={() => onChoose(i)} onMouseEnter={() => onPv(fx)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(fx)} onBlur={() => onPv(null)} style={{ animation: `lsgUp .3s ease ${0.06 + i * 0.07}s both` }}>
               <span className="mono" aria-hidden="true" style={{ fontSize: 10, color: "var(--txd)", border: "1px solid var(--bd)", borderRadius: 4, padding: "2px 5px" }}>{i + 1}</span>
               <span style={{ fontSize: 22 }}>{ch.i}</span>
               <div style={{ flex: 1 }}>
-                <div>{ch.t}</div>
-                {why ? <div className="act-why">{why}</div> : <Chips fx={fx} chance={ch.chance} extra={ch.quit ? "Ends job" : ch.inv?.spot ? "Saves spot" : null} mode={mode} />}
+                <div>{hidden ? effectLabel(ch.t) : ch.t}</div>
+                {why ? <div className="act-why">{why}</div> : !hidden && <Chips fx={fx} chance={ch.chance} extra={ch.quit ? "Ends job" : ch.inv?.spot ? "Saves spot" : null} mode={mode} />}
               </div>
             </button>
           );
@@ -1045,23 +1060,24 @@ function EventCard({ s, c, onChoose, onPv, mode }) {
 function NightPanel({ s, c, onSleep, onBack, onPv, mode }) {
   const W = WEATHER[s.weather]; const F = WEATHER[s.forecast];
   const opts = nightOptions(s, c);
+  const hidden = hidePreviews(s);
   return (
     <div className="panel" style={{ marginBottom: 12 }}>
       <div className="eyebrow">Night · Day {s.day}</div>
       <h3>Where will you sleep?</h3>
-      <p style={{ marginBottom: 12 }}>Tonight: {W.icon} {W.name}. Tomorrow: {F.icon} {F.name}. Sleeping always uses {NIGHT_FOOD} 🍞.</p>
+      <p style={{ marginBottom: 12 }}>Tonight: {W.icon} {W.name}. Tomorrow: {F.icon} {F.name}. {hidden ? "You still need food overnight." : `Sleeping always uses ${NIGHT_FOOD} 🍞.`}</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {opts.map((o) => {
           const out = nightOutcome(s, o);
           const cant = o.need && s.money < o.need;
           return (
-            <button {...tipProps(o.label, `${o.note}. ${helpEffects(out.total)}. ${out.notes.join(" ")} ${cant ? `Need ${fmt(o.need)}.` : "Tap to sleep here and finish the day."}`)} key={o.id} className="choice" disabled={!!cant} onClick={() => onSleep(o.id)} onMouseEnter={() => onPv(out.total)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(out.total)} onBlur={() => onPv(null)}>
+            <button {...tipProps(o.label, `${o.explain} ${o.note}.${hidden ? "" : ` ${helpEffects(out.total)}. ${out.notes.join(" ")}`} ${cant ? `Need ${fmt(o.need)}.` : "Tap to sleep here and finish the day."}`)} key={o.id} className="choice" disabled={!!cant} onClick={() => onSleep(o.id)} onMouseEnter={() => onPv(out.total)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(out.total)} onBlur={() => onPv(null)}>
               <span style={{ fontSize: 24 }}>{o.icon}</span>
               <div style={{ flex: 1 }}>
                 <div>{o.label}</div>
-                {cant ? <div className="act-why">Need {fmt(o.need)}</div> : <Chips fx={out.total} mode={mode} />}
+                {cant ? <div className="act-why">Need {fmt(o.need)}</div> : !hidden && <Chips fx={out.total} mode={mode} />}
                 <div className="mono" style={{ fontSize: 9.5, color: "var(--txd)", marginTop: 3 }}>{o.note}</div>
-                {!cant && out.notes.filter((n) => n.includes("−")).map((n, i) => <div key={i} className="act-why" style={{ marginTop: 2 }}>⚠ {n}</div>)}
+                {!cant && !hidden && out.notes.filter((n) => n.includes("−")).map((n, i) => <div key={i} className="act-why" style={{ marginTop: 2 }}>⚠ {n}</div>)}
               </div>
             </button>
           );
@@ -1079,7 +1095,7 @@ function SummaryCard({ s, onNext }) {
     <div className="panel" style={{ marginBottom: 12 }}>
       <div className="eyebrow">End of Day {sm.day}</div>
       <h3>{sm.where === "shelter" ? "You slept in a shelter." : "You slept outside."}</h3>
-      <div style={{ margin: "10px 0 12px" }}>
+      {!hideResults(s) && <div style={{ margin: "10px 0 12px" }}>
         {STAT_KEYS.map((k) => {
           const b = sm.before.stats[k], a = s.stats[k], d = a - b;
           return (
@@ -1091,8 +1107,8 @@ function SummaryCard({ s, onNext }) {
         })}
         <div className="delta-row"><span>💰</span><span style={{ color: "var(--txd)" }}>Money <span style={{ color: "var(--tx)" }}>{fmt(sm.before.money)} → {fmt(s.money)}</span></span>
           <span style={{ color: s.money >= sm.before.money ? "var(--gold)" : "#ff8a80" }}>{s.money - sm.before.money >= 0 ? "+" : "−"}{fmt(Math.abs(s.money - sm.before.money))}</span></div>
-      </div>
-      {sm.notes.length > 0 && <div style={{ marginBottom: 10 }}>{sm.notes.map((n, i) => <div key={i} style={{ fontSize: 13, color: n.includes("−") ? "#ff8a80" : "#7ee2b8", marginBottom: 2 }}>{n}</div>)}</div>}
+      </div>}
+      {sm.notes.length > 0 && <div style={{ marginBottom: 10 }}>{sm.notes.map((n, i) => <div key={i} style={{ fontSize: 13, color: n.includes("−") ? "#ff8a80" : "#7ee2b8", marginBottom: 2 }}>{resultText(s, n)}</div>)}</div>}
       <div className="mono" style={{ fontSize: 11, color: harsh ? "#e8a33a" : "var(--txd)", marginBottom: 14 }}>
         Tomorrow: {F.icon} {F.name}{harsh ? " — freezing! Save money for a shelter bed." : "."}
       </div>
@@ -1108,9 +1124,7 @@ function QuitModal({ s, onYes, onNo }) {
         <div className="eyebrow" style={{ color: "#e5534b" }}>Cannot be undone</div>
         <h3 style={{ fontSize: 22, color: "var(--txb)", margin: "6px 0 10px" }}>Quit your job forever?</h3>
         <div className="mono" style={{ fontSize: 12, lineHeight: 1.9, marginBottom: 16 }}>
-          <div>Today's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(s.day, s.devConfig?.mult?.pay ?? 1))}</span></div>
-          <div>Tomorrow's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(Math.min(30, s.day + 1), s.devConfig?.mult?.pay ?? 1))}</span></div>
-          <div>Day 30 pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(30, s.devConfig?.mult?.pay ?? 1))}</span></div>
+          {!hidePreviews(s) && <div>Today's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(s.day, s.devConfig?.mult?.pay ?? 1))}</span></div>}
           <div style={{ color: "var(--txd)" }}>You can never get this job back.</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -1147,6 +1161,9 @@ function PauseModal({ day, onAnswer }) {
 function RunView({ s, act, onMenu, sound, setSound, mode }) {
   const c = cityOf(s);
   const [pv, setPv] = useState(null);
+  const hidden = hidePreviews(s);
+  const preview = hidden ? null : pv;
+  const onPreview = (fx) => setPv(hidden ? null : fx);
   const [quitAsk, setQuitAsk] = useState(false);
   const logRef = useRef(null);
   useEffect(() => {
@@ -1168,12 +1185,12 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
   useEffect(() => { setPv(null); }, [s.phase, s.day, s.ap]);
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [s.log.length]);
   const tip = s.tips && TIPS[s.day] && (s.phase === "actions" || s.phase === "event");
-  const moneyD = pv?.money ? pv.money : 0;
+  const moneyD = preview?.money ? preview.money : 0;
 
   return (
     <>
       <Particles type={WEATHER[s.weather].fx} />
-      <Floats fx={s.fx} />
+      {!hideResults(s) && <Floats fx={s.fx} />}
       <div className="wrap" inert={s.phase === "pause"}>
         <Scene s={s} c={c} />
 
@@ -1197,23 +1214,23 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
         {/* rings */}
         <p style={{ fontSize: 12, color: "var(--txd)", margin: "0 0 10px" }}>Hold any item with ⓘ for help</p>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
-          {STAT_KEYS.map((k) => <StatRing key={k} k={k} value={s.stats[k]} delta={pv?.[k]} mode={mode} />)}
+          {STAT_KEYS.map((k) => <StatRing key={k} k={k} value={s.stats[k]} delta={preview?.[k]} mode={mode} hidePreview={hidden} />)}
         </div>
 
         {/* status bar */}
         <div className="bar">
-          <div {...tipProps("Action Points", `${s.ap} AP left. Action cards spend AP shown by dots. Choose actions, then end the day and sleep to refresh them.`)} style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={`${s.ap} action points left`}>
+          <div {...tipProps("Action Points", `Action Points: your actions for today. ${s.ap} AP left. Action cards spend AP shown by dots. Choose actions, then end the day and sleep to refresh them.`)} style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={`${s.ap} action points left`}>
             <span className="eyebrow" style={{ letterSpacing: 2 }}>AP</span>
             {[0, 1, 2, 3].map((i) => <div key={i} style={{ width: 12, height: 12, borderRadius: "50%", border: `2px solid ${i < s.ap ? "var(--ac)" : "var(--bd)"}`, background: i < s.ap ? "rgba(74,158,142,.3)" : "transparent", transition: "all .3s" }} />)}
           </div>
           <div className="mono" style={{ fontSize: 10, color: "var(--txd)", display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {s.inv.coat && <span {...tipProps("Coat", "Reduces cold by 40%. Works automatically while owned.")} title="Coat: cold −40%">🧥</span>}{s.inv.blanket && <span {...tipProps("Blanket", "Adds 6 warmth on street nights. Choose street sleep to use it automatically.")} title="Blanket: +6 warmth on street nights">🛏️</span>}
-            {s.inv.medicine > 0 && <span {...tipProps("Saved medicine", `${s.inv.medicine} doses saved. Choose Use saved medicine for +18 health at a cost of 1 AP.`)} title="Saved medicine">💊×{s.inv.medicine}</span>}{s.inv.spot && <span {...tipProps("Hidden spot", "Reduces street sleeping cold by 40%. Choose your hidden spot at night to use it.")} title="Hidden spot: street cold −40%">🏕️</span>}
-            {s.flags.dog && <span {...tipProps("Your dog", "Adds 3 warmth on street nights. Helps automatically when sleeping outside.")} title="Your dog: +3 warmth at night">🐕</span>}{s.flags.evidence && <span {...tipProps("Evidence", "You hold evidence about the job. Keep playing to see how your choices affect the ending.")} title="You hold evidence">📁</span>}
+            {s.inv.coat && <span {...tipProps("Coat", hidden ? "A coat protects you from cold. Works automatically while owned." : "Reduces cold by 40%. Works automatically while owned.")} title={hidden ? "Coat" : "Coat: cold −40%"}>🧥</span>}{s.inv.blanket && <span {...tipProps("Blanket", hidden ? "A blanket helps keep you warm when sleeping outside." : "Adds 6 warmth on street nights. Choose street sleep to use it automatically.")} title={hidden ? "Blanket" : "Blanket: +6 warmth on street nights"}>🛏️</span>}
+            {s.inv.medicine > 0 && <span {...tipProps("Saved medicine", `${s.inv.medicine} doses saved. ${hidden ? "Choose Use saved medicine to take a dose for 1 AP." : "Choose Use saved medicine for +18 health at a cost of 1 AP."}`)} title="Saved medicine">💊×{s.inv.medicine}</span>}{s.inv.spot && <span {...tipProps("Hidden spot", hidden ? "A dry corner out of the wind. Choose it at night for a more sheltered street sleep." : "Reduces street sleeping cold by 40%. Choose your hidden spot at night to use it.")} title={hidden ? "Hidden spot" : "Hidden spot: street cold −40%"}>🏕️</span>}
+            {s.flags.dog && <span {...tipProps("Your dog", hidden ? "Your companion helps keep you warm when sleeping outside." : "Adds 3 warmth on street nights. Helps automatically when sleeping outside.")} title={hidden ? "Your dog" : "Your dog: +3 warmth at night"}>🐕</span>}{s.flags.evidence && <span {...tipProps("Evidence", "You hold evidence about the job. Keep playing to see how your choices affect the ending.")} title="You hold evidence">📁</span>}
             {!s.inv.coat && !s.inv.blanket && !s.inv.spot && !s.inv.medicine && !s.flags.dog && <span {...tipProps("Inventory", "You have no survival supplies. Buy items through action cards or find them in events.")}>🎒 No gear</span>}
           </div>
           <div className="mono" style={{ fontSize: 10, color: s.hasJob ? (s.injury > 0 ? "#e8a33a" : "var(--gold)") : "#e5534b" }}>
-            {s.hasJob ? (s.injury > 0 ? "💼 Injured" : `💼 Pay: ${fmt(netPay(s.day, s.devConfig?.mult?.pay ?? 1))}`) : `💼 Quit day ${s.quitDay}`}
+            {s.hasJob ? (s.injury > 0 ? "💼 Injured" : hidden ? "💼 Employed" : `💼 Pay: ${fmt(netPay(s.day, s.devConfig?.mult?.pay ?? 1))}`) : `💼 Quit day ${s.quitDay}`}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             <button {...tipProps("Sound", HELP.sound)} className="iconbtn" onClick={() => setSound(!sound)} aria-label={sound ? "Mute sound" : "Turn on sound"}>{sound ? "🔊" : "🔈"}</button>
@@ -1230,16 +1247,16 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
         )}
 
         <div ref={logRef} className="log" aria-live="polite">
-          {s.log.map((m, i) => <div key={i} style={{ animation: "lsgUp .3s ease" }}>{m}</div>)}
+          {s.log.map((m, i) => <div key={i} style={{ animation: "lsgUp .3s ease" }}>{resultText(s, m)}</div>)}
         </div>
 
-        {s.phase === "event" && <EventCard s={s} c={c} onChoose={(i) => act({ type: "CHOOSE", i })} onPv={setPv} mode={mode} />}
+        {s.phase === "event" && <EventCard s={s} c={c} onChoose={(i) => act({ type: "CHOOSE", i })} onPv={onPreview} mode={mode} />}
 
         {s.phase === "actions" && (
           <>
             <div className="eyebrow" style={{ marginBottom: 8 }}>Choose actions · {s.ap} AP left</div>
             <div className="grid3">
-              {ACTIONS.map((a) => <ActionCard key={a.id} a={a} s={s} c={c} onAct={(id) => act({ type: "ACT", id })} onPv={setPv} mode={mode} />)}
+              {ACTIONS.map((a) => <ActionCard key={a.id} a={a} s={s} c={c} onAct={(id) => act({ type: "ACT", id })} onPv={onPreview} mode={mode} />)}
               {s.hasJob && (
                 <button {...tipProps("Quit the job", HELP.quit)} className="act danger" onClick={() => setQuitAsk(true)}>
                   <span className="act-ic">⚠️</span><span className="act-l" style={{ color: "#e5534b" }}>Quit job</span>
@@ -1253,7 +1270,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
           </>
         )}
 
-        {s.phase === "night" && <NightPanel s={s} c={c} onSleep={(where) => act({ type: "SLEEP", where })} onBack={() => act({ type: "BACK" })} onPv={setPv} mode={mode} />}
+        {s.phase === "night" && <NightPanel s={s} c={c} onSleep={(where) => act({ type: "SLEEP", where })} onBack={() => act({ type: "BACK" })} onPv={onPreview} mode={mode} />}
         {s.phase === "summary" && <SummaryCard s={s} onNext={() => act({ type: "NEXT_DAY" })} />}
       </div>
       {quitAsk && <QuitModal s={s} onNo={() => setQuitAsk(false)} onYes={() => { setQuitAsk(false); act({ type: "QUIT" }); }} />}
@@ -1376,7 +1393,7 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
           <h1 style={{ fontSize: 46, color: "var(--txb)", margin: "14px 0 0", lineHeight: 1.1 }}>Life Survival</h1>
           <div style={{ width: 56, height: 2, background: "var(--ac)", margin: "18px auto" }} />
           <p style={{ fontStyle: "italic", color: "var(--txd)", fontSize: 16, lineHeight: 1.7, maxWidth: 380, margin: "0 auto 26px" }}>
-            No money. No home. No safety net.<br />Survive 30 days. One shady job doubles your pay every day.
+            No money. No home. No safety net.<br />Survive 30 days with a shady job and hard choices.
           </p>
         </div>
 
@@ -1418,7 +1435,7 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
             <div>• You get <b>4 Action Points (●)</b> each day. Every card shows its cost and effect.</div>
             <div>• At night, pick where to sleep. Cold and hunger hit overnight.</div>
             <div>• Keep 🔥 Warmth above 20 and 🍞 Food above 15, or you lose ❤️ Health.</div>
-            <div>• Your job pays $1 on Day 1 and doubles each day — but gets darker and harder.</div>
+            <div>• Your job pays for work today, but gets darker and harder.</div>
             <div>• Quitting is permanent. <b>When</b> you quit is the hardest choice.</div>
           </div>
         )}

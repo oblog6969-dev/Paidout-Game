@@ -18,7 +18,7 @@ export default function Controls({ data, perform }: any) {
           start: { money: number('money'), seed: number('seed'), stats: Object.fromEntries(statKeys.map(k => [k, number(k)])), inv: Object.fromEntries(['coat', 'blanket', 'spot'].filter(k => f.get(k) !== '').map(k => [k, f.get(k) === 'true'])) },
           mult: Object.fromEntries(['cold', 'price', 'pay'].map(k => [k, number(k)])),
           events: { disabled: String(f.get('disabled')).split(/[\s,]+/).filter(Boolean), pin: String(f.get('pin')) },
-          flags: { pause: f.get('pause') !== 'off' },
+          flags: { pause: f.get('pause') !== 'off', hideEffectPreviews: f.get('hideEffectPreviews') === 'on', hideResultDeltas: f.get('hideResultDeltas') === 'on' },
         };
         for (const id of [...candidate.events.disabled, candidate.events.pin].filter(Boolean)) if (!eventIds.includes(id)) throw new Error(`Unknown event ID: ${id}`);
         const next = validateDev(candidate);
@@ -33,6 +33,10 @@ export default function Controls({ data, perform }: any) {
         {['coat', 'blanket', 'spot'].map(k => <label key={k}>Start {k}<select name={k} defaultValue={config.start?.inv?.[k] === undefined ? '' : String(config.start.inv[k])}><option value="">Default</option><option value="true">Yes</option><option value="false">No</option></select></label>)}
       </div><p className="muted">Blank numeric fields use game defaults. Seed 0 and money 0 are valid overrides.</p></section>
       <section><h3>Difficulty</h3><div className="fields">{['cold', 'price', 'pay'].map(k => <label key={k}>{k} multiplier<input name={k} type="number" min="0" max="100" step="any" placeholder="Default: 1" defaultValue={config.mult?.[k] ?? ''} /></label>)}</div></section>
+      <section><h3>Effect visibility</h3><div className="fields">
+        <label><input name="hideEffectPreviews" type="checkbox" defaultChecked={!!config.flags?.hideEffectPreviews} /> Hide effect previews</label>
+        <label><input name="hideResultDeltas" type="checkbox" defaultChecked={!!config.flags?.hideResultDeltas} /> Hide result deltas</label>
+      </div><p className="muted">Both are off by default. Hide previews to choose by instinct and common sense; hide result deltas to keep only the story of what happened. Current stat rings and money stay visible.</p></section>
       <section><h3>Events and feature flags</h3><div className="fields">
         <label>Disabled event IDs<textarea name="disabled" placeholder="wallet, dumpster, rev5" defaultValue={(config.events?.disabled || []).join(', ')} /></label>
         <label>Pinned event<select name="pin" defaultValue={config.events?.pin || ''}><option value="">Off</option>{eventIds.map(id => <option key={id}>{id}</option>)}</select></label>
