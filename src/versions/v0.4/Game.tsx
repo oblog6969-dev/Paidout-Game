@@ -699,13 +699,19 @@ function Scene({ s, c }) {
   );
 }
 
-function StatRing({ k, value, delta }) {
+// Presentation only: small, medium, and large effects use one to three arrows.
+const effectArrows = (n) => n === 0 ? "—" : (n > 0 ? "↑" : "↓").repeat(Math.abs(n) <= 5 ? 1 : Math.abs(n) <= 15 ? 2 : 3);
+// Ring status is relative to the midpoint; the ring fill still shows overall condition.
+const statArrows = (n) => n === 50 ? "—" : (n > 50 ? "↑" : "↓").repeat(Math.abs(n - 50) <= 15 ? 1 : Math.abs(n - 50) <= 35 ? 2 : 3);
+
+function StatRing({ k, value, delta, mode }) {
+  const story = mode === "story";
   const m = STATS[k]; const R = 22, C = 2 * Math.PI * R;
   const next = clamp(value + (delta || 0)); const d = next - value;
   const lo = Math.min(value, next), hi = Math.max(value, next);
   const danger = value <= m.danger;
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, minWidth: 52 }} title={`${m.label}: ${value}/100`}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, minWidth: 52 }} title={`${m.label}: ${story ? statArrows(value) : `${value}/100`}`}>
       <div style={{ position: "relative", width: 54, height: 54, animation: danger ? "lsgPulse 1s infinite" : "none" }}>
         <svg width="54" height="54" viewBox="0 0 56 56" style={{ transform: "rotate(-90deg)" }}>
           <circle cx="28" cy="28" r={R} fill="none" stroke="var(--bd)" strokeWidth="4" />
@@ -713,25 +719,26 @@ function StatRing({ k, value, delta }) {
           {d !== 0 && <circle cx="28" cy="28" r={R} fill="none" stroke={d > 0 ? m.color : "#ff5a4a"} strokeOpacity={d > 0 ? 0.45 : 0.85} strokeWidth="4" strokeDasharray={`${((hi - lo) / 100) * C} ${C}`} strokeDashoffset={-(lo / 100) * C} style={{ animation: "lsgPulse 1.1s infinite" }} />}
         </svg>
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 }}>{m.icon}</div>
-        {d !== 0 && <div className="mono" style={{ position: "absolute", top: -9, right: -6, fontSize: 10, fontWeight: 500, color: d > 0 ? "#7ee2b8" : "#ff8a80", background: "var(--bg)", borderRadius: 5, padding: "0 3px" }}>{d > 0 ? "+" : ""}{d}</div>}
+        {d !== 0 && <div className="mono" style={{ position: "absolute", top: -9, right: -6, fontSize: 10, fontWeight: 500, color: d > 0 ? "#7ee2b8" : "#ff8a80", background: "var(--bg)", borderRadius: 5, padding: "0 3px" }}>{story ? effectArrows(d) : `${d > 0 ? "+" : ""}${d}`}</div>}
       </div>
-      <div className="mono" style={{ fontSize: 11, color: danger ? "#e5534b" : "var(--tx)", fontWeight: 500 }}>{value}</div>
+      <div className="mono" style={{ fontSize: 11, color: danger ? "#e5534b" : "var(--tx)", fontWeight: 500 }}>{story ? statArrows(value) : value}</div>
       <div className="mono" style={{ fontSize: 8, letterSpacing: 1, textTransform: "uppercase", color: "var(--txd)" }}>{m.label}</div>
     </div>
   );
 }
 
-function Chips({ fx, chance, extra }: { fx: any; chance?: any; extra?: any }) {
+function Chips({ fx, chance, extra, mode }: { fx: any; chance?: any; extra?: any; mode: string }) {
+  const story = mode === "story";
   const list = [];
-  if (fx.money) list.push(<span key="m" className="chip money">{fx.money > 0 ? "+" : "−"}{fmt(Math.abs(fx.money))}</span>);
-  for (const k of STAT_KEYS) if (fx[k]) list.push(<span key={k} className={`chip ${fx[k] > 0 ? "pos" : "neg"}`}>{fx[k] > 0 ? "+" : "−"}{Math.abs(Math.round(fx[k]))}{STATS[k].icon}</span>);
-  if (fx.ap) list.push(<span key="ap" className="chip neg">{fx.ap} AP</span>);
+  if (fx.money) list.push(<span key="m" className="chip money">{story ? `${effectArrows(fx.money)} 💰` : `${fx.money > 0 ? "+" : "−"}${fmt(Math.abs(fx.money))}`}</span>);
+  for (const k of STAT_KEYS) if (fx[k]) list.push(<span key={k} className={`chip ${fx[k] > 0 ? "pos" : "neg"}`}>{story ? effectArrows(fx[k]) : `${fx[k] > 0 ? "+" : "−"}${Math.abs(Math.round(fx[k]))}`}{STATS[k].icon}</span>);
+  if (fx.ap) list.push(<span key="ap" className="chip neg">{story ? effectArrows(fx.ap) : fx.ap} AP</span>);
   if (chance != null && chance < 1) list.push(<span key="c" className="chip odds">{Math.round(chance * 100)}%</span>);
   if (extra) list.push(<span key="x" className="chip">{extra}</span>);
   return <div className="chips">{list.length ? list : <span className="chip">no effect</span>}</div>;
 }
 
-function ActionCard({ a, s, c, onAct, onPv }) {
+function ActionCard({ a, s, c, onAct, onPv, mode }) {
   const st = actionStatus(a, s, c);
   if (st.hidden) return null;
   const fx = a.fx(s, c);
@@ -742,7 +749,7 @@ function ActionCard({ a, s, c, onAct, onPv }) {
         <span style={{ fontSize: 28 }}>{a.icon}</span>
         <div style={{ flex: 1 }}>
           <div className="act-l" style={{ fontSize: 13.5 }}>{a.label} <span style={{ color: "var(--ac)", fontSize: 9, letterSpacing: 2 }}>{"●".repeat(a.ap)}</span></div>
-          {st.ok ? <Chips fx={fx} /> : <div className="act-why">{st.reason}</div>}
+          {st.ok ? <Chips fx={fx} mode={mode} /> : <div className="act-why">{st.reason}</div>}
         </div>
         <div className="mono" style={{ textAlign: "right", fontSize: 10, color: "var(--txd)", lineHeight: 1.5 }}>
           <div>Tomorrow <span style={{ color: "var(--gold)" }}>{fmt(netPay(Math.min(30, s.day + 1)))}</span></div>
@@ -756,7 +763,7 @@ function ActionCard({ a, s, c, onAct, onPv }) {
       <span className="pips">{"●".repeat(a.ap)}</span>
       <span className="act-ic">{a.icon}</span>
       <span className="act-l">{a.label}</span>
-      {st.ok ? <Chips fx={fx} chance={chanceOf(a, c)} /> : <span className="act-why">{st.reason}</span>}
+      {st.ok ? <Chips fx={fx} chance={chanceOf(a, c)} mode={mode} /> : <span className="act-why">{st.reason}</span>}
     </button>
   );
 }
@@ -779,7 +786,7 @@ function Floats({ fx }) {
   );
 }
 
-function EventCard({ s, c, onChoose, onPv }) {
+function EventCard({ s, c, onChoose, onPv, mode }) {
   const ev = getEvent(s.event); if (!ev) return null;
   const rev = ev.cat === "revelation";
   return (
@@ -798,7 +805,7 @@ function EventCard({ s, c, onChoose, onPv }) {
               <span style={{ fontSize: 22 }}>{ch.i}</span>
               <div style={{ flex: 1 }}>
                 <div>{ch.t}</div>
-                {why ? <div className="act-why">{why}</div> : <Chips fx={fx} chance={ch.chance} extra={ch.quit ? "ends job" : ch.inv?.spot ? "new spot" : null} />}
+                {why ? <div className="act-why">{why}</div> : <Chips fx={fx} chance={ch.chance} extra={ch.quit ? "ends job" : ch.inv?.spot ? "new spot" : null} mode={mode} />}
               </div>
             </button>
           );
@@ -808,7 +815,7 @@ function EventCard({ s, c, onChoose, onPv }) {
   );
 }
 
-function NightPanel({ s, c, onSleep, onBack, onPv }) {
+function NightPanel({ s, c, onSleep, onBack, onPv, mode }) {
   const W = WEATHER[s.weather]; const F = WEATHER[s.forecast];
   const opts = nightOptions(s, c);
   return (
@@ -825,7 +832,7 @@ function NightPanel({ s, c, onSleep, onBack, onPv }) {
               <span style={{ fontSize: 24 }}>{o.icon}</span>
               <div style={{ flex: 1 }}>
                 <div>{o.label}</div>
-                {cant ? <div className="act-why">Need {fmt(o.need)}</div> : <Chips fx={out.total} />}
+                {cant ? <div className="act-why">Need {fmt(o.need)}</div> : <Chips fx={out.total} mode={mode} />}
                 <div className="mono" style={{ fontSize: 9.5, color: "var(--txd)", marginTop: 3 }}>{o.note}</div>
                 {!cant && out.notes.filter((n) => n.includes("−")).map((n, i) => <div key={i} className="act-why" style={{ marginTop: 2 }}>⚠ {n}</div>)}
               </div>
@@ -910,7 +917,7 @@ function PauseModal({ day, onAnswer }) {
   );
 }
 
-function RunView({ s, act, onMenu, sound, setSound }) {
+function RunView({ s, act, onMenu, sound, setSound, mode }) {
   const c = CITIES[s.cityId];
   const [pv, setPv] = useState(null);
   const [quitAsk, setQuitAsk] = useState(false);
@@ -962,7 +969,7 @@ function RunView({ s, act, onMenu, sound, setSound }) {
 
         {/* rings */}
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
-          {STAT_KEYS.map((k) => <StatRing key={k} k={k} value={s.stats[k]} delta={pv?.[k]} />)}
+          {STAT_KEYS.map((k) => <StatRing key={k} k={k} value={s.stats[k]} delta={pv?.[k]} mode={mode} />)}
         </div>
 
         {/* status bar */}
@@ -998,13 +1005,13 @@ function RunView({ s, act, onMenu, sound, setSound }) {
           {s.log.map((m, i) => <div key={i} style={{ animation: "lsgUp .3s ease" }}>{m}</div>)}
         </div>
 
-        {s.phase === "event" && <EventCard s={s} c={c} onChoose={(i) => act({ type: "CHOOSE", i })} onPv={setPv} />}
+        {s.phase === "event" && <EventCard s={s} c={c} onChoose={(i) => act({ type: "CHOOSE", i })} onPv={setPv} mode={mode} />}
 
         {s.phase === "actions" && (
           <>
             <div className="eyebrow" style={{ marginBottom: 8 }}>Actions · {s.ap} AP left</div>
             <div className="grid3">
-              {ACTIONS.map((a) => <ActionCard key={a.id} a={a} s={s} c={c} onAct={(id) => act({ type: "ACT", id })} onPv={setPv} />)}
+              {ACTIONS.map((a) => <ActionCard key={a.id} a={a} s={s} c={c} onAct={(id) => act({ type: "ACT", id })} onPv={setPv} mode={mode} />)}
               {s.hasJob && (
                 <button className="act danger" onClick={() => setQuitAsk(true)}>
                   <span className="act-ic">⚠️</span><span className="act-l" style={{ color: "#e5534b" }}>Quit the job</span>
@@ -1018,7 +1025,7 @@ function RunView({ s, act, onMenu, sound, setSound }) {
           </>
         )}
 
-        {s.phase === "night" && <NightPanel s={s} c={c} onSleep={(where) => act({ type: "SLEEP", where })} onBack={() => act({ type: "BACK" })} onPv={setPv} />}
+        {s.phase === "night" && <NightPanel s={s} c={c} onSleep={(where) => act({ type: "SLEEP", where })} onBack={() => act({ type: "BACK" })} onPv={setPv} mode={mode} />}
         {s.phase === "summary" && <SummaryCard s={s} onNext={() => act({ type: "NEXT_DAY" })} />}
       </div>
       {quitAsk && <QuitModal s={s} onNo={() => setQuitAsk(false)} onYes={() => { setQuitAsk(false); act({ type: "QUIT" }); }} />}
@@ -1168,10 +1175,14 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
         </div>
 
         <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 18, flexWrap: "wrap" }}>
+          <div role="group" aria-label="Play mode" style={{ display: "flex", gap: 4 }}>
+            {["story", "strategy"].map((mode) => <button key={mode} className="ghost" aria-pressed={prefs.mode === mode} style={{ color: prefs.mode === mode ? "var(--ac)" : "var(--txd)", borderColor: prefs.mode === mode ? "var(--ac)" : "var(--bd)" }} onClick={() => setPrefs({ ...prefs, mode })}>{mode === "story" ? "Story" : "Strategy"}</button>)}
+          </div>
           <button className="ghost" onClick={() => setPrefs({ ...prefs, sound: !prefs.sound })}>{prefs.sound ? "🔊 Sound on" : "🔈 Sound off"}</button>
           <button className="ghost" onClick={() => setPrefs({ ...prefs, tips: !prefs.tips })}>{prefs.tips ? "💡 Tips on" : "💡 Tips off"}</button>
           <button className="ghost" onClick={() => setHow(!how)}>❓ How to play</button>
         </div>
+        <p style={{ textAlign: "center", fontSize: 12, color: "var(--txd)", marginTop: 8 }}>{prefs.mode === "story" ? "Story: more arrows mean stronger effects. Rings show condition above or below the midpoint; — is neutral." : "Strategy: exact effect amounts and stat values."}</p>
         {how && (
           <div className="panel" style={{ marginTop: 12, fontSize: 13.5, lineHeight: 1.7 }}>
             <div>• Each day you get <b>4 Action Points</b>. Cards show cost (●) and effect.</div>
@@ -1191,7 +1202,7 @@ export default function LifeSurvival() {
   const [run, dispatch] = useReducer(reducer, null);
   const [view, setView] = useState("title");
   const [saved, setSaved] = useState(() => loadSave());
-  const [prefs, setPrefsState] = useState(() => ({ sound: false, tips: true, ...LS.get(KEYS.prefs, {}) }));
+  const [prefs, setPrefsState] = useState(() => ({ sound: false, tips: true, mode: "story", ...LS.get(KEYS.prefs, {}) }));
   const recorded = useRef(null);
   const setPrefs = (p) => { setPrefsState(p); LS.set(KEYS.prefs, p); };
 
@@ -1233,7 +1244,7 @@ export default function LifeSurvival() {
       ) : run.phase === "ending" ? (
         <EndingView s={run} onAgain={() => setView("title")} />
       ) : (
-        <RunView s={run} act={(a) => (a.type === "TIPS" ? toggleTips(a) : act(a))} sound={prefs.sound}
+        <RunView s={run} act={(a) => (a.type === "TIPS" ? toggleTips(a) : act(a))} sound={prefs.sound} mode={prefs.mode}
           setSound={(v) => setPrefs({ ...prefs, sound: v })}
           onMenu={() => { setSaved(loadSave()); setView("title"); }} />
       )}
