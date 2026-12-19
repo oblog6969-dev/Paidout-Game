@@ -1,0 +1,14 @@
+﻿import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+
+export interface GameVersion {
+  id: string
+  Game: LazyExoticComponent<ComponentType>
+}
+
+// Add new versions at the END. The last entry is the default (latest).
+export const versions: GameVersion[] = [
+  { id: 'v2', Game: lazy(() => import('./v2/Game')) },
+]
+
+export const latest = versions[versions.length - 1]
+
