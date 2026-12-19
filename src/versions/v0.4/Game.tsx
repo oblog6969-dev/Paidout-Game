@@ -1008,7 +1008,15 @@ function EndingView({ s, onAgain }) {
   const tagRows = [["compassionate", "Compassion"], ["honest", "Honesty"], ["pragmatic", "Pragmatism"], ["cautious", "Caution"], ["aggressive", "Aggression"], ["criminal", "Crime"]];
   const maxTag = Math.max(10, ...tagRows.map(([k]) => s.tags[k] || 0));
   const [copied, setCopied] = useState(false);
-  const shareText = `PAID OUT · Record of 30 Days\n${c.name}: ${e.name}\n${s.endReason === "died" ? `Died on day ${s.day}` : "Survived 30 days"} · Score ${scoreOf(s)}\nWealth ${fmt(s.money)} · Peak ${fmt(s.peak || s.money)} · Rep ${s.stats.reputation}\nJob: ${s.quitDay ? `quit on day ${s.quitDay}` : "never quit"}\nEveryone gets paid. Few make it out.`;
+  const hist = s.history || [];
+  const worst = hist.length ? hist.reduce((a, b) => (b.h < a.h ? b : a)) : null;
+  const story = [
+    `You spent ${s.day} day${s.day === 1 ? "" : "s"} in ${c.name}${s.endReason === "died" ? " and did not make it out." : " and made it out."}`,
+    s.quitDay ? `You quit the job on day ${s.quitDay}.` : "You never quit the job.",
+    `You finished with ${fmt(s.money)}${s.peak && s.peak > s.money ? `, down from a peak of ${fmt(s.peak)}` : ""}.`,
+    worst ? `Your hardest night was day ${worst.d}, when your health fell to ${Math.max(0, Math.round(worst.h))}.` : "",
+  ].filter(Boolean).join(" ");
+  const shareText = `PAID OUT · Record of 30 Days\n${c.name}: ${e.name}\n${s.endReason === "died" ? `Died on day ${s.day}` : "Survived 30 days"} · Score ${scoreOf(s)}\nWealth ${fmt(s.money)} · Peak ${fmt(s.peak || s.money)} · Rep ${s.stats.reputation}\nJob: ${s.quitDay ? `quit on day ${s.quitDay}` : "never quit"}\n${worst ? `Hardest night: day ${worst.d}\n` : ""}Everyone gets paid. Few make it out.`;
   const share = async () => {
     try {
       if (navigator.share) await navigator.share({ text: shareText });
@@ -1040,6 +1048,10 @@ function EndingView({ s, onAgain }) {
       </div>
       <div className="mono" style={{ fontSize: 11, color: "var(--txd)", textAlign: "center", marginBottom: 16 }}>
         Job: {s.quitDay ? `quit on day ${s.quitDay}` : "never quit"} · Earned from job: {fmt(s.earnedJob || 0)}{best ? ` · Best ${c.name} score: ${Math.max(best, scoreOf(s))}` : ""}
+      </div>
+      <div className="panel" style={{ margin: "12px 0" }}>
+        <div className="eyebrow" style={{ marginBottom: 8 }}>Record of 30 Days</div>
+        <p style={{ lineHeight: 1.6, margin: 0 }}>{story}</p>
       </div>
       <Spark data={s.history} k="h" color="#e5534b" label="Health by day" />
       <Spark data={s.history} k="m" color="#e3b341" log label="Money by day (log scale)" />
