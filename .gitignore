@@ -1,4 +1,4 @@
-# dependencies
+﻿# dependencies
 node_modules/
 
 # build output
@@ -28,3 +28,4 @@ skills-lock.json.lock
 # Obsidian local state
 vault/.obsidian/workspace*.json
 vault/.obsidian/cache
+.vercel

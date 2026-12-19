@@ -14,3 +14,5 @@ tags: [paid-out, log]
 - Created this vault.
 - Commits pushed to GitHub `main` with tags `v2` and `v0.3`.
 - Vercel deploy still blocked: connector returns 403 on project creation, CLI is not logged in. Next: owner runs `vercel login` (or imports the repo at vercel.com/new), then deploy v0.3 (default).
+- Vercel: CLI updated and logged in; project `paidout-game` created and linked; production deploy of v0.3 (default) is live at https://paidout-game.vercel.app (v2 at `/?v=v2`).
+- Vercel could not connect the GitHub repo (the Vercel GitHub app needs access to the private repo), so pushes do not auto-deploy yet. Vercel plugin install failed; MCP is connected.
