@@ -10,22 +10,22 @@ import { useReducer, useEffect, useRef, useState, useMemo } from "react";
 /* ════════════════════════ 1) DATA ════════════════════════ */
 
 const CITIES = {
-  new_york: { name: "New York", icon: "🗽", difficulty: 7, winter: 4, blizzard: 0.12, charity: 0.8, labor: 22, mealCheap: 7, mealGood: 18, shelter: 25, coat: 60, blanket: 15, medicine: 12, flavor: "The city that never sleeps doesn't care if you freeze.", sky: ["#0c1929", "#1a2a40", "#2c3e50"] },
-  tokyo: { name: "Tokyo", icon: "🗼", difficulty: 6, winter: 3, blizzard: 0.04, charity: 0.6, labor: 18, mealCheap: 5, mealGood: 15, shelter: 20, coat: 50, blanket: 12, medicine: 8, flavor: "Neon silence. Nobody sees you.", sky: ["#1a0a2e", "#2d1b4e", "#1a1a3e"] },
-  berlin: { name: "Berlin", icon: "🏛️", difficulty: 5, winter: 4, blizzard: 0.1, charity: 0.85, labor: 14, mealCheap: 4, mealGood: 12, shelter: 15, coat: 40, blanket: 10, medicine: 6, flavor: "Cold concrete, colder wind. Warmth exists if you find it.", sky: ["#1c1c24", "#2a2a38", "#3a3a48"] },
-  mumbai: { name: "Mumbai", icon: "🕌", difficulty: 4, winter: 1, blizzard: 0, charity: 0.8, labor: 5, mealCheap: 1.5, mealGood: 5, shelter: 6, coat: 15, blanket: 4, medicine: 2, flavor: "Warm air, but the streets bite back.", sky: ["#2e1a0a", "#4a2a10", "#3a2a1a"] },
-  moscow: { name: "Moscow", icon: "⛪", difficulty: 8, winter: 5, blizzard: 0.22, charity: 0.5, labor: 14, mealCheap: 4, mealGood: 14, shelter: 18, coat: 45, blanket: 12, medicine: 7, flavor: "The cold can kill in hours. Don't stop moving.", sky: ["#0a1220", "#152238", "#1a2a44"] },
-  lagos: { name: "Lagos", icon: "🌍", difficulty: 3, winter: 0, blizzard: 0, charity: 0.6, labor: 4, mealCheap: 1, mealGood: 4, shelter: 4, coat: 10, blanket: 3, medicine: 2, flavor: "No winter here. Survival takes a different grit.", sky: ["#1a2e0a", "#2a4a1a", "#2a3a1a"] },
+  new_york: { name: "New York", icon: "🗽", difficulty: 7, winter: 4, blizzard: 0.12, charity: 0.8, labor: 22, mealCheap: 7, mealGood: 18, shelter: 25, coat: 60, blanket: 15, medicine: 12, flavor: "High prices and freezing winter nights.", sky: ["#0c1929", "#1a2a40", "#2c3e50"] },
+  tokyo: { name: "Tokyo", icon: "🗼", difficulty: 6, winter: 3, blizzard: 0.04, charity: 0.6, labor: 18, mealCheap: 5, mealGood: 15, shelter: 20, coat: 50, blanket: 12, medicine: 8, flavor: "Bright streets, quiet crowds. Nobody notices you.", sky: ["#1a0a2e", "#2d1b4e", "#1a1a3e"] },
+  berlin: { name: "Berlin", icon: "🏛️", difficulty: 5, winter: 4, blizzard: 0.1, charity: 0.85, labor: 14, mealCheap: 4, mealGood: 12, shelter: 15, coat: 40, blanket: 10, medicine: 6, flavor: "Cold wind, fair prices, and strong local charity.", sky: ["#1c1c24", "#2a2a38", "#3a3a48"] },
+  mumbai: { name: "Mumbai", icon: "🕌", difficulty: 4, winter: 1, blizzard: 0, charity: 0.8, labor: 5, mealCheap: 1.5, mealGood: 5, shelter: 6, coat: 15, blanket: 4, medicine: 2, flavor: "Mild nights, low pay, and tough streets.", sky: ["#2e1a0a", "#4a2a10", "#3a2a1a"] },
+  moscow: { name: "Moscow", icon: "⛪", difficulty: 8, winter: 5, blizzard: 0.22, charity: 0.5, labor: 14, mealCheap: 4, mealGood: 14, shelter: 18, coat: 45, blanket: 12, medicine: 7, flavor: "Deadly cold. Find warmth or shelter fast.", sky: ["#0a1220", "#152238", "#1a2a44"] },
+  lagos: { name: "Lagos", icon: "🌍", difficulty: 3, winter: 0, blizzard: 0, charity: 0.6, labor: 4, mealCheap: 1, mealGood: 4, shelter: 4, coat: 10, blanket: 3, medicine: 2, flavor: "No winter cold, but cash is tight.", sky: ["#1a2e0a", "#2a4a1a", "#2a3a1a"] },
 };
 
 const WEATHER = [
-  { name: "Clear", icon: "☀️", cold: 6, desc: "Cold but clear skies.", fx: "none" },
-  { name: "Overcast", icon: "☁️", cold: 8, desc: "A heavy grey lid over the city.", fx: "none" },
-  { name: "Rain", icon: "🌧️", cold: 12, desc: "Cold rain soaks through everything.", fx: "rain" },
-  { name: "Snow", icon: "🌨️", cold: 16, desc: "Snow drifts through the streets.", fx: "snow" },
-  { name: "Heavy snow", icon: "❄️", cold: 20, desc: "Thick snow buries the sidewalks.", fx: "snow-heavy" },
-  { name: "Extreme cold", icon: "🥶", cold: 26, desc: "Every breath burns your lungs.", fx: "frost" },
-  { name: "Blizzard", icon: "🌪️", cold: 32, desc: "Whiteout. Stay inside if you can.", fx: "blizzard" },
+  { name: "Clear", icon: "☀️", cold: 6, desc: "Clear skies, light chill.", fx: "none" },
+  { name: "Overcast", icon: "☁️", cold: 8, desc: "Grey clouds and cool air.", fx: "none" },
+  { name: "Rain", icon: "🌧️", cold: 12, desc: "Cold rain soaks your clothes.", fx: "rain" },
+  { name: "Snow", icon: "🌨️", cold: 16, desc: "Falling snow chills the streets.", fx: "snow" },
+  { name: "Heavy snow", icon: "❄️", cold: 20, desc: "Heavy snow drains your warmth.", fx: "snow-heavy" },
+  { name: "Extreme cold", icon: "🥶", cold: 26, desc: "Bitter cold. Stay warm or lose health.", fx: "frost" },
+  { name: "Blizzard", icon: "🌪️", cold: 32, desc: "Blizzard. Sleep inside if you can.", fx: "blizzard" },
 ];
 // How much the weather's cold matters in each city (index = city.winter)
 const COLD_FACTOR = [0.2, 0.45, 0.7, 0.85, 1, 1.15];
@@ -80,258 +80,258 @@ const hashStr = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i
 /* ── actions (data-driven: fx = preview, run = real result) ── */
 const ACTIONS = [
   {
-    id: "work", icon: "💼", label: "Work the job", ap: 2, wide: true,
-    check: (s) => (!s.hasJob ? "hide" : s.injury > 0 ? "Injured — no work today" : s.stats.energy < 15 ? "Needs 15 ⚡" : null),
+    id: "work", icon: "💼", label: "Work your job", ap: 2, wide: true,
+    check: (s) => (!s.hasJob ? "hide" : s.injury > 0 ? "Injured — no work today" : s.stats.energy < 15 ? "Need 15 ⚡" : null),
     fx: (s) => { const st = stress(s.day); return { money: netPay(s.day), energy: -15, health: -st.hp, morale: -st.mp }; },
     run: (s, c, r) => {
       const st = stress(s.day);
       const fx = { money: netPay(s.day), energy: -15, health: -st.hp, morale: -st.mp };
       const taxNote = taxRate(s.day) ? ` after ${taxRate(s.day) * 100}% tax` : "";
-      if (st.inj && r() < st.inj) { fx.health -= 15; return { fx, set: { injury: 2 }, msg: `Earned ${fmt(fx.money)}${taxNote}. You got hurt on the job — no work tomorrow.`, bad: true }; }
-      return { fx, msg: `Earned ${fmt(fx.money)}${taxNote}.` };
+      if (st.inj && r() < st.inj) { fx.health -= 15; return { fx, set: { injury: 2 }, msg: `Earned ${fmt(fx.money)}${taxNote}. Hurt at work (−15 ❤️, no work tomorrow).`, bad: true }; }
+      return { fx, msg: `Worked your shift. Earned ${fmt(fx.money)}${taxNote}.` };
     },
   },
   {
     id: "labor", icon: "🧱", label: "Day labor", ap: 2, chance: 0.7,
-    check: (s) => (s.stats.energy < 20 ? "Needs 20 ⚡" : null),
+    check: (s) => (s.stats.energy < 20 ? "Need 20 ⚡" : null),
     fx: (s, c) => ({ money: c.labor, energy: -20, food: -8 }),
     run: (s, c, r) => (r() < 0.7
-      ? { fx: { money: c.labor, energy: -20, food: -8 }, msg: `Hauled boxes all morning. +${fmt(c.labor)} cash.` }
-      : { fx: { energy: -10 }, msg: "No work today. You waited for nothing.", bad: true }),
+      ? { fx: { money: c.labor, energy: -20, food: -8 }, msg: `Worked day labor. Earned +${fmt(c.labor)}.` }
+      : { fx: { energy: -10 }, msg: "No work available today. Lost 10 ⚡.", bad: true }),
   },
   {
     id: "soup", icon: "🥣", label: "Soup kitchen", ap: 1, chance: (c) => c.charity,
-    check: (s) => (s.usedSoup ? "Once a day" : null),
+    check: (s) => (s.usedSoup ? "Used today" : null),
     fx: () => ({ food: 22, warmth: 4 }),
     run: (s, c, r) => (r() < c.charity
-      ? { fx: { food: 22, warmth: 4 }, set: { usedSoup: true }, msg: "Hot soup and bread. Free." }
-      : { fx: {}, set: { usedSoup: true }, msg: "The food ran out before your turn.", bad: true }),
+      ? { fx: { food: 22, warmth: 4 }, set: { usedSoup: true }, msg: "Got free hot soup and bread." }
+      : { fx: {}, set: { usedSoup: true }, msg: "Food ran out before your turn.", bad: true }),
   },
-  { id: "eat_cheap", icon: "🍞", label: "Cheap meal", ap: 1, fx: (s, c) => ({ money: -c.mealCheap, food: 25, health: 1 }), msg: "A cheap, filling meal." },
-  { id: "eat_good", icon: "🍲", label: "Good meal", ap: 1, fx: (s, c) => ({ money: -c.mealGood, food: 40, morale: 6, health: 4 }), msg: "A real meal. You feel human again." },
-  { id: "warm", icon: "📚", label: "Warm up inside", ap: 1, check: (s) => (s.usedWarm ? "Once a day" : null), fx: () => ({ warmth: 12, morale: 2 }), run: () => ({ fx: { warmth: 12, morale: 2 }, set: { usedWarm: true }, msg: "You thaw out in the public library until closing." }) },
-  { id: "rest", icon: "💤", label: "Rest", ap: 1, fx: () => ({ energy: 15 }), msg: "You rest on a bench." },
+  { id: "eat_cheap", icon: "🍞", label: "Cheap meal", ap: 1, fx: (s, c) => ({ money: -c.mealCheap, food: 25, health: 1 }), msg: "Ate a cheap, filling meal." },
+  { id: "eat_good", icon: "🍲", label: "Good meal", ap: 1, fx: (s, c) => ({ money: -c.mealGood, food: 40, morale: 6, health: 4 }), msg: "Ate a hot, hearty meal." },
+  { id: "warm", icon: "📚", label: "Warm up", ap: 1, check: (s) => (s.usedWarm ? "Used today" : null), fx: () => ({ warmth: 12, morale: 2 }), run: () => ({ fx: { warmth: 12, morale: 2 }, set: { usedWarm: true }, msg: "Warmed up inside the public library." }) },
+  { id: "rest", icon: "💤", label: "Rest", ap: 1, fx: () => ({ energy: 15 }), msg: "Rested on a bench to recover energy." },
   {
     id: "search", icon: "🔍", label: "Search streets", ap: 1, chance: 0.4,
-    check: (s) => (s.stats.energy < 10 ? "Needs 10 ⚡" : null),
+    check: (s) => (s.stats.energy < 10 ? "Need 10 ⚡" : null),
     fx: () => ({ food: 15, energy: -10 }),
     run: (s, c, r) => {
       const x = r();
-      if (x < 0.4) return { fx: { food: 15, energy: -10 }, msg: "You found some food." };
-      if (x < 0.5) { const m = Math.max(0.5, r1(scale(c) * (2 + r() * 6))); return { fx: { money: m, energy: -10 }, msg: `You found ${fmt(m)} on the ground.` }; }
-      if (x < 0.6) return { fx: { health: -8, energy: -10 }, msg: "You cut your hand on broken glass.", bad: true };
-      return { fx: { energy: -10 }, msg: "Nothing useful today.", bad: true };
+      if (x < 0.4) return { fx: { food: 15, energy: -10 }, msg: "Found leftover food." };
+      if (x < 0.5) { const m = Math.max(0.5, r1(scale(c) * (2 + r() * 6))); return { fx: { money: m, energy: -10 }, msg: `Found ${fmt(m)} on the street.` }; }
+      if (x < 0.6) return { fx: { health: -8, energy: -10 }, msg: "Cut your hand on broken glass.", bad: true };
+      return { fx: { energy: -10 }, msg: "Found nothing useful.", bad: true };
     },
   },
   {
     id: "help", icon: "🤝", label: "Help someone", ap: 1, tag: "compassionate",
-    check: (s) => (s.stats.energy < 10 ? "Needs 10 ⚡" : null),
+    check: (s) => (s.stats.energy < 10 ? "Need 10 ⚡" : null),
     fx: () => ({ reputation: 5, morale: 4, energy: -10 }),
     run: (s, c, r) => (r() < 0.25
-      ? { fx: { reputation: 5, morale: 6, energy: -10, food: 10 }, msg: "You helped someone. They shared their lunch." }
-      : { fx: { reputation: 5, morale: 4, energy: -10 }, msg: "You helped someone carry their bags." }),
+      ? { fx: { reputation: 5, morale: 6, energy: -10, food: 10 }, msg: "Helped someone. They shared their lunch." }
+      : { fx: { reputation: 5, morale: 4, energy: -10 }, msg: "Helped someone carry their bags." }),
   },
   {
-    id: "beg", icon: "🙏", label: "Ask for change", ap: 1, chance: 0.4,
+    id: "beg", icon: "🙏", label: "Ask for money", ap: 1, chance: 0.4,
     fx: (s, c) => ({ money: Math.max(0.5, r1(scale(c) * 3)), reputation: -2, morale: -2 }),
     run: (s, c, r) => {
-      if (r() < 0.4) { const m = Math.max(0.5, r1(scale(c) * (1 + r() * 4))); return { fx: { money: m, reputation: -2, morale: -2 }, msg: `People gave you ${fmt(m)}.` }; }
-      return { fx: { reputation: -2, morale: -4 }, msg: "Nobody stopped.", bad: true };
+      if (r() < 0.4) { const m = Math.max(0.5, r1(scale(c) * (1 + r() * 4))); return { fx: { money: m, reputation: -2, morale: -2 }, msg: `Strangers gave you ${fmt(m)}.` }; }
+      return { fx: { reputation: -2, morale: -4 }, msg: "Nobody gave you anything.", bad: true };
     },
   },
-  { id: "buy_coat", icon: "🧥", label: "Buy a coat", ap: 1, check: (s) => (s.inv.coat ? "hide" : null), fx: (s, c) => ({ money: -c.coat }), inv: { coat: true }, msg: "A warm coat. The cold hurts 40% less now." },
-  { id: "buy_blanket", icon: "🛏️", label: "Buy a blanket", ap: 1, check: (s) => (s.inv.blanket ? "hide" : null), fx: (s, c) => ({ money: -c.blanket }), inv: { blanket: true }, msg: "A thick blanket for street nights." },
-  { id: "medicine", icon: "💊", label: "Buy medicine", ap: 1, check: (s) => (s.stats.health >= 100 ? "Health is full" : null), fx: (s, c) => ({ money: -c.medicine, health: 15 }), msg: "Medicine helps. +15 health." },
-  { id: "use_med", icon: "💉", label: "Use saved medicine", ap: 1, check: (s) => (s.inv.medicine > 0 ? null : "hide"), fx: () => ({ health: 18 }), inv: (s) => ({ medicine: s.inv.medicine - 1 }), msg: "You take the medicine you saved." },
+  { id: "buy_coat", icon: "🧥", label: "Buy coat (−40% cold)", ap: 1, check: (s) => (s.inv.coat ? "hide" : null), fx: (s, c) => ({ money: -c.coat }), inv: { coat: true }, msg: "Bought a warm coat. Cold now hurts 40% less." },
+  { id: "buy_blanket", icon: "🛏️", label: "Buy blanket (+6🔥 night)", ap: 1, check: (s) => (s.inv.blanket ? "hide" : null), fx: (s, c) => ({ money: -c.blanket }), inv: { blanket: true }, msg: "Bought a thick blanket for street nights." },
+  { id: "medicine", icon: "💊", label: "Buy medicine", ap: 1, check: (s) => (s.stats.health >= 100 ? "Health is full" : null), fx: (s, c) => ({ money: -c.medicine, health: 15 }), msg: "Bought and took medicine (+15 ❤️)." },
+  { id: "use_med", icon: "💉", label: "Use saved medicine", ap: 1, check: (s) => (s.inv.medicine > 0 ? null : "hide"), fx: () => ({ health: 18 }), inv: (s) => ({ medicine: s.inv.medicine - 1 }), msg: "Used saved medicine (+18 ❤️)." },
   {
     id: "crime", icon: "🔓", label: "Steal", ap: 2, chance: 0.5, danger: true, tag: "criminal",
     fx: (s, c) => ({ money: Math.round(scale(c) * 25), reputation: -8, energy: -10 }),
     run: (s, c, r) => {
-      if (r() < 0.5) { const m = Math.round(scale(c) * (10 + r() * 30)); return { fx: { money: m, reputation: -8, energy: -10 }, msg: `You got away with ${fmt(m)}.` }; }
-      return { fx: { health: -10, reputation: -15, energy: -10 }, msg: "Caught. Beaten and shamed.", bad: true };
+      if (r() < 0.5) { const m = Math.round(scale(c) * (10 + r() * 30)); return { fx: { money: m, reputation: -8, energy: -10 }, msg: `Stole ${fmt(m)} and escaped.` }; }
+      return { fx: { health: -10, reputation: -15, energy: -10 }, msg: "Caught stealing. Beat up and shamed.", bad: true };
     },
   },
 ];
 
 /* ── events ── */
 const EVENTS = [
-  { id: "wallet", cat: "moral", title: "Lost wallet", desc: "A wallet lies in the gutter. Cash inside. Nobody is around.", ch: [
-    { t: "Keep the money", i: "💰", fx: (s, c) => ({ money: Math.round(scale(c) * 15), reputation: -6 }), tag: "criminal" },
-    { t: "Hand it in at a shop", i: "🏪", fx: { reputation: 10, morale: 8 }, tag: "honest" },
-    { t: "Take a little, return the rest", i: "🤏", fx: (s, c) => ({ money: Math.round(scale(c) * 5), reputation: -2 }), tag: "pragmatic" },
+  { id: "wallet", cat: "moral", title: "Lost wallet", desc: "You spot a wallet full of cash in the gutter. Nobody is watching.", ch: [
+    { t: "Keep the cash", i: "💰", fx: (s, c) => ({ money: Math.round(scale(c) * 15), reputation: -6 }), tag: "criminal" },
+    { t: "Turn it in at a shop", i: "🏪", fx: { reputation: 10, morale: 8 }, tag: "honest" },
+    { t: "Take a little, turn in the rest", i: "🤏", fx: (s, c) => ({ money: Math.round(scale(c) * 5), reputation: -2 }), tag: "pragmatic" },
   ] },
-  { id: "dumpster", cat: "survival", title: "Dumpster find", desc: "Behind a restaurant: thrown-out food. It looks mostly fine.", ch: [
-    { t: "Eat it", i: "🍕", fx: { food: 20 }, chance: 0.7, fail: { food: 8, health: -12 }, bad: "It was spoiled. You were sick all afternoon.", tag: "pragmatic" },
+  { id: "dumpster", cat: "survival", title: "Thrown-out food", desc: "A restaurant threw out food behind the alley. It might be fine, or spoiled.", ch: [
+    { t: "Eat it", i: "🍕", fx: { food: 20 }, chance: 0.7, fail: { food: 8, health: -12 }, bad: "It was spoiled. You got sick (−12 ❤️).", tag: "pragmatic" },
     { t: "Leave it", i: "🚶", fx: { morale: -2 }, tag: "cautious" },
-    { t: "Share it with someone hungrier", i: "🤝", fx: { food: 10, reputation: 5, morale: 5 }, tag: "compassionate" },
+    { t: "Share it with someone hungry", i: "🤝", fx: { food: 10, reputation: 5, morale: 5 }, tag: "compassionate" },
   ] },
-  { id: "mugger", cat: "survival", title: "Dark alley", desc: "A figure blocks your path and demands your cash.", when: (s) => s.money >= 2, ch: [
-    { t: "Hand it over", i: "🙌", fx: (s, c) => ({ money: -Math.min(Math.ceil(s.money * 0.5), Math.round(scale(c) * 200)), morale: -8 }), tag: "cautious" },
-    { t: "Fight back", i: "👊", fx: { energy: -15, morale: 5 }, chance: 0.5, fail: (s, c) => ({ health: -18, energy: -15, money: -Math.min(Math.ceil(s.money * 0.7), Math.round(scale(c) * 250)) }), bad: "You lost the fight — and the cash.", tag: "aggressive" },
-    { t: "Run for it", i: "🏃", fx: { energy: -20 }, chance: 0.7, fail: (s, c) => ({ health: -8, money: -Math.min(Math.ceil(s.money * 0.5), Math.round(scale(c) * 200)) }), bad: "They caught you.", tag: "cautious" },
+  { id: "mugger", cat: "survival", title: "Mugged", desc: "Someone blocks the alley and demands your cash.", when: (s) => s.money >= 2, ch: [
+    { t: "Hand over the cash", i: "🙌", fx: (s, c) => ({ money: -Math.min(Math.ceil(s.money * 0.5), Math.round(scale(c) * 200)), morale: -8 }), tag: "cautious" },
+    { t: "Fight back", i: "👊", fx: { energy: -15, morale: 5 }, chance: 0.5, fail: (s, c) => ({ health: -18, energy: -15, money: -Math.min(Math.ceil(s.money * 0.7), Math.round(scale(c) * 250)) }), bad: "You lost the fight and your cash.", tag: "aggressive" },
+    { t: "Run away", i: "🏃", fx: { energy: -20 }, chance: 0.7, fail: (s, c) => ({ health: -8, money: -Math.min(Math.ceil(s.money * 0.5), Math.round(scale(c) * 200)) }), bad: "They caught you and took your cash.", tag: "cautious" },
   ] },
-  { id: "van", cat: "opportunity", title: "Charity van", desc: "A van hands out hot soup. Kind faces, long line.", ch: [
-    { t: "Join the line", i: "🍲", fx: { food: 25, warmth: 5, morale: 5 }, tag: "pragmatic" },
-    { t: "Let the elderly go first", i: "🫶", fx: { food: 12, reputation: 6, morale: 8 }, tag: "compassionate" },
-    { t: "Too proud — walk on", i: "😤", fx: { morale: -3 }, tag: "cautious" },
+  { id: "van", cat: "opportunity", title: "Free food van", desc: "A charity van is handing out hot soup. The line is long.", ch: [
+    { t: "Wait in line", i: "🍲", fx: { food: 25, warmth: 5, morale: 5 }, tag: "pragmatic" },
+    { t: "Let older people go first", i: "🫶", fx: { food: 12, reputation: 6, morale: 8 }, tag: "compassionate" },
+    { t: "Walk away", i: "😤", fx: { morale: -3 }, tag: "cautious" },
   ] },
-  { id: "alcove", cat: "survival", title: "Hidden alcove", desc: "A dry corner behind a building, out of the wind.", when: (s) => !s.inv.spot, ch: [
-    { t: "Make it your spot", i: "🏕️", fx: { morale: 5 }, inv: { spot: true }, tag: "pragmatic", ok: "Street nights here are 40% less cold." },
-    { t: "Share it with others", i: "🤝", fx: { reputation: 5, morale: 3 }, inv: { spot: true }, tag: "compassionate", ok: "Street nights here are 40% less cold." },
+  { id: "alcove", cat: "survival", title: "Sheltered corner", desc: "You find a dry corner behind a building, out of the wind.", when: (s) => !s.inv.spot, ch: [
+    { t: "Claim it as your spot (−40% night cold)", i: "🏕️", fx: { morale: 5 }, inv: { spot: true }, tag: "pragmatic", ok: "Street nights here cause 40% less cold." },
+    { t: "Share the spot with others (−40% night cold)", i: "🤝", fx: { reputation: 5, morale: 3 }, inv: { spot: true }, tag: "compassionate", ok: "Street nights here cause 40% less cold." },
     { t: "Leave it", i: "🚶", fx: {}, tag: "cautious" },
   ] },
-  { id: "sick", cat: "moral", title: "Someone worse off", desc: "A person lies shivering on the pavement. They look very sick.", ch: [
+  { id: "sick", cat: "moral", title: "Sick stranger", desc: "Someone is shivering on the sidewalk. They look very sick.", ch: [
     { t: "Call for help", i: "📞", fx: { energy: -10, reputation: 5, morale: 5 }, tag: "compassionate" },
-    { t: "Give them your blanket", i: "🛏️", need: (s) => (s.inv.blanket ? null : "You have no blanket"), fx: { reputation: 12, morale: 10 }, inv: { blanket: false }, tag: "compassionate" },
+    { t: "Give them your blanket", i: "🛏️", need: (s) => (s.inv.blanket ? null : "No blanket"), fx: { reputation: 12, morale: 10 }, inv: { blanket: false }, tag: "compassionate" },
     { t: "Walk past", i: "🚶", fx: { morale: -5, reputation: -3 }, tag: "pragmatic" },
   ] },
-  { id: "oddjob", cat: "opportunity", title: "Quick work", desc: "A shop owner needs a truck unloaded. Cash in hand.", ch: [
-    { t: "Do it", i: "📦", fx: (s, c) => ({ money: r1(c.labor * 0.6), energy: -20, food: -8 }), tag: "pragmatic" },
-    { t: "Ask for more money", i: "🤑", fx: (s, c) => ({ money: c.labor, energy: -20, food: -8 }), chance: 0.5, fail: { energy: -5 }, bad: "He found someone cheaper.", tag: "aggressive" },
-    { t: "Too tired — pass", i: "✋", fx: {}, tag: "cautious" },
+  { id: "oddjob", cat: "opportunity", title: "Quick cash job", desc: "A shop owner needs a truck unloaded right now. Pays cash.", ch: [
+    { t: "Unload the truck", i: "📦", fx: (s, c) => ({ money: r1(c.labor * 0.6), energy: -20, food: -8 }), tag: "pragmatic" },
+    { t: "Ask for higher pay", i: "🤑", fx: (s, c) => ({ money: c.labor, energy: -20, food: -8 }), chance: 0.5, fail: { energy: -5 }, bad: "He hired someone cheaper.", tag: "aggressive" },
+    { t: "Pass (too tired)", i: "✋", fx: {}, tag: "cautious" },
   ] },
-  { id: "gamble", cat: "risk", title: "Street game", desc: "A card game on a milk crate. They wave you over.", when: (s, c) => s.money >= scale(c) * 5, ch: [
-    { t: "Bet a little", i: "🎰", fx: (s, c) => ({ money: Math.round(scale(c) * 5) }), chance: 0.4, fail: (s, c) => ({ money: -Math.round(scale(c) * 5), morale: -5 }), bad: "You lost.", tag: "aggressive" },
+  { id: "gamble", cat: "risk", title: "Street card game", desc: "People are playing cards for cash on a crate. They invite you in.", when: (s, c) => s.money >= scale(c) * 5, ch: [
+    { t: "Place a small bet", i: "🎰", fx: (s, c) => ({ money: Math.round(scale(c) * 5) }), chance: 0.4, fail: (s, c) => ({ money: -Math.round(scale(c) * 5), morale: -5 }), bad: "You lost the bet.", tag: "aggressive" },
     { t: "Just watch", i: "👀", fx: { morale: 2 }, tag: "cautious" },
     { t: "Walk away", i: "🚶", fx: {}, tag: "cautious" },
   ] },
-  { id: "pharmacy", cat: "opportunity", title: "Dropped bag", desc: "Someone left a pharmacy bag on a bench. Medicine inside.", ch: [
-    { t: "Keep it for later", i: "💊", fx: {}, inv: (s) => ({ medicine: s.inv.medicine + 1 }), tag: "pragmatic", ok: "Saved medicine: +18 health when used." },
+  { id: "pharmacy", cat: "opportunity", title: "Dropped medicine", desc: "Someone left a pharmacy bag with medicine on a bench.", ch: [
+    { t: "Save it for later (+18 ❤️)", i: "💊", fx: {}, inv: (s) => ({ medicine: s.inv.medicine + 1 }), tag: "pragmatic", ok: "Saved 1 medicine (+18 ❤️ when used)." },
     { t: "Return it to the pharmacy", i: "🏥", fx: { reputation: 8, morale: 5 }, tag: "honest" },
     { t: "Take one dose now", i: "💉", fx: { health: 6, reputation: -2 }, tag: "pragmatic" },
   ] },
-  { id: "dog", cat: "survival", title: "Stray dog", desc: "A skinny dog follows you. Hopeful eyes.", when: (s) => !s.flags.dog, ch: [
+  { id: "dog", cat: "survival", title: "Stray dog", desc: "A hungry stray dog follows you down the street.", when: (s) => !s.flags.dog, ch: [
     { t: "Share your food", i: "🦴", fx: { food: -8, morale: 12, reputation: 2 }, tag: "compassionate" },
-    { t: "Let it stay with you", i: "🐕", fx: { morale: 8 }, flag: { dog: true }, tag: "compassionate", ok: "Your dog keeps you a little warmer at night." },
-    { t: "Shoo it away", i: "👋", fx: { morale: -3 }, tag: "pragmatic" },
+    { t: "Let it stay with you (+3 🔥/night)", i: "🐕", fx: { morale: 8 }, flag: { dog: true }, tag: "compassionate", ok: "Your dog adds +3 🔥 on street nights." },
+    { t: "Send it away", i: "👋", fx: { morale: -3 }, tag: "pragmatic" },
   ] },
-  { id: "police", cat: "survival", title: "Move along", desc: "Officers tell you to leave. This area is off-limits now.", ch: [
-    { t: "Comply quietly", i: "🚶", fx: { morale: -6, warmth: -5 }, tag: "cautious" },
-    { t: "Explain your situation", i: "🗣️", fx: { morale: 3 }, chance: 0.4, fail: { morale: -8, reputation: -3 }, bad: "They didn't listen.", tag: "pragmatic" },
-    { t: "Argue", i: "😡", fx: { reputation: -5, morale: -3 }, tag: "aggressive" },
+  { id: "police", cat: "survival", title: "Police sweep", desc: "Police tell you to leave this street right now.", ch: [
+    { t: "Leave quietly", i: "🚶", fx: { morale: -6, warmth: -5 }, tag: "cautious" },
+    { t: "Explain your situation", i: "🗣️", fx: { morale: 3 }, chance: 0.4, fail: { morale: -8, reputation: -3 }, bad: "They made you leave anyway.", tag: "pragmatic" },
+    { t: "Argue back", i: "😡", fx: { reputation: -5, morale: -3 }, tag: "aggressive" },
   ] },
-  { id: "kind", cat: "opportunity", title: "Kind stranger", desc: "Someone stops and hands you a warm drink and some cash.", ch: [
+  { id: "kind", cat: "opportunity", title: "Kind stranger", desc: "A stranger stops and hands you a hot drink and some cash.", ch: [
     { t: "Thank them warmly", i: "🙏", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 8, morale: 10 }), tag: "compassionate" },
-    { t: "Ask if they know of work", i: "💼", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 5, morale: 6 }), tag: "pragmatic" },
+    { t: "Ask if they know of any work", i: "💼", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 5, morale: 6 }), tag: "pragmatic" },
     { t: "Take it silently", i: "😶", fx: (s, c) => ({ money: Math.round(scale(c) * 5), warmth: 5 }), tag: "cautious" },
   ] },
-  { id: "register", cat: "risk", title: "Open register", desc: "A corner store. The till is open. The clerk has his back turned.", ch: [
-    { t: "Grab cash and run", i: "💸", fx: (s, c) => ({ money: Math.round(scale(c) * 30), reputation: -15 }), chance: 0.5, fail: { health: -10, reputation: -18 }, bad: "He caught you at the door.", tag: "criminal" },
-    { t: "Buy something small", i: "🛒", need: (s, c) => (s.money >= c.mealCheap ? null : "Not enough money"), fx: (s, c) => ({ money: -c.mealCheap, food: 20, morale: 3 }), tag: "honest" },
+  { id: "register", cat: "risk", title: "Open cash register", desc: "In a corner store, the cash drawer is open and the clerk is turned away.", ch: [
+    { t: "Grab cash and run", i: "💸", fx: (s, c) => ({ money: Math.round(scale(c) * 30), reputation: -15 }), chance: 0.5, fail: { health: -10, reputation: -18 }, bad: "The clerk caught you at the door.", tag: "criminal" },
+    { t: "Buy cheap food instead", i: "🛒", need: (s, c) => (s.money >= c.mealCheap ? null : "Not enough money"), fx: (s, c) => ({ money: -c.mealCheap, food: 20, morale: 3 }), tag: "honest" },
     { t: "Leave quietly", i: "🚪", fx: { morale: 2 }, tag: "honest" },
   ] },
-  { id: "storm", cat: "survival", title: "Caught outside", desc: "The wind howls. The temperature drops fast.", when: (s, c) => c.winter >= 2, ch: [
-    { t: "Sprint for shelter", i: "🏃", fx: { energy: -15, warmth: 4 }, tag: "cautious" },
-    { t: "Huddle and endure", i: "🧊", fx: { warmth: -15, health: -6 }, tag: "aggressive" },
-    { t: "Ask a shop to let you in", i: "🏪", fx: { warmth: 10 }, chance: 0.6, fail: { warmth: -10, morale: -5 }, bad: "They turned you away.", tag: "pragmatic" },
+  { id: "storm", cat: "survival", title: "Sudden freeze", desc: "The wind picks up and the temperature drops fast.", when: (s, c) => c.winter >= 2, ch: [
+    { t: "Run for cover", i: "🏃", fx: { energy: -15, warmth: 4 }, tag: "cautious" },
+    { t: "Wait it out in the cold", i: "🧊", fx: { warmth: -15, health: -6 }, tag: "aggressive" },
+    { t: "Ask a shop to let you warm up", i: "🏪", fx: { warmth: 10 }, chance: 0.6, fail: { warmth: -10, morale: -5 }, bad: "They told you to leave.", tag: "pragmatic" },
   ] },
-  { id: "friend", cat: "moral", title: "A face from the past", desc: "An old friend from your former life recognizes you.", ch: [
-    { t: "Ask them for help", i: "🤲", fx: (s, c) => ({ money: Math.round(scale(c) * 20), morale: -4 }), chance: 0.5, fail: { morale: -10 }, bad: "They made an excuse and left.", tag: "pragmatic" },
+  { id: "friend", cat: "moral", title: "Old friend", desc: "Someone you used to know spots you on the street.", ch: [
+    { t: "Ask them for money", i: "🤲", fx: (s, c) => ({ money: Math.round(scale(c) * 20), morale: -4 }), chance: 0.5, fail: { morale: -10 }, bad: "They made an excuse and walked away.", tag: "pragmatic" },
     { t: "Hide your face", i: "🫣", fx: { morale: -6 }, tag: "cautious" },
-    { t: "Just talk for a while", i: "💬", fx: { morale: 10 }, tag: "honest" },
+    { t: "Stop and talk", i: "💬", fx: { morale: 10 }, tag: "honest" },
   ] },
-  { id: "swap", cat: "opportunity", title: "Coat swap", desc: "A man offers his worn but warm coat for your blanket.", when: (s) => s.inv.blanket && !s.inv.coat, ch: [
-    { t: "Trade", i: "🧥", fx: {}, inv: { blanket: false, coat: true }, tag: "pragmatic", ok: "The cold hurts 40% less now." },
+  { id: "swap", cat: "opportunity", title: "Coat trade", desc: "A man offers his warm coat in exchange for your blanket.", when: (s) => s.inv.blanket && !s.inv.coat, ch: [
+    { t: "Trade blanket for coat (−40% cold)", i: "🧥", fx: {}, inv: { blanket: false, coat: true }, tag: "pragmatic", ok: "Got a coat. Cold now hurts 40% less." },
     { t: "Keep your blanket", i: "🛏️", fx: {}, tag: "cautious" },
   ] },
-  { id: "volunteer", cat: "moral", title: "Shelter needs hands", desc: "A shelter is short of volunteers to serve dinner.", ch: [
-    { t: "Help serve", i: "🍽️", fx: { energy: -20, reputation: 10, food: 15, morale: 6 }, tag: "compassionate" },
-    { t: "Not today", i: "🙅", fx: {}, tag: "cautious" },
+  { id: "volunteer", cat: "moral", title: "Shelter needs help", desc: "A local shelter needs extra hands to serve dinner tonight.", ch: [
+    { t: "Help serve dinner", i: "🍽️", fx: { energy: -20, reputation: 10, food: 15, morale: 6 }, tag: "compassionate" },
+    { t: "Say no", i: "🙅", fx: {}, tag: "cautious" },
   ] },
-  { id: "docks", cat: "opportunity", title: "A rumor of work", desc: "Someone says the docks pay cash for loaders today.", when: (s) => s.stats.energy >= 25, ch: [
-    { t: "Go to the docks", i: "⚓", fx: (s, c) => ({ money: c.labor * 2, energy: -25, food: -8 }), chance: 0.5, fail: { energy: -25 }, bad: "No job there. Just a long walk.", tag: "aggressive" },
-    { t: "Ignore it", i: "🤷", fx: {}, tag: "cautious" },
+  { id: "docks", cat: "opportunity", title: "Work at the docks", desc: "You hear the docks might pay double for loaders today, or have no openings.", when: (s) => s.stats.energy >= 25, ch: [
+    { t: "Walk to the docks", i: "⚓", fx: (s, c) => ({ money: c.labor * 2, energy: -25, food: -8 }), chance: 0.5, fail: { energy: -25 }, bad: "No work left. You wasted the walk.", tag: "aggressive" },
+    { t: "Skip it", i: "🤷", fx: {}, tag: "cautious" },
   ] },
-  { id: "child", cat: "moral", title: "Lost child", desc: "A small child is crying alone on a busy corner.", ch: [
-    { t: "Stay and help find the parent", i: "🧒", fx: { energy: -10, reputation: 12, morale: 8 }, tag: "compassionate" },
-    { t: "Point them to the police", i: "👮", fx: { reputation: 3 }, tag: "pragmatic" },
+  { id: "child", cat: "moral", title: "Lost child", desc: "A small child is crying alone at a busy corner.", ch: [
+    { t: "Stay until you find their parent", i: "🧒", fx: { energy: -10, reputation: 12, morale: 8 }, tag: "compassionate" },
+    { t: "Point them to a police officer", i: "👮", fx: { reputation: 3 }, tag: "pragmatic" },
     { t: "Walk away", i: "🚶", fx: { reputation: -6, morale: -5 }, tag: "cautious" },
   ] },
-  { id: "fever", cat: "survival", title: "Fever", desc: "You wake up shaking. Your head is burning.", ch: [
+  { id: "fever", cat: "survival", title: "Fever", desc: "You wake up shaking with a high fever.", ch: [
     { t: "Rest most of the day", i: "🛌", fx: { ap: -2, health: 4, energy: 10 }, tag: "cautious" },
     { t: "Push through it", i: "😣", fx: { health: -10 }, tag: "aggressive" },
     { t: "Buy medicine", i: "💊", need: (s, c) => (s.money >= c.medicine ? null : "Not enough money"), fx: (s, c) => ({ money: -c.medicine, health: 6 }), tag: "pragmatic" },
   ] },
-  { id: "drunk", cat: "moral", title: "Dropped bills", desc: "A drunk man stumbles past. Bills fall from his pocket.", ch: [
+  { id: "drunk", cat: "moral", title: "Dropped cash", desc: "A drunk man walks past and drops bills from his pocket.", ch: [
     { t: "Run after him and return it", i: "🏃", fx: { reputation: 6, morale: 4 }, tag: "honest" },
-    { t: "Keep it", i: "💵", fx: (s, c) => ({ money: Math.round(scale(c) * 12), reputation: -4 }), tag: "criminal" },
-    { t: "Ignore it", i: "🙈", fx: {}, tag: "cautious" },
+    { t: "Keep the money", i: "💵", fx: (s, c) => ({ money: Math.round(scale(c) * 12), reputation: -4 }), tag: "criminal" },
+    { t: "Leave it", i: "🙈", fx: {}, tag: "cautious" },
   ] },
-  { id: "turf", cat: "risk", title: "Turf war", desc: "Two men claim your hidden spot is theirs.", when: (s) => s.inv.spot, ch: [
-    { t: "Stand your ground", i: "👊", fx: { energy: -15, morale: 5 }, chance: 0.5, fail: { health: -15, morale: -5 }, failInv: { spot: false }, bad: "You lost the fight and the spot.", tag: "aggressive" },
-    { t: "Leave the spot", i: "🚶", fx: { morale: -6 }, inv: { spot: false }, tag: "cautious" },
-    { t: "Offer to share", i: "🤝", fx: { reputation: 6, morale: 2 }, tag: "compassionate" },
+  { id: "turf", cat: "risk", title: "Claimed spot", desc: "Two men say your hidden sleeping spot belongs to them.", when: (s) => s.inv.spot, ch: [
+    { t: "Fight to keep it", i: "👊", fx: { energy: -15, morale: 5 }, chance: 0.5, fail: { health: -15, morale: -5 }, failInv: { spot: false }, bad: "You lost the fight and lost your spot.", tag: "aggressive" },
+    { t: "Give up the spot", i: "🚶", fx: { morale: -6 }, inv: { spot: false }, tag: "cautious" },
+    { t: "Offer to share it", i: "🤝", fx: { reputation: 6, morale: 2 }, tag: "compassionate" },
   ] },
-  { id: "snowball", cat: "survival", title: "Snowball fight", desc: "Kids pelt you with snowballs and laugh.", when: (s, c) => c.winter >= 3, ch: [
+  { id: "snowball", cat: "survival", title: "Snowball fight", desc: "Kids throw snowballs at you and laugh.", when: (s, c) => c.winter >= 3, ch: [
     { t: "Laugh and throw one back", i: "☃️", fx: { morale: 6, warmth: -4 }, tag: "compassionate" },
     { t: "Yell at them", i: "😠", fx: { morale: -3, reputation: -2 }, tag: "aggressive" },
   ] },
-  { id: "clinic", cat: "opportunity", title: "Free clinic", desc: "A free clinic opens today. The queue is long.", ch: [
-    { t: "Wait in line", i: "🏥", fx: { ap: -2, health: 20 }, tag: "cautious" },
+  { id: "clinic", cat: "opportunity", title: "Free clinic", desc: "A free health clinic is open today, with a long wait.", ch: [
+    { t: "Wait in line for treatment", i: "🏥", fx: { ap: -2, health: 20 }, tag: "cautious" },
     { t: "Skip it", i: "🙅", fx: {}, tag: "pragmatic" },
   ] },
-  { id: "recruiter", cat: "risk", title: "Shady offer", desc: "A man offers fast cash to deliver a 'package'. No questions.", ch: [
-    { t: "Take the job", i: "📦", fx: (s, c) => ({ money: Math.round(scale(c) * 60), reputation: -10 }), chance: 0.6, fail: { health: -20, reputation: -20 }, bad: "The deal went wrong. You barely got away.", tag: "criminal" },
+  { id: "recruiter", cat: "risk", title: "Shady delivery", desc: "A stranger offers fast cash to deliver a package. No questions allowed.", ch: [
+    { t: "Take the delivery", i: "📦", fx: (s, c) => ({ money: Math.round(scale(c) * 60), reputation: -10 }), chance: 0.6, fail: { health: -20, reputation: -20 }, bad: "The deal went bad. You barely escaped.", tag: "criminal" },
     { t: "Refuse", i: "✋", fx: { morale: 3 }, tag: "honest" },
   ] },
-  { id: "patrol", cat: "opportunity", title: "Night patrol", desc: "Volunteers hand out blankets from a cart.", when: (s) => !s.inv.blanket, ch: [
-    { t: "Take one", i: "🛏️", fx: { morale: 4 }, inv: { blanket: true }, tag: "pragmatic" },
-    { t: "Tell them to give it to someone else", i: "🫶", fx: { reputation: 6, morale: 4 }, tag: "compassionate" },
+  { id: "patrol", cat: "opportunity", title: "Free blankets", desc: "Volunteers are handing out free blankets from a cart.", when: (s) => !s.inv.blanket, ch: [
+    { t: "Take a blanket (+6 🔥/night)", i: "🛏️", fx: { morale: 4 }, inv: { blanket: true }, tag: "pragmatic" },
+    { t: "Let someone else have it", i: "🫶", fx: { reputation: 6, morale: 4 }, tag: "compassionate" },
   ] },
-  { id: "music", cat: "survival", title: "Street musician", desc: "A man plays guitar under a bridge. People gather.", ch: [
-    { t: "Sing along", i: "🎶", fx: { morale: 10 }, tag: "compassionate" },
-    { t: "Tip him", i: "🪙", need: (s, c) => (s.money >= Math.max(1, Math.round(scale(c))) ? null : "Not enough money"), fx: (s, c) => ({ money: -Math.max(1, Math.round(scale(c))), morale: 6, reputation: 3 }), tag: "compassionate" },
+  { id: "music", cat: "survival", title: "Street musician", desc: "Someone plays guitar under a bridge while a small crowd listens.", ch: [
+    { t: "Stop and sing along", i: "🎶", fx: { morale: 10 }, tag: "compassionate" },
+    { t: "Give a small tip", i: "🪙", need: (s, c) => (s.money >= Math.max(1, Math.round(scale(c))) ? null : "Not enough money"), fx: (s, c) => ({ money: -Math.max(1, Math.round(scale(c))), morale: 6, reputation: 3 }), tag: "compassionate" },
     { t: "Keep walking", i: "🚶", fx: {}, tag: "cautious" },
   ] },
-  { id: "lunch", cat: "opportunity", title: "Coworker's lunch", desc: "A coworker has extra food and offers you some.", when: (s) => s.hasJob, ch: [
-    { t: "Accept, thank them", i: "🥪", fx: { food: 20, morale: 4 }, tag: "compassionate" },
-    { t: "Decline politely", i: "🙂", fx: { morale: 1 }, tag: "cautious" },
+  { id: "lunch", cat: "opportunity", title: "Extra lunch", desc: "A coworker brought extra food and offers you some.", when: (s) => s.hasJob, ch: [
+    { t: "Accept and say thanks", i: "🥪", fx: { food: 20, morale: 4 }, tag: "compassionate" },
+    { t: "Say no thanks", i: "🙂", fx: { morale: 1 }, tag: "cautious" },
   ] },
 ];
 
 /* ── the job's dark side (only while you still have the job) ── */
 const REV = {
-  5: { title: "Uneasy feeling", desc: "Your supervisor leans close: \"Don't ask where the shipments go. Better that way.\"", ch: [
-    { t: "Ignore it", i: "🙈", fx: { morale: -2 }, tag: "cautious" },
+  5: { title: "Strange warning", desc: "Your boss pulls you aside: \"Don't ask where these shipments go. It's safer that way.\"", ch: [
+    { t: "Say nothing", i: "🙈", fx: { morale: -2 }, tag: "cautious" },
     { t: "Ask questions", i: "❓", fx: { morale: 3 }, tag: "honest" },
-    { t: "Remember it", i: "📝", fx: {}, tag: "pragmatic" },
+    { t: "Stay quiet and remember it", i: "📝", fx: {}, tag: "pragmatic" },
   ] },
-  10: { title: "The truth", desc: "You find the books. The company launders money through shell accounts. Your work is part of it.", ch: [
-    { t: "Keep working — you need it", i: "💰", fx: { morale: -8, reputation: -4 }, tag: "criminal" },
-    { t: "Confront your boss", i: "😤", fx: { reputation: 5, morale: 5 }, chance: 0.5, fail: { morale: -6 }, bad: "He laughs: \"Get back to work.\"", tag: "aggressive" },
-    { t: "Quietly gather evidence", i: "🔍", fx: { morale: -2 }, flag: { evidence: true }, tag: "honest", ok: "You now hold evidence." },
+  10: { title: "Dirty money", desc: "You see the account books. Your company washes illegal money through fake accounts.", ch: [
+    { t: "Keep working for the pay", i: "💰", fx: { morale: -8, reputation: -4 }, tag: "criminal" },
+    { t: "Confront your boss", i: "😤", fx: { reputation: 5, morale: 5 }, chance: 0.5, fail: { morale: -6 }, bad: "He laughs and tells you to get back to work.", tag: "aggressive" },
+    { t: "Save proof secretly", i: "🔍", fx: { morale: -2 }, flag: { evidence: true }, tag: "honest", ok: "You now have proof against the company." },
   ] },
-  15: { title: "A promotion", desc: "The boss likes you. \"Bigger shipments. Bigger bonus. Don't ask questions.\"", ch: [
+  15: { title: "Bigger cut", desc: "Your boss likes your work. \"Bigger shipments, bigger bonus. Just don't ask questions.\"", ch: [
     { t: "Take the bonus", i: "💵", fx: (s) => ({ money: Math.round(netPay(s.day) * 0.5), morale: -8, reputation: -4 }), tag: "criminal" },
-    { t: "Copy the records secretly", i: "📁", fx: { morale: -3 }, chance: 0.75, fail: { morale: -10, health: -5 }, flag: { evidence: true }, bad: "Security nearly caught you.", tag: "honest", ok: "You now hold evidence." },
-    { t: "Refuse the bonus", i: "🙅", fx: { morale: 4 }, tag: "cautious" },
+    { t: "Copy the files secretly", i: "📁", fx: { morale: -3 }, chance: 0.75, fail: { morale: -10, health: -5 }, flag: { evidence: true }, bad: "Security almost caught you.", tag: "honest", ok: "You now have proof against the company." },
+    { t: "Turn down the bonus", i: "🙅", fx: { morale: 4 }, tag: "cautious" },
   ] },
-  20: { title: "Point of no return", desc: "Someone got badly hurt because of the operation. You know too much.", ch: [
-    { t: "Quit the job", i: "🚪", fx: { morale: 12, reputation: 8 }, quit: true, tag: "honest" },
-    { t: "Keep going", i: "😔", fx: { morale: -15, reputation: -10 }, tag: "criminal" },
-    { t: "Quit and tip off the press", i: "📢", fx: { morale: 10, reputation: 15 }, quit: true, flag: { whistle: true }, tag: "honest" },
+  20: { title: "Someone got hurt", desc: "Someone was badly hurt by this operation. You know too much now.", ch: [
+    { t: "Quit your job", i: "🚪", fx: { morale: 12, reputation: 8 }, quit: true, tag: "honest" },
+    { t: "Keep working", i: "😔", fx: { morale: -15, reputation: -10 }, tag: "criminal" },
+    { t: "Quit and tell reporters", i: "📢", fx: { morale: 10, reputation: 15 }, quit: true, flag: { whistle: true }, tag: "honest" },
   ] },
-  25: { title: "The investigators", desc: "Federal agents question everyone at work. Your boss watches you closely.", ch: [
-    { t: "Testify with your evidence", i: "⚖️", need: (s) => (s.flags.evidence ? null : "You have no evidence"), fx: { reputation: 25, morale: 15 }, quit: true, flag: { testified: true }, tag: "honest" },
-    { t: "Stay silent, keep working", i: "🤐", fx: { reputation: -10, morale: -10 }, tag: "criminal" },
-    { t: "Quit and disappear", i: "🚪", fx: { morale: -5 }, quit: true, tag: "cautious" },
+  25: { title: "Federal agents", desc: "Federal agents come to question workers. Your boss watches you closely.", ch: [
+    { t: "Hand over your proof", i: "⚖️", need: (s) => (s.flags.evidence ? null : "You have no proof"), fx: { reputation: 25, morale: 15 }, quit: true, flag: { testified: true }, tag: "honest" },
+    { t: "Stay quiet and keep working", i: "🤐", fx: { reputation: -10, morale: -10 }, tag: "criminal" },
+    { t: "Quit and walk away", i: "🚪", fx: { morale: -5 }, quit: true, tag: "cautious" },
   ] },
 };
 
 const ENDINGS = [
-  { id: "fallen", name: "The Fallen", icon: "🕯️", color: "#8b2020", desc: "The city claimed another soul. You deserved better.", test: (s) => s.stats.health <= 0 },
-  { id: "whistle", name: "The Whistleblower", icon: "⚖️", color: "#2f81f7", desc: "You walked away from the money and exposed the truth.", test: (s) => s.flags.testified || s.flags.whistle },
-  { id: "criminal", name: "The Criminal", icon: "🔒", color: "#6b2fa0", desc: "You survived. But what did it cost your soul?", test: (s) => s.stats.reputation < 25 && s.tags.criminal >= 10 },
-  { id: "hero", name: "The Community Hero", icon: "🌟", color: "#1a8a5a", desc: "With almost nothing, you gave everything. The city remembers.", test: (s) => s.stats.reputation >= 75 },
-  { id: "billionaire", name: "The Billionaire", icon: "👑", color: "#b8960c", desc: "From zero to the summit. The view is lonely up here.", test: (s) => s.money >= 1e8 },
-  { id: "entrepreneur", name: "The Climber", icon: "📈", color: "#2070b0", desc: "You built something real from nothing.", test: (s) => s.money >= 5e4 },
-  { id: "survivor", name: "The Survivor", icon: "🔥", color: "#6a6a6a", desc: "You made it. Barely. But you made it.", test: () => true },
+  { id: "fallen", name: "The Fallen", icon: "🕯️", color: "#8b2020", desc: "You did not survive the 30 days.", test: (s) => s.stats.health <= 0 },
+  { id: "whistle", name: "The Whistleblower", icon: "⚖️", color: "#2f81f7", desc: "You gave up the dirty money and exposed the truth.", test: (s) => s.flags.testified || s.flags.whistle },
+  { id: "criminal", name: "The Criminal", icon: "🔒", color: "#6b2fa0", desc: "You survived, but broke the law to do it.", test: (s) => s.stats.reputation < 25 && s.tags.criminal >= 10 },
+  { id: "hero", name: "The Community Hero", icon: "🌟", color: "#1a8a5a", desc: "You had almost nothing, yet still helped others.", test: (s) => s.stats.reputation >= 75 },
+  { id: "billionaire", name: "The Billionaire", icon: "👑", color: "#b8960c", desc: "You went from zero to huge wealth, whatever the cost.", test: (s) => s.money >= 1e8 },
+  { id: "entrepreneur", name: "The Climber", icon: "📈", color: "#2070b0", desc: "You started with nothing and built real money.", test: (s) => s.money >= 5e4 },
+  { id: "survivor", name: "The Survivor", icon: "🔥", color: "#6a6a6a", desc: "It was close, but you made it through all 30 days.", test: () => true },
 ];
 
 const TIPS = {
-  1: "Each action costs Action Points (●). Hover or focus a card to preview its effect on your rings.",
-  2: "The job pays tiny amounts now, but doubles every day. Day labor pays more today. Which do you trust?",
-  3: "Keep 🔥 Warmth above 20 and 🍞 Food above 15 — or you lose ❤️ Health every night.",
+  1: "Every action costs Action Points (●). Hover or focus a card to preview how it changes your stats.",
+  2: "Your job starts tiny but doubles pay every day. Day labor pays more right now. Balance both.",
+  3: "Keep 🔥 Warmth above 20 and 🍞 Food above 15 before sleeping, or you lose ❤️ Health overnight.",
 };
 
 /* ════════════════════════ 2) ENGINE (pure) ════════════════════════ */
@@ -358,8 +358,8 @@ function nightOptions(s, c) {
   const street = -Math.round(coldOf(s, c, 1) * (s.inv.spot ? 0.6 : 1)) + (s.inv.blanket ? 6 : 0) + (s.flags.dog ? 3 : 0);
   const helps = [s.inv.coat && "coat", s.inv.blanket && "blanket", s.inv.spot && "hidden spot", s.flags.dog && "dog"].filter(Boolean);
   return [
-    { id: "street", icon: s.inv.spot ? "🏕️" : "🌃", label: s.inv.spot ? "Your hidden spot" : "Sleep on the street", fx: { warmth: street, energy: half(35), health: -2, morale: -2 }, note: helps.length ? `Helped by: ${helps.join(", ")}` : "Free, but exposed" },
-    { id: "shelter", icon: "🏠", label: "Pay for a shelter bed", fx: { money: -c.shelter, warmth: Math.max(12, 45 - s.stats.warmth), energy: half(55), morale: 4 }, need: c.shelter, note: "Warm, safe, costs money" },
+    { id: "street", icon: s.inv.spot ? "🏕️" : "🌃", label: s.inv.spot ? "Sleep in your spot" : "Sleep on the street", fx: { warmth: street, energy: half(35), health: -2, morale: -2 }, note: helps.length ? `Protected by: ${helps.join(", ")}` : "Free, but cold and exposed" },
+    { id: "shelter", icon: "🏠", label: "Pay for a shelter bed", fx: { money: -c.shelter, warmth: Math.max(12, 45 - s.stats.warmth), energy: half(55), morale: 4 }, need: c.shelter, note: "Warm and safe" },
   ];
 }
 
@@ -369,12 +369,12 @@ function nightOutcome(s, opt) {
   const warmth = pre.stats.warmth;
   const food = clamp(pre.stats.food - NIGHT_FOOD);
   let hp = 0, mo = 0; const notes = [];
-  if (warmth < 10) { hp -= 12; notes.push("You nearly froze. −12 ❤️"); }
-  else if (warmth < 20) { hp -= 7; notes.push("The cold got into your bones. −7 ❤️"); }
-  if (food === 0) { hp -= 10; mo -= 5; notes.push("You are starving. −10 ❤️"); }
-  else if (food < 15) { hp -= 5; mo -= 3; notes.push("Hunger kept you awake. −5 ❤️"); }
-  if (hp === 0 && food >= 60 && warmth >= 40) { hp += 4; notes.push("Fed and warm — your body recovers. +4 ❤️"); }
-  if (s.stats.morale < 20) notes.push("Low morale ruined your sleep (half energy).");
+  if (warmth < 10) { hp -= 12; notes.push("Freezing cold overnight. −12 ❤️"); }
+  else if (warmth < 20) { hp -= 7; notes.push("Too cold overnight. −7 ❤️"); }
+  if (food === 0) { hp -= 10; mo -= 5; notes.push("Starving overnight. −10 ❤️, −5 🙂"); }
+  else if (food < 15) { hp -= 5; mo -= 3; notes.push("Hungry overnight. −5 ❤️, −3 🙂"); }
+  if (hp === 0 && food >= 60 && warmth >= 40) { hp += 4; notes.push("Warm and full — you recover. +4 ❤️"); }
+  if (s.stats.morale < 20) notes.push("Low morale hurt your sleep (half energy).");
   const total = { ...opt.fx, food: (opt.fx.food || 0) - NIGHT_FOOD, health: (opt.fx.health || 0) + hp, morale: (opt.fx.morale || 0) + mo };
   return { total, extra: { food: -NIGHT_FOOD, health: hp, morale: mo }, notes };
 }
@@ -400,7 +400,7 @@ function actionStatus(a, s, c) {
   const chk = a.check ? a.check(s, c) : null;
   if (chk === "hide") return { hidden: true };
   if (chk) return { reason: chk };
-  if (s.ap < a.ap) return { reason: `Needs ${a.ap} AP` };
+  if (s.ap < a.ap) return { reason: `Need ${a.ap} AP` };
   const fx = a.fx(s, c);
   if (fx.money < 0 && s.money < -fx.money) return { reason: `Need ${fmt(-fx.money)}` };
   return { ok: true };
@@ -443,7 +443,7 @@ function startDay(s) {
   let n = { ...s, day, weather, forecast, ap: 4, usedSoup: false, usedWarm: false, injury: Math.max(0, s.injury - 1), phase: "actions", summary: null, event: null, dayStart: { stats: { ...s.stats }, money: s.money }, log: [] };
   const chill = dayChill(n, c);
   n = applyFx(n, { warmth: chill }, false);
-  n.log = [`${WEATHER[weather].icon} ${WEATHER[weather].desc}${chill ? ` Being outside costs ${Math.abs(chill)} 🔥.` : ""}`];
+  n.log = [`${WEATHER[weather].icon} ${WEATHER[weather].desc}${chill ? ` Cold air costs −${Math.abs(chill)} 🔥.` : ""}`];
   const ev = pickEvent(n, c, r);
   if (ev) { n.event = ev.id; n.phase = "event"; n.recent = [...n.recent.filter((x) => day - x.d < 12), { id: ev.id, d: day }]; }
   n.rng = r.state();
@@ -497,7 +497,7 @@ function reducer(s, a) {
         if (ch.quit && n.hasJob) n = { ...n, hasJob: false, quitDay: s.day };
       } else if (ch.failInv) n = { ...n, inv: { ...n.inv, ...ch.failInv } };
       if (ch.tag) n = { ...n, tags: { ...n.tags, [ch.tag]: (n.tags[ch.tag] || 0) + 5 } };
-      const note = ok ? ch.ok : ch.bad || "It went badly.";
+      const note = ok ? ch.ok : ch.bad || "It failed.";
       n = { ...n, rng: r.state(), event: null, phase: "actions", log: [...n.log, `${ev.title} → ${ch.t}${note ? `. ${note}` : ""}`], lastChoice: { id: ev.id, i: a.i, ok } };
       return checkDeath(n);
     }
@@ -521,7 +521,7 @@ function reducer(s, a) {
     }
     case "QUIT":
       if (!s || !s.hasJob || s.phase === "pause") return s;
-      return { ...s, hasJob: false, quitDay: s.day, log: [...s.log, "⚠️ You quit the job. There is no going back."] };
+      return { ...s, hasJob: false, quitDay: s.day, log: [...s.log, "⚠️ You quit your job permanently."] };
     case "END_DAY": return s && s.phase === "actions" ? { ...s, phase: "night" } : s;
     case "BACK": return s && s.phase === "night" ? { ...s, phase: "actions" } : s;
     case "SLEEP": return s && s.phase === "night" ? resolveNight(s, a.where) : s;
@@ -555,13 +555,13 @@ function loadSave() { const s = LS.get(KEYS.save, null); return s && s.v === 3 &
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap');
-.lsg{--bg:#090b10;--sf:#10131a;--sf2:#161a24;--bd:#232838;--tx:#c8ccd4;--txd:#7d8494;--txb:#eef0f4;--ac:#4a9e8e;--dn:#e5534b;--gold:#e3b341;--mn:'DM Mono',ui-monospace,monospace;--sr:'Bitter',Georgia,serif;
-  min-height:100vh;background:var(--bg);color:var(--tx);font-family:var(--sr);position:relative;overflow-x:hidden}
+.lsg{--bg:#090b10;--sf:#111520;--sf2:#181e2c;--bd:#323b52;--tx:#e5e9f2;--txd:#b4bdd0;--txb:#ffffff;--ac:#5ec7b3;--dn:#ff7a72;--ok:#86efac;--warn:#fcd34d;--gold:#f5c754;--mn:'DM Mono',ui-monospace,monospace;--sr:'Bitter',Georgia,serif;
+  min-height:100vh;background:var(--bg);color:var(--tx);font-family:var(--sr);font-size:16px;line-height:1.55;position:relative;overflow-x:hidden}
 .lsg *{box-sizing:border-box;margin:0;padding:0}
 .lsg button{font:inherit;color:inherit;background:none;border:none}
-.lsg .wrap{position:relative;z-index:20;max-width:540px;margin:0 auto;padding:12px 14px 28px}
+.lsg .wrap{position:relative;z-index:20;max-width:560px;margin:0 auto;padding:14px 16px 32px}
 .lsg .mono{font-family:var(--mn)}
-.lsg .eyebrow{font-family:var(--mn);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--txd)}
+.lsg .eyebrow{font-family:var(--mn);font-size:12px!important;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--txd)}
 @keyframes lsgSnow{0%{transform:translate(0,-10px);opacity:0}10%{opacity:.9}100%{transform:translate(40px,100vh);opacity:0}}
 @keyframes lsgRain{0%{transform:translateY(-10px);opacity:0}10%{opacity:.6}100%{transform:translateY(100vh);opacity:0}}
 @keyframes lsgBliz{0%{transform:translate(0,-10px);opacity:0}10%{opacity:1}100%{transform:translate(140px,85vh);opacity:0}}
@@ -579,42 +579,79 @@ const CSS = `
 .lsg .p-bliz{background:#fff;border-radius:50%;filter:blur(1px);animation:lsgBliz linear infinite}
 .lsg .frost{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at top,rgba(180,220,255,.09),transparent 60%),radial-gradient(ellipse at bottom left,rgba(180,220,255,.06),transparent 45%);animation:lsgFrost 4s ease infinite}
 @media (prefers-reduced-motion: reduce){.lsg .ptcl{display:none}.lsg *{animation-duration:.01ms!important}}
-.lsg .scene{position:relative;height:150px;border-radius:16px;overflow:hidden;margin-bottom:12px}
-.lsg .panel{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px;animation:lsgUp .35s ease}
-.lsg .panel h3{font-size:21px;color:var(--txb);margin:6px 0 6px;line-height:1.2}
-.lsg .panel p{font-size:14px;color:var(--txd);font-style:italic;line-height:1.6}
-.lsg .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.lsg .act{position:relative;text-align:left;padding:10px 10px 9px;background:var(--sf2);border:1px solid var(--bd);border-radius:11px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;min-height:92px;display:flex;flex-direction:column;gap:3px}
-.lsg .act:hover:not(:disabled),.lsg .act:focus-visible{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.35);outline:none}
-.lsg .act:disabled{opacity:.42;cursor:not-allowed}
-.lsg .act.wide{grid-column:span 3;min-height:auto;flex-direction:row;align-items:center;gap:12px;border-color:rgba(227,179,65,.3)}
-.lsg .act.danger{border-color:rgba(229,83,75,.28)}
-.lsg .act-ic{font-size:21px;line-height:1}
-.lsg .act-l{font-family:var(--mn);font-size:11.5px;color:var(--txb);font-weight:500}
-.lsg .act-why{font-family:var(--mn);font-size:9.5px;color:var(--dn)}
-.lsg .pips{position:absolute;top:8px;right:9px;font-size:8px;letter-spacing:2px;color:var(--ac)}
-.lsg .chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
-.lsg .chip{font-family:var(--mn);font-size:9.5px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.04);border:1px solid var(--bd);white-space:nowrap}
-.lsg .chip.pos{color:#7ee2b8}.lsg .chip.neg{color:#ff8a80}.lsg .chip.money{color:var(--gold)}.lsg .chip.odds{color:#e8a33a;border-color:rgba(232,163,58,.35)}
-.lsg .choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;background:var(--sf2);border:1px solid var(--bd);border-radius:11px;cursor:pointer;transition:all .2s;font-family:var(--sr);font-size:14px;color:var(--tx)}
-.lsg .choice:hover:not(:disabled),.lsg .choice:focus-visible{border-color:var(--ac);background:rgba(74,158,142,.08);transform:translateX(3px);outline:none}
-.lsg .choice:disabled{opacity:.42;cursor:not-allowed}
-.lsg .primary{width:100%;padding:14px;border-radius:12px;cursor:pointer;font-family:var(--mn);font-size:13px;letter-spacing:1px;color:var(--ac);background:linear-gradient(135deg,rgba(74,158,142,.14),rgba(74,158,142,.05));border:1px solid rgba(74,158,142,.35);transition:all .25s;animation:lsgGlow 3s infinite}
-.lsg .primary:hover{background:linear-gradient(135deg,rgba(74,158,142,.24),rgba(74,158,142,.1));transform:translateY(-1px)}
-.lsg .ghost{padding:9px 14px;border-radius:10px;cursor:pointer;font-family:var(--mn);font-size:11px;letter-spacing:1px;color:var(--txd);border:1px solid var(--bd);transition:all .2s}
-.lsg .ghost:hover{color:var(--ac);border-color:var(--ac)}
-.lsg .iconbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--bd);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;background:var(--sf)}
-.lsg .iconbtn:hover{border-color:var(--ac)}
-.lsg .bar{display:flex;justify-content:space-between;align-items:center;background:var(--sf);border-radius:10px;padding:8px 12px;margin-bottom:10px;gap:8px;flex-wrap:wrap}
-.lsg .log{background:var(--sf);border-left:2px solid var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:12px;max-height:82px;overflow-y:auto;font-size:13px;color:var(--txd);font-style:italic;line-height:1.6}
+.lsg .scene{position:relative;height:156px;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.lsg .scene .eyebrow{color:#f7f9fc!important;background:rgba(9,11,16,.74);padding:3px 9px;border-radius:6px;letter-spacing:1.5px}
+.lsg .scene > div:last-child{font-size:13px!important;font-style:normal!important;color:#f7f9fc!important;background:rgba(9,11,16,.78);padding:4px 9px;border-radius:7px;max-width:260px!important;line-height:1.35}
+.lsg .panel{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:20px;font-size:15.5px;line-height:1.6;animation:lsgUp .35s ease}
+.lsg .panel h3{font-size:23px;font-weight:700;color:var(--txb);margin:6px 0 8px;line-height:1.25}
+.lsg .panel p{font-size:16px;color:var(--tx);font-style:normal;line-height:1.6}
+.lsg .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:440px){.lsg .grid3{grid-template-columns:repeat(2,1fr)}.lsg .act.wide{grid-column:span 2}}
+.lsg .act{position:relative;text-align:left;padding:12px;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;min-height:106px;display:flex;flex-direction:column;gap:5px}
+.lsg .act:hover:not(:disabled),.lsg .act:focus-visible{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.35);outline:2px solid var(--ac);outline-offset:1px}
+.lsg .act:disabled{opacity:.74;background:#121620;border-color:#262d40;cursor:not-allowed}
+.lsg .act.wide{grid-column:span 3;min-height:72px;flex-direction:row;align-items:center;gap:12px;padding:14px;border-color:rgba(245,199,84,.55);background:linear-gradient(135deg,rgba(245,199,84,.09),var(--sf2))}
+.lsg .act.wide .act-l{font-size:15.5px!important}
+.lsg .act.wide > .mono{font-size:12.5px!important;line-height:1.6!important;color:var(--tx)!important}
+.lsg .act.wide > .mono span{font-weight:700}
+.lsg .act.danger{border-color:rgba(255,122,114,.55);background:rgba(229,83,75,.08)}
+.lsg .act-ic{font-size:22px;line-height:1}
+.lsg .act-l{font-family:var(--mn);font-size:13.5px;color:var(--txb);font-weight:600;line-height:1.25}
+.lsg .act-why{font-family:var(--mn);font-size:12px;font-weight:600;color:var(--dn);background:rgba(229,83,75,.16);border:1px solid rgba(255,122,114,.42);border-radius:6px;padding:3px 7px;line-height:1.35;display:inline-block}
+.lsg .pips{position:absolute;top:9px;right:10px;font-size:11px;letter-spacing:2px;color:var(--ac)}
+.lsg .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.lsg .chip{font-family:var(--mn);font-size:12px;font-weight:500;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.07);border:1px solid var(--bd);color:var(--txb);white-space:nowrap}
+.lsg .chip.pos{color:var(--ok);background:rgba(34,197,94,.14);border-color:rgba(134,239,172,.42)}
+.lsg .chip.neg{color:#ff9e96;background:rgba(239,68,68,.16);border-color:rgba(255,158,150,.45)}
+.lsg .chip.money{color:#fde047;background:rgba(234,179,8,.15);border-color:rgba(253,224,71,.45);font-weight:600}
+.lsg .chip.odds{color:var(--warn);background:rgba(245,158,11,.16);border-color:rgba(252,211,77,.48)}
+.lsg .choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;min-height:54px;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;cursor:pointer;transition:all .2s;font-family:var(--sr);font-size:16px;font-weight:600;color:var(--txb);line-height:1.4}
+.lsg .choice:hover:not(:disabled),.lsg .choice:focus-visible{border-color:var(--ac);background:rgba(94,199,179,.13);transform:translateX(3px);outline:2px solid var(--ac);outline-offset:1px}
+.lsg .choice:disabled{opacity:.74;background:#121620;cursor:not-allowed}
+.lsg .choice > .mono:first-child{font-size:12.5px!important;font-weight:600;color:var(--txb)!important;padding:3px 7px!important}
+.lsg .choice .mono:not(:first-child){font-size:12.5px!important;font-weight:400;color:var(--txd)!important;margin-top:5px!important;line-height:1.4}
+.lsg .primary{width:100%;padding:16px;min-height:54px;border-radius:12px;cursor:pointer;font-family:var(--mn);font-size:15px;font-weight:600;letter-spacing:1px;color:#f0fdfa;background:linear-gradient(135deg,rgba(74,158,142,.44),rgba(74,158,142,.24));border:1.5px solid var(--ac);transition:all .25s;animation:lsgGlow 3s infinite}
+.lsg .primary:hover,.lsg .primary:focus-visible{background:linear-gradient(135deg,rgba(74,158,142,.6),rgba(74,158,142,.36));transform:translateY(-1px);outline:2px solid var(--txb);outline-offset:1px}
+.lsg .ghost{padding:11px 16px;min-height:44px;border-radius:10px;cursor:pointer;font-family:var(--mn);font-size:13px;font-weight:500;letter-spacing:.5px;color:var(--txb);background:var(--sf2);border:1px solid var(--bd);transition:all .2s}
+.lsg .ghost:hover,.lsg .ghost:focus-visible{color:var(--ac);border-color:var(--ac);outline:none}
+.lsg .ghost:disabled{opacity:.55;cursor:not-allowed}
+.lsg .iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--bd);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;background:var(--sf2)}
+.lsg .iconbtn:hover,.lsg .iconbtn:focus-visible{border-color:var(--ac);outline:none}
+.lsg .bar{display:flex;justify-content:space-between;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:10px 14px;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.lsg .bar > .mono{font-size:13px!important;font-weight:600}
+.lsg .bar > .mono:nth-child(2){color:var(--tx)!important}
+.lsg .bar > .mono:nth-child(3){font-size:13.5px!important;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.07)}
+.lsg .log{background:var(--sf);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:10px;padding:10px 14px;margin-bottom:14px;max-height:110px;overflow-y:auto;font-size:14.5px;color:var(--tx);font-style:normal;line-height:1.6}
 .lsg .tip{display:flex;gap:10px;align-items:flex-start;background:rgba(74,158,142,.08);border:1px solid rgba(74,158,142,.3);border-radius:11px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.5;animation:lsgUp .4s ease}
-.lsg .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;animation:lsgIn .2s ease}
-.lsg .modal{max-width:380px;width:100%;background:var(--sf);border:1px solid rgba(229,83,75,.4);border-radius:16px;padding:22px}
-.lsg .city{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px;cursor:pointer;text-align:left;transition:all .25s;width:100%}
-.lsg .city:hover,.lsg .city:focus-visible{border-color:var(--ac);transform:translateY(-3px);box-shadow:0 12px 34px rgba(0,0,0,.4);outline:none}
-.lsg .delta-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;font-family:var(--mn);font-size:12px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
-.lsg textarea{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-family:var(--sr);font-size:13px;padding:10px;resize:vertical;min-height:64px}
+.lsg .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;animation:lsgIn .2s ease}
+.lsg .modal{max-width:400px;width:100%;background:var(--sf);border:1.5px solid rgba(255,122,114,.6);border-radius:16px;padding:24px}
+.lsg .modal h3{font-size:23px!important;font-weight:700}
+.lsg .modal .mono{font-size:14.5px!important;line-height:1.85!important;color:var(--tx)}
+.lsg .modal .mono span{font-weight:700}
+.lsg .city{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;min-height:52px;cursor:pointer;text-align:left;transition:all .25s;width:100%}
+.lsg .city:hover,.lsg .city:focus-visible{border-color:var(--ac);transform:translateY(-3px);box-shadow:0 12px 34px rgba(0,0,0,.4);outline:2px solid var(--ac);outline-offset:1px}
+.lsg .city .mono{font-size:13px!important;color:var(--txd)!important;margin-top:3px}
+.lsg .city > div:nth-child(4){font-size:13.5px!important;font-style:normal!important;color:var(--tx)!important;line-height:1.5!important}
+.lsg .delta-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;font-family:var(--mn);font-size:14px;font-weight:500;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.lsg textarea{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:10px;color:var(--txb);font-family:var(--sr);font-size:15px;padding:12px;resize:vertical;min-height:76px}
 .lsg textarea:focus{outline:none;border-color:var(--ac)}
+.lsg .scene + div > div:first-child .mono > span:first-child{font-size:36px!important;font-weight:700!important;line-height:1}
+.lsg .scene + div > div:first-child .mono > span:last-child{font-size:15px!important;font-weight:600;color:var(--txd)!important}
+.lsg .scene + div > div:last-child .mono{font-size:28px!important;font-weight:700!important;line-height:1.1}
+.lsg .scene + div > div:last-child .mono > span{font-size:15px!important;font-weight:700!important}
+.lsg div[title] > div:first-child > .mono{font-size:13px!important;font-weight:700!important;padding:1px 5px!important;border:1px solid var(--bd)}
+.lsg div[title] > .mono:nth-child(2){font-size:15px!important;font-weight:700!important;line-height:1.2}
+.lsg div[title] > .mono:nth-child(3){font-size:11px!important;font-weight:600!important;color:var(--txd)!important;letter-spacing:.5px!important}
+.lsg .panel .mono{font-size:13px!important}
+.lsg .panel > .mono{font-size:13.5px!important;line-height:1.6!important;font-weight:600}
+.lsg .wrap > .mono{font-size:13.5px!important;line-height:1.6;color:var(--txd)!important}
+.lsg .wrap > p{font-size:14px!important;color:var(--tx)!important;line-height:1.55}
+.lsg .wrap > div[style*="repeat(4"] .mono{font-size:21px!important;font-weight:700!important}
+.lsg > div[aria-hidden="true"] .mono{font-size:16px!important;font-weight:700!important;text-shadow:0 2px 10px rgba(0,0,0,.9)!important}
+.lsg [style*="color: rgb(229, 83, 75)"]{color:var(--dn)!important}
+.lsg .panel [style*="rgb(255, 138, 128)"]{color:#ff9e96!important;font-size:15px!important;font-weight:600}
+.lsg .panel [style*="rgb(126, 226, 184)"]{color:var(--ok)!important;font-size:15px!important;font-weight:600}
+.lsg .panel [style*="rgb(232, 163, 58)"]{color:var(--warn)!important;font-weight:600}
 `;
 
 function Particles({ type }) {
@@ -737,7 +774,7 @@ function Chips({ fx, chance, extra, mode }: { fx: any; chance?: any; extra?: any
   if (fx.ap) list.push(<span key="ap" className="chip neg">{story ? effectArrows(fx.ap) : fx.ap} AP</span>);
   if (chance != null && chance < 1) list.push(<span key="c" className="chip odds">{Math.round(chance * 100)}%</span>);
   if (extra) list.push(<span key="x" className="chip">{extra}</span>);
-  return <div className="chips">{list.length ? list : <span className="chip">no effect</span>}</div>;
+  return <div className="chips">{list.length ? list : <span className="chip">No change</span>}</div>;
 }
 
 function ActionCard({ a, s, c, onAct, onPv, mode }) {
@@ -794,7 +831,7 @@ function EventCard({ s, c, onChoose, onPv, mode }) {
   return (
     <div className="panel" style={{ borderColor: rev ? "rgba(229,83,75,.4)" : "var(--bd)", position: "relative", overflow: "hidden", marginBottom: 12 }}>
       {rev && <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg,#8b2020,#e5534b,#8b2020)", backgroundSize: "200% 100%", animation: "lsgShimmer 2s linear infinite" }} />}
-      <div className="eyebrow" style={{ color: rev ? "#e5534b" : "var(--ac)" }}>{rev ? "⚠ The job" : ev.cat}</div>
+      <div className="eyebrow" style={{ color: rev ? "#e5534b" : "var(--ac)" }}>{rev ? "⚠ Job story" : ev.cat}</div>
       <h3>{ev.title}</h3>
       <p style={{ marginBottom: 14 }}>{ev.desc}</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -807,7 +844,7 @@ function EventCard({ s, c, onChoose, onPv, mode }) {
               <span style={{ fontSize: 22 }}>{ch.i}</span>
               <div style={{ flex: 1 }}>
                 <div>{ch.t}</div>
-                {why ? <div className="act-why">{why}</div> : <Chips fx={fx} chance={ch.chance} extra={ch.quit ? "ends job" : ch.inv?.spot ? "new spot" : null} mode={mode} />}
+                {why ? <div className="act-why">{why}</div> : <Chips fx={fx} chance={ch.chance} extra={ch.quit ? "Ends job" : ch.inv?.spot ? "Saves spot" : null} mode={mode} />}
               </div>
             </button>
           );
@@ -822,9 +859,9 @@ function NightPanel({ s, c, onSleep, onBack, onPv, mode }) {
   const opts = nightOptions(s, c);
   return (
     <div className="panel" style={{ marginBottom: 12 }}>
-      <div className="eyebrow">Night falls · Day {s.day}</div>
+      <div className="eyebrow">Night · Day {s.day}</div>
       <h3>Where will you sleep?</h3>
-      <p style={{ marginBottom: 12 }}>Tonight: {W.icon} {W.name}. Tomorrow: {F.icon} {F.name}. You will lose {NIGHT_FOOD} 🍞 overnight.</p>
+      <p style={{ marginBottom: 12 }}>Tonight: {W.icon} {W.name}. Tomorrow: {F.icon} {F.name}. Sleeping always uses {NIGHT_FOOD} 🍞.</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {opts.map((o) => {
           const out = nightOutcome(s, o);
@@ -852,8 +889,8 @@ function SummaryCard({ s, onNext }) {
   const harsh = F.cold >= 20;
   return (
     <div className="panel" style={{ marginBottom: 12 }}>
-      <div className="eyebrow">Day {sm.day} is over</div>
-      <h3>{sm.where === "shelter" ? "A night under a roof." : "A night outside."}</h3>
+      <div className="eyebrow">End of Day {sm.day}</div>
+      <h3>{sm.where === "shelter" ? "You slept in a shelter." : "You slept outside."}</h3>
       <div style={{ margin: "10px 0 12px" }}>
         {STAT_KEYS.map((k) => {
           const b = sm.before.stats[k], a = s.stats[k], d = a - b;
@@ -869,7 +906,7 @@ function SummaryCard({ s, onNext }) {
       </div>
       {sm.notes.length > 0 && <div style={{ marginBottom: 10 }}>{sm.notes.map((n, i) => <div key={i} style={{ fontSize: 13, color: n.includes("−") ? "#ff8a80" : "#7ee2b8", marginBottom: 2 }}>{n}</div>)}</div>}
       <div className="mono" style={{ fontSize: 11, color: harsh ? "#e8a33a" : "var(--txd)", marginBottom: 14 }}>
-        Tomorrow: {F.icon} {F.name}{harsh ? " — dangerous. Save money for a shelter bed." : "."}
+        Tomorrow: {F.icon} {F.name}{harsh ? " — freezing! Save money for a shelter bed." : "."}
       </div>
       <button className="primary" onClick={onNext} autoFocus>START DAY {sm.day + 1} →</button>
     </div>
@@ -880,17 +917,17 @@ function QuitModal({ s, onYes, onNo }) {
   return (
     <div className="modal-bg" role="dialog" aria-modal="true" onClick={onNo}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="eyebrow" style={{ color: "#e5534b" }}>Permanent decision</div>
-        <h3 style={{ fontSize: 22, color: "var(--txb)", margin: "6px 0 10px" }}>Quit the job for good?</h3>
+        <div className="eyebrow" style={{ color: "#e5534b" }}>Cannot be undone</div>
+        <h3 style={{ fontSize: 22, color: "var(--txb)", margin: "6px 0 10px" }}>Quit your job forever?</h3>
         <div className="mono" style={{ fontSize: 12, lineHeight: 1.9, marginBottom: 16 }}>
           <div>Today's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(s.day))}</span></div>
           <div>Tomorrow's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(Math.min(30, s.day + 1)))}</span></div>
           <div>Day 30 pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(30))}</span></div>
-          <div style={{ color: "var(--txd)" }}>You can never get it back.</div>
+          <div style={{ color: "var(--txd)" }}>You can never get this job back.</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button className="ghost" style={{ flex: 1 }} onClick={onNo} autoFocus>Keep the job</button>
-          <button className="ghost" style={{ flex: 1, color: "#e5534b", borderColor: "rgba(229,83,75,.5)" }} onClick={onYes}>Quit</button>
+          <button className="ghost" style={{ flex: 1 }} onClick={onNo} autoFocus>Keep job</button>
+          <button className="ghost" style={{ flex: 1, color: "#e5534b", borderColor: "rgba(229,83,75,.5)" }} onClick={onYes}>Quit forever</button>
         </div>
       </div>
     </div>
@@ -962,7 +999,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
             {Array.from({ length: 30 }, (_, i) => <div key={i} style={{ width: i === s.day - 1 ? 8 : 4, height: i === s.day - 1 ? 8 : 4, borderRadius: "50%", background: i < s.day ? ([4, 9, 14, 19, 24].includes(i) && s.hasJob ? "#e5534b" : "var(--ac)") : "var(--bd)" }} />)}
           </div>
           <div style={{ textAlign: "right" }}>
-            <div className="eyebrow">Wealth</div>
+            <div className="eyebrow">Money</div>
             <div className="mono" style={{ fontSize: 22, fontWeight: 500, color: "var(--gold)" }}>{fmt(s.money)}
               {moneyD !== 0 && <span style={{ fontSize: 12, marginLeft: 6, color: moneyD > 0 ? "#7ee2b8" : "#ff8a80" }}>{moneyD > 0 ? "+" : "−"}{fmt(Math.abs(moneyD))}</span>}
             </div>
@@ -984,10 +1021,10 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
             {s.inv.coat && <span title="Coat: cold −40%">🧥</span>}{s.inv.blanket && <span title="Blanket: +6 warmth on street nights">🛏️</span>}
             {s.inv.medicine > 0 && <span title="Saved medicine">💊×{s.inv.medicine}</span>}{s.inv.spot && <span title="Hidden spot: street cold −40%">🏕️</span>}
             {s.flags.dog && <span title="Your dog: +3 warmth at night">🐕</span>}{s.flags.evidence && <span title="You hold evidence">📁</span>}
-            {!s.inv.coat && !s.inv.blanket && !s.inv.spot && !s.inv.medicine && !s.flags.dog && <span>🎒 nothing</span>}
+            {!s.inv.coat && !s.inv.blanket && !s.inv.spot && !s.inv.medicine && !s.flags.dog && <span>🎒 No gear</span>}
           </div>
           <div className="mono" style={{ fontSize: 10, color: s.hasJob ? (s.injury > 0 ? "#e8a33a" : "var(--gold)") : "#e5534b" }}>
-            {s.hasJob ? (s.injury > 0 ? "💼 injured" : `💼 ${fmt(netPay(s.day))} today`) : `💼 quit day ${s.quitDay}`}
+            {s.hasJob ? (s.injury > 0 ? "💼 Injured" : `💼 Pay: ${fmt(netPay(s.day))}`) : `💼 Quit day ${s.quitDay}`}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             <button className="iconbtn" onClick={() => setSound(!sound)} aria-label={sound ? "Mute sound" : "Turn on sound"}>{sound ? "🔊" : "🔈"}</button>
@@ -1011,18 +1048,18 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
 
         {s.phase === "actions" && (
           <>
-            <div className="eyebrow" style={{ marginBottom: 8 }}>Actions · {s.ap} AP left</div>
+            <div className="eyebrow" style={{ marginBottom: 8 }}>Choose actions · {s.ap} AP left</div>
             <div className="grid3">
               {ACTIONS.map((a) => <ActionCard key={a.id} a={a} s={s} c={c} onAct={(id) => act({ type: "ACT", id })} onPv={setPv} mode={mode} />)}
               {s.hasJob && (
                 <button className="act danger" onClick={() => setQuitAsk(true)}>
-                  <span className="act-ic">⚠️</span><span className="act-l" style={{ color: "#e5534b" }}>Quit the job</span>
+                  <span className="act-ic">⚠️</span><span className="act-l" style={{ color: "#e5534b" }}>Quit job</span>
                   <span className="act-why" style={{ color: "var(--txd)" }}>Permanent · asks first</span>
                 </button>
               )}
             </div>
             <button className="primary" style={{ marginTop: 14 }} onClick={() => act({ type: "END_DAY" })}>
-              {s.ap > 0 ? `END DAY (${s.ap} AP unused) →` : "END DAY → CHOOSE WHERE TO SLEEP"}
+              {s.ap > 0 ? `END DAY (${s.ap} AP left) →` : "END DAY → CHOOSE SLEEP"}
             </button>
           </>
         )}
@@ -1093,7 +1130,7 @@ function EndingView({ s, onAgain }) {
         <p style={{ fontStyle: "italic", color: "var(--txd)", maxWidth: 360, margin: "0 auto 24px", lineHeight: 1.6 }}>{e.desc}</p>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginBottom: 16 }}>
-        {[["Wealth", fmt(s.money), "var(--gold)"], ["Peak", fmt(s.peak || s.money), "var(--gold)"], ["Rep", s.stats.reputation, "var(--ac)"], ["Score", scoreOf(s), "var(--txb)"]].map(([l, v, col]) => (
+        {[["Money", fmt(s.money), "var(--gold)"], ["Peak", fmt(s.peak || s.money), "var(--gold)"], ["Rep", s.stats.reputation, "var(--ac)"], ["Score", scoreOf(s), "var(--txb)"]].map(([l, v, col]) => (
           <div key={l} style={{ background: "var(--sf)", borderRadius: 10, padding: "12px 6px", textAlign: "center" }}>
             <div className="eyebrow" style={{ fontSize: 8, marginBottom: 4 }}>{l}</div>
             <div className="mono" style={{ fontSize: 17, color: col, fontWeight: 500 }}>{v}</div>
@@ -1101,10 +1138,10 @@ function EndingView({ s, onAgain }) {
         ))}
       </div>
       <div className="mono" style={{ fontSize: 11, color: "var(--txd)", textAlign: "center", marginBottom: 16 }}>
-        Job: {s.quitDay ? `quit on day ${s.quitDay}` : "never quit"} · Earned from job: {fmt(s.earnedJob || 0)}{best ? ` · Best ${c.name} score: ${Math.max(best, scoreOf(s))}` : ""}
+        Job: {s.quitDay ? `quit on day ${s.quitDay}` : "kept to the end"} · Job pay earned: {fmt(s.earnedJob || 0)}{best ? ` · Best ${c.name} score: ${Math.max(best, scoreOf(s))}` : ""}
       </div>
       <div className="panel" style={{ margin: "12px 0" }}>
-        <div className="eyebrow" style={{ marginBottom: 8 }}>Record of 30 Days</div>
+        <div className="eyebrow" style={{ marginBottom: 8 }}>Your 30-day summary</div>
         <p style={{ lineHeight: 1.6, margin: 0 }}>{story}</p>
         {apRows.length > 0 && <p className="mono" style={{ fontSize: 11, color: "var(--txd)", margin: "8px 0 0" }}>Where your AP went: {apRows.map(([l, v]) => `${l} ${v}`).join(" · ")}</p>}
       </div>
@@ -1127,12 +1164,12 @@ function EndingView({ s, onAgain }) {
             <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
               {[["up", "👍 Fun"], ["down", "👎 Not fun"]].map(([v, l]) => <button key={v} className="ghost" style={{ flex: 1, borderColor: vote === v ? "var(--ac)" : "var(--bd)", color: vote === v ? "var(--ac)" : "var(--txd)" }} onClick={() => setVote(v)}>{l}</button>)}
             </div>
-            <textarea placeholder="What felt unfair, boring, or great?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
+            <textarea placeholder="What felt confusing, unfair, or fun?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
             <button className="ghost" style={{ marginTop: 8, width: "100%" }} disabled={!vote && !text.trim()} onClick={send}>Send feedback</button>
           </>
         )}
       </div>
-      <button className="ghost" style={{ width: "100%", marginBottom: 8 }} onClick={share}>{copied ? "COPIED" : "SHARE YOUR RECORD"}</button>
+      <button className="ghost" style={{ width: "100%", marginBottom: 8 }} onClick={share}>{copied ? "COPIED!" : "SHARE SUMMARY"}</button>
       <button className="primary" onClick={onAgain}>PLAY AGAIN</button>
     </div>
   );
@@ -1146,11 +1183,11 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
       <Particles type="snow" />
       <div className="wrap" style={{ paddingTop: 44 }}>
         <div style={{ textAlign: "center", animation: "lsgUp .8s ease" }}>
-          <div className="eyebrow" style={{ letterSpacing: 8 }}>Day zero · v0.3</div>
+          <div className="eyebrow" style={{ letterSpacing: 8 }}>30-day survival</div>
           <h1 style={{ fontSize: 46, color: "var(--txb)", margin: "14px 0 0", lineHeight: 1.1 }}>Life Survival</h1>
           <div style={{ width: 56, height: 2, background: "var(--ac)", margin: "18px auto" }} />
           <p style={{ fontStyle: "italic", color: "var(--txd)", fontSize: 16, lineHeight: 1.7, maxWidth: 380, margin: "0 auto 26px" }}>
-            No money. No shelter. No one.<br />30 days. One strange job that doubles its pay every day.
+            No money. No home. No safety net.<br />Survive 30 days. One shady job doubles your pay every day.
           </p>
         </div>
 
@@ -1164,7 +1201,7 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
           </button>
         )}
 
-        <div className="eyebrow" style={{ textAlign: "center", marginBottom: 12 }}>{saved ? "Or start a new run (replaces the save)" : "Choose your city"}</div>
+        <div className="eyebrow" style={{ textAlign: "center", marginBottom: 12 }}>{saved ? "Or start a new game (replaces your save)" : "Pick a city"}</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 10 }}>
           {Object.entries(CITIES).map(([id, c], i) => (
             <button key={id} className="city" onClick={() => onStart(id)} style={{ animation: `lsgUp .5s ease ${0.2 + i * 0.07}s both` }}>
@@ -1186,14 +1223,14 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
           <button className="ghost" onClick={() => setPrefs({ ...prefs, tips: !prefs.tips })}>{prefs.tips ? "💡 Tips on" : "💡 Tips off"}</button>
           <button className="ghost" onClick={() => setHow(!how)}>❓ How to play</button>
         </div>
-        <p style={{ textAlign: "center", fontSize: 12, color: "var(--txd)", marginTop: 8 }}>{prefs.mode === "story" ? "Story: more arrows mean stronger effects. Rings show condition above or below the midpoint; — is neutral." : "Strategy: exact effect amounts and stat values."}</p>
+        <p style={{ textAlign: "center", fontSize: 12, color: "var(--txd)", marginTop: 8 }}>{prefs.mode === "story" ? "Story mode: arrows show how strong an effect is (↑ to ↑↑↑). — means average." : "Strategy mode: shows exact numbers for every stat and choice."}</p>
         {how && (
           <div className="panel" style={{ marginTop: 12, fontSize: 13.5, lineHeight: 1.7 }}>
-            <div>• Each day you get <b>4 Action Points</b>. Cards show cost (●) and effect.</div>
-            <div>• At night, choose where to sleep. Cold and hunger hit while you sleep.</div>
-            <div>• Keep 🔥 above 20 and 🍞 above 15, or you lose ❤️.</div>
-            <div>• The job pays $1 on day 1 and doubles daily — but it gets darker and harder.</div>
-            <div>• Quitting is permanent. <b>When</b> you quit is the big decision.</div>
+            <div>• You get <b>4 Action Points (●)</b> each day. Every card shows its cost and effect.</div>
+            <div>• At night, pick where to sleep. Cold and hunger hit overnight.</div>
+            <div>• Keep 🔥 Warmth above 20 and 🍞 Food above 15, or you lose ❤️ Health.</div>
+            <div>• Your job pays $1 on Day 1 and doubles each day — but gets darker and harder.</div>
+            <div>• Quitting is permanent. <b>When</b> you quit is the hardest choice.</div>
           </div>
         )}
         {runs.length > 0 && <div className="mono" style={{ textAlign: "center", fontSize: 10, color: "var(--txd)", marginTop: 16 }}>Runs played: {runs.length} · Best score: {Math.max(...runs.map((r) => r.score))}</div>}
@@ -1214,7 +1251,7 @@ function CaseFileView({ s, onBegin }) {
         <h1 style={{ color: "var(--txb)", margin: "0 0 8px" }}>{c.name}</h1>
         <p style={{ fontStyle: "italic", color: "var(--txd)", lineHeight: 1.6, margin: "0 0 20px" }}>{c.flavor}</p>
         <div className="eyebrow" style={{ marginBottom: 22 }}>DIFFICULTY · {c.difficulty}/10</div>
-        <button className="primary" style={{ width: "100%" }} onClick={onBegin}>BEGIN</button>
+        <button className="primary" style={{ width: "100%" }} onClick={onBegin}>START DAY 1</button>
       </div>
     </div>
   );
