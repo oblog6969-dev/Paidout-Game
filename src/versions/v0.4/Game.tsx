@@ -452,13 +452,13 @@ function startDay(s) {
 }
 
 function newRun(cityId, seed, tips = true) {
-  return startDay({
-    v: 3, cityId, seed, rng: seed >>> 0, day: 0, ap: 4, phase: "actions",
+  return {
+    v: 3, cityId, seed, rng: seed >>> 0, day: 0, ap: 4, phase: "case-file",
     stats: { ...START_STATS }, money: 0, peak: 0, earnedJob: 0, hasJob: true, quitDay: null, injury: 0, usedSoup: false, usedWarm: false,
     inv: { coat: false, blanket: false, medicine: 0, spot: false }, flags: {}, pauseAnswers: {},
     tags: { compassionate: 0, pragmatic: 0, criminal: 0, cautious: 0, aggressive: 0, honest: 0 },
     weather: 0, forecast: null, event: null, recent: [], log: [], dayStart: null, summary: null, history: [], ending: null, fx: null, tips,
-  });
+  };
 }
 
 function resolveNight(s, where) {
@@ -479,6 +479,7 @@ function reducer(s, a) {
   switch (a.type) {
     case "LOAD": return { ...a.run, pauseAnswers: a.run.pauseAnswers ?? {} };
     case "START": return newRun(a.cityId, a.seed, a.tips);
+    case "BEGIN": return s && s.phase === "case-file" ? startDay(s) : s;
     case "TIPS": return s ? { ...s, tips: a.on } : s;
     case "PAUSE_ANSWER":
       if (!s || s.phase !== "pause" || !s.hasJob || ![5, 15, 25].includes(s.day) || s.pauseAnswers?.[s.day] !== undefined || typeof a.answer !== "boolean") return s;
@@ -1201,6 +1202,24 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
   );
 }
 
+function CaseFileView({ s, onBegin }) {
+  const c = CITIES[s.cityId];
+  const caseNumber = String(s.seed % 1000000).padStart(6, "0");
+  return (
+    <div className="wrap" style={{ paddingTop: 44 }}>
+      <div className="panel" style={{ maxWidth: 440, margin: "0 auto", textAlign: "center", padding: 24 }}>
+        <div className="eyebrow" style={{ letterSpacing: 5, marginBottom: 12 }}>CASE FILE</div>
+        <div className="mono" style={{ color: "var(--txd)", marginBottom: 18 }}>No. {caseNumber}</div>
+        <div style={{ fontSize: 42, marginBottom: 8 }} aria-hidden="true">{c.icon}</div>
+        <h1 style={{ color: "var(--txb)", margin: "0 0 8px" }}>{c.name}</h1>
+        <p style={{ fontStyle: "italic", color: "var(--txd)", lineHeight: 1.6, margin: "0 0 20px" }}>{c.flavor}</p>
+        <div className="eyebrow" style={{ marginBottom: 22 }}>DIFFICULTY · {c.difficulty}/10</div>
+        <button className="primary" style={{ width: "100%" }} onClick={onBegin}>BEGIN</button>
+      </div>
+    </div>
+  );
+}
+
 export default function LifeSurvival() {
   const [run, dispatch] = useReducer(reducer, null);
   const [view, setView] = useState("title");
@@ -1246,6 +1265,8 @@ export default function LifeSurvival() {
           onContinue={() => { dispatch({ type: "LOAD", run: saved }); setView("run"); }} />
       ) : run.phase === "ending" ? (
         <EndingView s={run} onAgain={() => setView("title")} />
+      ) : run.phase === "case-file" ? (
+        <CaseFileView s={run} onBegin={() => act({ type: "BEGIN" })} />
       ) : (
         <RunView s={run} act={(a) => (a.type === "TIPS" ? toggleTips(a) : act(a))} sound={prefs.sound} mode={prefs.mode}
           setSound={(v) => setPrefs({ ...prefs, sound: v })}
