@@ -508,6 +508,7 @@ function reducer(s, a) {
       const res: any = act.run ? act.run(s, c, r) : { fx: act.fx(s, c), msg: act.msg };
       let n = applyFx(s, res.fx);
       n.ap = s.ap - act.ap;
+      n.apSpent = { ...(s.apSpent || {}), [act.label]: ((s.apSpent || {})[act.label] || 0) + act.ap };
       const inv = res.inv || act.inv;
       if (inv) n.inv = { ...n.inv, ...val(inv, s, c) };
       if (res.set) n = { ...n, ...res.set };
@@ -1054,6 +1055,7 @@ function EndingView({ s, onAgain }) {
   const [copied, setCopied] = useState(false);
   const hist = s.history || [];
   const worst = hist.length ? hist.reduce((a, b) => (b.h < a.h ? b : a)) : null;
+  const apRows = Object.entries(s.apSpent || {}).sort((a: any, b: any) => b[1] - a[1]).slice(0, 4);
   const story = [
     `You spent ${s.day} day${s.day === 1 ? "" : "s"} in ${c.name}${s.endReason === "died" ? " and did not make it out." : " and made it out."}`,
     s.quitDay ? `You quit the job on day ${s.quitDay}.` : "You never quit the job.",
@@ -1096,6 +1098,7 @@ function EndingView({ s, onAgain }) {
       <div className="panel" style={{ margin: "12px 0" }}>
         <div className="eyebrow" style={{ marginBottom: 8 }}>Record of 30 Days</div>
         <p style={{ lineHeight: 1.6, margin: 0 }}>{story}</p>
+        {apRows.length > 0 && <p className="mono" style={{ fontSize: 11, color: "var(--txd)", margin: "8px 0 0" }}>Where your AP went: {apRows.map(([l, v]) => `${l} ${v}`).join(" · ")}</p>}
       </div>
       <Spark data={s.history} k="h" color="#e5534b" label="Health by day" />
       <Spark data={s.history} k="m" color="#e3b341" log label="Money by day (log scale)" />
