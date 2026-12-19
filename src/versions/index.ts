@@ -1,4 +1,4 @@
-﻿import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
 export interface GameVersion {
   id: string
@@ -9,6 +9,7 @@ export interface GameVersion {
 export const versions: GameVersion[] = [
   { id: 'v2', Game: lazy(() => import('./v2/Game')) },
   { id: 'v0.3', Game: lazy(() => import('./v0.3/Game')) },
+  { id: 'v0.4', Game: lazy(() => import('./v0.4/Game')) },
 ]
 
 export const latest = versions[versions.length - 1]

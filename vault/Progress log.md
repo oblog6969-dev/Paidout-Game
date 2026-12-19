@@ -17,3 +17,4 @@ tags: [paid-out, log]
 - Vercel: CLI updated and logged in; project `paidout-game` created and linked; production deploy of v0.3 (default) is live at https://paidout-game.vercel.app (v2 at `/?v=v2`).
 - Vercel could not connect the GitHub repo (the Vercel GitHub app needs access to the private repo), so pushes do not auto-deploy yet. Vercel plugin install failed; MCP is connected.
 - Switched hosting target: Vercel project `paidout` (https://paidout.vercel.app) is connected to the private repo `oblog6969-dev/paidout`. Pushed this project there (git remote `paidout`), auto-deploy works; v0.3 is the default, `/?v=v2` loads v2. The earlier `paidout-game` project is no longer used.
+- v0.4 started: copy of v0.3 (own save key `lsg_v4_save`), registered as default. First feature: share button on the ending (Record of 30 Days text). Not pushed.
