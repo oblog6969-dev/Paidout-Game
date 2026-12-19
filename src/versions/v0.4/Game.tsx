@@ -6,6 +6,9 @@
   Save + analytics are stored in localStorage for now (ready to sync to Supabase).
 */
 import { useReducer, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react";
+import { cityWithOverrides, hasOverrides, jumpDay, prepareRun, readDev, runMeta } from "./admin/dev";
+import DevBanner from "./admin/DevBanner";
+import { useRunClock } from "./admin/useRunClock";
 
 /* ════════════════════════ 1) DATA ════════════════════════ */
 
@@ -59,7 +62,7 @@ const fmt = (n) => {
 /* ── job economy ── */
 const grossPay = (d) => Math.pow(2, d - 1);
 const taxRate = (d) => (d <= 10 ? 0 : d <= 20 ? 0.3 : 0.5);
-const netPay = (d) => grossPay(d) * (1 - taxRate(d));
+const netPay = (d, mult = 1) => grossPay(d) * (1 - taxRate(d)) * mult;
 const stress = (d) => (d < 15 ? { hp: 0, mp: 0, inj: 0 } : d < 20 ? { hp: 2, mp: 3, inj: 0 } : d < 25 ? { hp: 5, mp: 5, inj: 0.1 } : { hp: 8, mp: 8, inj: 0.2 });
 
 /* ── seeded random (same seed = same run; needed later for Daily Challenge) ── */
@@ -82,10 +85,10 @@ const ACTIONS = [
   {
     id: "work", icon: "💼", label: "Work your job", ap: 2, wide: true,
     check: (s) => (!s.hasJob ? "hide" : s.injury > 0 ? "Injured — no work today" : s.stats.energy < 15 ? "Need 15 ⚡" : null),
-    fx: (s) => { const st = stress(s.day); return { money: netPay(s.day), energy: -15, health: -st.hp, morale: -st.mp }; },
+    fx: (s) => { const st = stress(s.day); return { money: netPay(s.day, s.devConfig?.mult?.pay ?? 1), energy: -15, health: -st.hp, morale: -st.mp }; },
     run: (s, c, r) => {
       const st = stress(s.day);
-      const fx = { money: netPay(s.day), energy: -15, health: -st.hp, morale: -st.mp };
+      const fx = { money: netPay(s.day, s.devConfig?.mult?.pay ?? 1), energy: -15, health: -st.hp, morale: -st.mp };
       const taxNote = taxRate(s.day) ? ` after ${taxRate(s.day) * 100}% tax` : "";
       if (st.inj && r() < st.inj) { fx.health -= 15; return { fx, set: { injury: 2 }, msg: `Earned ${fmt(fx.money)}${taxNote}. Hurt at work (−15 ❤️, no work tomorrow).`, bad: true }; }
       return { fx, msg: `Worked your shift. Earned ${fmt(fx.money)}${taxNote}.` };
@@ -302,7 +305,7 @@ const REV = {
     { t: "Save proof secretly", i: "🔍", fx: { morale: -2 }, flag: { evidence: true }, tag: "honest", ok: "You now have proof against the company." },
   ] },
   15: { title: "Bigger cut", desc: "Your boss likes your work. \"Bigger shipments, bigger bonus. Just don't ask questions.\"", ch: [
-    { t: "Take the bonus", i: "💵", fx: (s) => ({ money: Math.round(netPay(s.day) * 0.5), morale: -8, reputation: -4 }), tag: "criminal" },
+    { t: "Take the bonus", i: "💵", fx: (s) => ({ money: Math.round(netPay(s.day, s.devConfig?.mult?.pay ?? 1) * 0.5), morale: -8, reputation: -4 }), tag: "criminal" },
     { t: "Copy the files secretly", i: "📁", fx: { morale: -3 }, chance: 0.75, fail: { morale: -10, health: -5 }, flag: { evidence: true }, bad: "Security almost caught you.", tag: "honest", ok: "You now have proof against the company." },
     { t: "Turn down the bonus", i: "🙅", fx: { morale: 4 }, tag: "cautious" },
   ] },
@@ -336,7 +339,10 @@ const TIPS = {
 
 /* ════════════════════════ 2) ENGINE (pure) ════════════════════════ */
 
-function rollWeather(c, r) {
+const cityOf = (s) => cityWithOverrides(CITIES[s.cityId], s);
+
+function rollWeather(c, r, config = null) {
+  if (config?.weather != null) return config.weather;
   const x = r();
   if (x < c.blizzard) return 6;
   if (c.winter >= 2 && x < c.blizzard + 0.08) return 5;
@@ -348,7 +354,7 @@ function rollWeather(c, r) {
 
 const coldOf = (s, c, mult) => {
   const W = WEATHER[s.weather];
-  return Math.round(W.cold * COLD_FACTOR[c.winter] * mult * (s.inv.coat ? 0.6 : 1));
+  return Math.round(W.cold * COLD_FACTOR[c.winter] * mult * (s.inv.coat ? 0.6 : 1) * (s.devConfig?.mult?.cold ?? 1));
 };
 const dayChill = (s, c) => -coldOf(s, c, 0.45);
 const NIGHT_FOOD = 18;
@@ -410,11 +416,14 @@ const chanceOf = (x, c) => (typeof x.chance === "function" ? x.chance(c) : x.cha
 const CAT_W = (d) => (d <= 10 ? { survival: 5, opportunity: 3, moral: 2, risk: 1 } : d <= 20 ? { survival: 3, opportunity: 3, moral: 3, risk: 2 } : { survival: 2, opportunity: 3, moral: 3, risk: 3 });
 
 function pickEvent(s, c, r) {
-  if (s.hasJob && REV[s.day]) return getEvent("rev" + s.day);
+  const disabled = s.devConfig?.events?.disabled || [];
+  const pinned = getEvent(s.devConfig?.events?.pin);
+  if (pinned && !disabled.includes(pinned.id) && (!pinned.when || pinned.when(s, c))) return pinned;
+  if (s.hasJob && REV[s.day] && !disabled.includes("rev" + s.day)) return getEvent("rev" + s.day);
   if (s.day > 1 && r() < 0.15) return null; // some quiet days
   const recent = new Set(s.recent.filter((x) => s.day - x.d < 9).map((x) => x.id));
   const w = CAT_W(s.day);
-  const pool = EVENTS.filter((e) => !recent.has(e.id) && (!e.when || e.when(s, c)));
+  const pool = EVENTS.filter((e) => !disabled.includes(e.id) && !recent.has(e.id) && (!e.when || e.when(s, c)));
   if (!pool.length) return null;
   let x = r() * pool.reduce((a, e) => a + (w[e.cat] || 1), 0);
   for (const e of pool) { x -= w[e.cat] || 1; if (x <= 0) return e; }
@@ -430,16 +439,16 @@ function snapshot(s) { return { d: s.day, h: s.stats.health, m: s.money, w: s.st
 
 function finish(s, reason) {
   const ending = ENDINGS.find((e) => e.test(s)).id;
-  const history = s.history.length && s.history[s.history.length - 1].d === s.day ? s.history : [...s.history, snapshot(s)];
+  const history = [...s.history.filter((row) => row.d !== s.day), snapshot(s)];
   return { ...s, phase: "ending", ending, endReason: reason, history };
 }
 const checkDeath = (s) => (s.stats.health <= 0 ? finish(s, "died") : s);
 
 function startDay(s) {
-  const c = CITIES[s.cityId]; const r = makeRng(s.rng);
+  const c = cityOf(s); const r = makeRng(s.rng);
   const day = s.day + 1;
-  const weather = s.forecast ?? rollWeather(c, r);
-  const forecast = rollWeather(c, r);
+  const weather = s.devConfig?.weather ?? s.forecast ?? rollWeather(c, r);
+  const forecast = rollWeather(c, r, s.devConfig);
   let n = { ...s, day, weather, forecast, ap: 4, usedSoup: false, usedWarm: false, injury: Math.max(0, s.injury - 1), phase: "actions", summary: null, event: null, dayStart: { stats: { ...s.stats }, money: s.money }, log: [] };
   const chill = dayChill(n, c);
   n = applyFx(n, { warmth: chill }, false);
@@ -447,7 +456,7 @@ function startDay(s) {
   const ev = pickEvent(n, c, r);
   if (ev) { n.event = ev.id; n.phase = "event"; n.recent = [...n.recent.filter((x) => day - x.d < 12), { id: ev.id, d: day }]; }
   n.rng = r.state();
-  if (n.hasJob && [5, 15, 25].includes(day) && n.pauseAnswers?.[day] === undefined) n.phase = "pause";
+  if (n.devConfig?.flags?.pause !== false && n.hasJob && [5, 15, 25].includes(day) && n.pauseAnswers?.[day] === undefined) n.phase = "pause";
   return checkDeath(n);
 }
 
@@ -462,7 +471,7 @@ function newRun(cityId, seed, tips = true) {
 }
 
 function resolveNight(s, where) {
-  const c = CITIES[s.cityId];
+  const c = cityOf(s);
   const opt = nightOptions(s, c).find((o) => o.id === where);
   if (!opt || (opt.need && s.money < opt.need)) return s;
   const out = nightOutcome(s, opt);
@@ -470,15 +479,18 @@ function resolveNight(s, where) {
   let n = applyFx(applyFx(s, opt.fx, false), out.extra, false);
   n.fx = applyFx(s, out.total).fx;
   n = { ...n, history: [...s.history, snapshot(n)] };
-  if (n.stats.health <= 0) return finish(n, "died");
+  if (n.stats.health <= 0) return finish({ ...n, deathCause: applyFx(s, opt.fx, false).stats.health <= 0 || n.stats.warmth < 20 ? "cold" : "hunger" }, "died");
   if (s.day >= 30) return finish(n, "survived");
   return { ...n, phase: "summary", summary: { day: s.day, where, notes: out.notes, before: s.dayStart, log: s.log } };
 }
 
 function reducer(s, a) {
+  if (s && a.elapsedMs) s = { ...s, durationMs: (s.durationMs || 0) + a.elapsedMs };
   switch (a.type) {
-    case "LOAD": return { ...a.run, pauseAnswers: a.run.pauseAnswers ?? {} };
-    case "START": return newRun(a.cityId, a.seed, a.tips);
+    case "LOAD": return { ...a.run, ...runMeta(a.run), pauseAnswers: a.run.pauseAnswers ?? {}, history: a.run.history ?? [], durationMs: a.run.durationMs ?? 0 };
+    case "START": return prepareRun(newRun(a.cityId, a.seed, a.tips), a.devConfig, a.runId, a.mode);
+    case "DEV_JUMP_DAY": return jumpDay(s, a.day, startDay);
+    case "DEV_PATCH": return s && s.phase !== "ending" && Number.isFinite(a.health) ? { ...s, stats: { ...s.stats, health: clamp(a.health) }, dev: true } : s;
     case "BEGIN": return s && s.phase === "case-file" ? startDay(s) : s;
     case "TIPS": return s ? { ...s, tips: a.on } : s;
     case "PAUSE_ANSWER":
@@ -486,7 +498,7 @@ function reducer(s, a) {
       return { ...s, pauseAnswers: { ...s.pauseAnswers, [s.day]: a.answer }, phase: s.event ? "event" : "actions" };
     case "CHOOSE": {
       if (!s || s.phase !== "event") return s;
-      const c = CITIES[s.cityId]; const ev = getEvent(s.event); const ch = ev?.ch[a.i];
+      const c = cityOf(s); const ev = getEvent(s.event); const ch = ev?.ch[a.i];
       if (!ch || (ch.need && ch.need(s, c))) return s;
       const r = makeRng(s.rng);
       const ok = ch.chance == null || r() < ch.chance;
@@ -499,11 +511,11 @@ function reducer(s, a) {
       if (ch.tag) n = { ...n, tags: { ...n.tags, [ch.tag]: (n.tags[ch.tag] || 0) + 5 } };
       const note = ok ? ch.ok : ch.bad || "It failed.";
       n = { ...n, rng: r.state(), event: null, phase: "actions", log: [...n.log, `${ev.title} → ${ch.t}${note ? `. ${note}` : ""}`], lastChoice: { id: ev.id, i: a.i, ok } };
-      return checkDeath(n);
+      return checkDeath({ ...n, deathCause: n.stats.health <= 0 ? (["mugger", "register"].includes(ev.id) ? "crime" : "event") : null });
     }
     case "ACT": {
       if (!s || s.phase !== "actions") return s;
-      const c = CITIES[s.cityId]; const act = ACTIONS.find((x) => x.id === a.id);
+      const c = cityOf(s); const act = ACTIONS.find((x) => x.id === a.id);
       if (!act || !actionStatus(act, s, c).ok) return s;
       const r = makeRng(s.rng);
       const res: any = act.run ? act.run(s, c, r) : { fx: act.fx(s, c), msg: act.msg };
@@ -516,8 +528,8 @@ function reducer(s, a) {
       const tag = res.tag || act.tag;
       if (tag) n.tags = { ...n.tags, [tag]: (n.tags[tag] || 0) + 5 };
       if (act.id === "work") n.earnedJob = (n.earnedJob || 0) + res.fx.money;
-      n = { ...n, rng: r.state(), log: [...n.log, `${act.icon} ${res.msg}`] };
-      return checkDeath(n);
+      n = { ...n, rng: r.state(), log: [...n.log, `${act.icon} ${res.msg}`], lastAction: { id: act.id, ok: !res.bad } };
+      return checkDeath({ ...n, deathCause: n.stats.health <= 0 ? (act.id === "work" ? "work_injury" : act.id === "crime" ? "crime" : "event") : null });
     }
     case "QUIT":
       if (!s || !s.hasJob || s.phase === "pause") return s;
@@ -945,8 +957,8 @@ function ActionCard({ a, s, c, onAct, onPv, mode }) {
           {st.ok ? <Chips fx={fx} mode={mode} /> : <div className="act-why">{st.reason}</div>}
         </div>
         <div className="mono" style={{ textAlign: "right", fontSize: 10, color: "var(--txd)", lineHeight: 1.5 }}>
-          <div>Tomorrow <span style={{ color: "var(--gold)" }}>{fmt(netPay(Math.min(30, s.day + 1)))}</span></div>
-          <div>Day 30 <span style={{ color: "var(--gold)" }}>{fmt(netPay(30))}</span></div>
+          <div>Tomorrow <span style={{ color: "var(--gold)" }}>{fmt(netPay(Math.min(30, s.day + 1), s.devConfig?.mult?.pay ?? 1))}</span></div>
+          <div>Day 30 <span style={{ color: "var(--gold)" }}>{fmt(netPay(30, s.devConfig?.mult?.pay ?? 1))}</span></div>
         </div>
       </button>
     );
@@ -1074,9 +1086,9 @@ function QuitModal({ s, onYes, onNo }) {
         <div className="eyebrow" style={{ color: "#e5534b" }}>Cannot be undone</div>
         <h3 style={{ fontSize: 22, color: "var(--txb)", margin: "6px 0 10px" }}>Quit your job forever?</h3>
         <div className="mono" style={{ fontSize: 12, lineHeight: 1.9, marginBottom: 16 }}>
-          <div>Today's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(s.day))}</span></div>
-          <div>Tomorrow's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(Math.min(30, s.day + 1)))}</span></div>
-          <div>Day 30 pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(30))}</span></div>
+          <div>Today's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(s.day, s.devConfig?.mult?.pay ?? 1))}</span></div>
+          <div>Tomorrow's pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(Math.min(30, s.day + 1), s.devConfig?.mult?.pay ?? 1))}</span></div>
+          <div>Day 30 pay: <span style={{ color: "var(--gold)" }}>{fmt(netPay(30, s.devConfig?.mult?.pay ?? 1))}</span></div>
           <div style={{ color: "var(--txd)" }}>You can never get this job back.</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -1111,7 +1123,7 @@ function PauseModal({ day, onAnswer }) {
 }
 
 function RunView({ s, act, onMenu, sound, setSound, mode }) {
-  const c = CITIES[s.cityId];
+  const c = cityOf(s);
   const [pv, setPv] = useState(null);
   const [quitAsk, setQuitAsk] = useState(false);
   const logRef = useRef(null);
@@ -1178,7 +1190,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
             {!s.inv.coat && !s.inv.blanket && !s.inv.spot && !s.inv.medicine && !s.flags.dog && <span {...tipProps("Inventory", "You have no survival supplies. Buy items through action cards or find them in events.")}>🎒 No gear</span>}
           </div>
           <div className="mono" style={{ fontSize: 10, color: s.hasJob ? (s.injury > 0 ? "#e8a33a" : "var(--gold)") : "#e5534b" }}>
-            {s.hasJob ? (s.injury > 0 ? "💼 Injured" : `💼 Pay: ${fmt(netPay(s.day))}`) : `💼 Quit day ${s.quitDay}`}
+            {s.hasJob ? (s.injury > 0 ? "💼 Injured" : `💼 Pay: ${fmt(netPay(s.day, s.devConfig?.mult?.pay ?? 1))}`) : `💼 Quit day ${s.quitDay}`}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             <button {...tipProps("Sound", HELP.sound)} className="iconbtn" onClick={() => setSound(!sound)} aria-label={sound ? "Mute sound" : "Turn on sound"}>{sound ? "🔊" : "🔈"}</button>
@@ -1266,13 +1278,13 @@ function EndingView({ s, onAgain }) {
     try {
       if (navigator.share) await navigator.share({ text: shareText });
       else { await navigator.clipboard.writeText(shareText); setCopied(true); }
-      track("share", { ending: s.ending });
+      track("share", { ...runMeta(s), ending: s.ending });
     } catch { /* cancelled or blocked */ }
   };
   const send = () => {
     const q = LS.get(KEYS.feedback, []);
-    q.push({ t: Date.now(), seed: s.seed, city: s.cityId, ending: s.ending, day: s.day, vote, text: text.slice(0, 1000) });
-    LS.set(KEYS.feedback, q.slice(-200)); track("feedback", { vote, len: text.length }); setSent(true);
+    q.push({ t: Date.now(), ...runMeta(s), ending: s.ending, day: s.day, vote, text: text.slice(0, 1000) });
+    LS.set(KEYS.feedback, q.slice(-200)); track("feedback", { ...runMeta(s), vote, len: text.length }); setSent(true);
   };
   return (
     <div className="wrap" style={{ paddingTop: 40 }}>
@@ -1418,6 +1430,8 @@ export default function LifeSurvival() {
   const [saved, setSaved] = useState(() => loadSave());
   const [prefs, setPrefsState] = useState(() => ({ sound: true, tips: true, mode: "story", ...LS.get(KEYS.prefs, {}) }));
   const recorded = useRef(null);
+  const elapsed = useRunClock(run, view, dispatch);
+  const activeDev = readDev();
   const setPrefs = (p) => { setPrefsState(p); LS.set(KEYS.prefs, p); };
 
   useAmbient(prefs.sound, view === "run" && run ? run.weather : 3);
@@ -1427,10 +1441,10 @@ export default function LifeSurvival() {
     if (!run || view !== "run") return;
     if (run.phase === "ending") {
       LS.del(KEYS.save); setSaved(null);
-      const key = `${run.seed}-${run.day}`;
+      const key = runMeta(run).runId;
       if (recorded.current !== key) {
         recorded.current = key;
-        const summary = { t: Date.now(), seed: run.seed, city: run.cityId, ending: run.ending, day: run.day, money: run.money, quitDay: run.quitDay, pauseAnswers: run.pauseAnswers ?? {}, score: scoreOf(run), tags: run.tags };
+        const summary = { t: Date.now(), ...runMeta(run), mode: run.mode ?? prefs.mode, deathCause: run.deathCause ?? null, durationMs: run.durationMs ?? 0, history: (run.history || []).slice(-30), seed: run.seed, city: run.cityId, ending: run.ending, day: run.day, money: run.money, quitDay: run.quitDay, pauseAnswers: run.pauseAnswers ?? {}, score: scoreOf(run), tags: run.tags };
         LS.set(KEYS.runs, [...LS.get(KEYS.runs, []), summary].slice(-100));
         track("run_end", summary);
       }
@@ -1438,13 +1452,18 @@ export default function LifeSurvival() {
   }, [run, view]);
 
   const act = (a) => {
-    dispatch(a);
-    if (run && a.type !== "TIPS") track(a.type, { day: run.day, city: run.cityId, id: a.id ?? a.i ?? a.where ?? null, ev: a.type === "CHOOSE" ? run.event : undefined });
+    const next = reducer(run, a);
+    if (next === run) return;
+    dispatch({ ...a, elapsedMs: elapsed() });
+    if (run && a.type !== "TIPS") track(a.type, { ...runMeta(next), day: a.type === "BEGIN" || a.type === "NEXT_DAY" ? next.day : run.day, id: a.id ?? a.i ?? a.where ?? null, ev: a.type === "CHOOSE" ? run.event : undefined, ok: a.type === "ACT" ? next.lastAction?.ok : a.type === "CHOOSE" ? next.lastChoice?.ok : undefined, answer: a.type === "PAUSE_ANSWER" ? a.answer : undefined });
   };
   const start = (cityId) => {
-    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-    dispatch({ type: "START", cityId, seed, tips: prefs.tips });
-    track("run_start", { city: cityId, seed });
+    const devConfig = readDev();
+    const seed = devConfig.start?.seed ?? (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    const runId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    recorded.current = null;
+    dispatch({ type: "START", cityId, seed, tips: prefs.tips, devConfig, runId, mode: prefs.mode });
+    track("run_start", { city: cityId, seed, runId, dev: hasOverrides(devConfig) });
     setView("run");
   };
   const toggleTips = (a) => { act(a); setPrefs({ ...prefs, tips: a.on }); };
@@ -1453,6 +1472,7 @@ export default function LifeSurvival() {
     <div ref={root} className="lsg">
       <style>{CSS}</style>
       <style>{HELP_CSS}</style>
+      <DevBanner active={hasOverrides(activeDev) || !!run?.dev} run={view === "run" ? run : null} act={act} />
       {view === "title" || !run ? (
         <TitleView saved={saved} prefs={prefs} setPrefs={setPrefs} onStart={start}
           onContinue={() => { dispatch({ type: "LOAD", run: saved }); setView("run"); }} />
@@ -1469,3 +1489,5 @@ export default function LifeSurvival() {
     </div>
   );
 }
+
+export { CITIES, WEATHER, STATS, START_STATS, ACTIONS, EVENTS, REV, ENDINGS, newRun, startDay, reducer, makeRng, scoreOf, actionStatus, getEvent, nightOptions, cityOf };

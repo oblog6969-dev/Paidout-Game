@@ -11,3 +11,11 @@ Do:
 Keep Game.tsx changes minimal; another branch (t9-intro) is editing CaseFileView, Scene and newRun/startDay at the same time. Put dashboard CSS in its own file/const. No new packages. Invent no real-world data.
 Done when: `npm run build` passes (if blocked say so).
 Result:
+- Implemented lazy-loaded `?dev=1` dashboard with Stats, Controls, Data and Simulator tabs, a Back to game link, and an explicit local-only/no-security notice. Dashboard styles are isolated in `admin/admin.css`.
+- Stats cover KPIs, per-city survival/wins, endings, survival/history curves, recent-event funnel and pick/outcome rates, death causes, active duration and filterable feedback. Dev runs are hidden by default; legacy/missing data has empty states.
+- Controls write only `lsg_dev`; new runs snapshot validated weather/start/gear/seed/economy/event/pause overrides. Game hooks apply them deterministically, show the dev banner and stamp affected runs/events. Banner debug controls use reducer-backed day jumps and health restoration. `newRun`, CaseFileView and Scene remain unchanged.
+- Data supports all-`lsg_*` JSON export, validated/reviewed import with rollback on write failure, confirmed per-key resets, preference editing and save inspection. Old v3 saves retain loading compatibility.
+- Added run IDs, death causes, active duration and compact summary history, ACT/CHOOSE outcomes and pause answers; share/feedback retain run identity and dev markers.
+- Exported the pure engine pieces and added chunked seeded random-legal/keep-job/early-quit sweeps, survival/average-day matrix, ending counts and unreached-ending flags. Sweeps do not write player storage.
+- Validation: `npm.cmd run build` and `git diff --check` pass. Exercised 1,800 seeded runs (6 cities × 3 policies × 100 seeds), reaching all seven endings without illegal actions or non-finite state. Additional checks passed for determinism, overrides, day jumps, legacy saves, success/failure tracking fields, death causes, pause answers, import validation/roundtrip/rollback, dev filtering, blocked/corrupt storage, and server rendering of the dashboard components.
+- Limitation: browser visual/interaction smoke check could not run because the browser access host was unavailable. No backend, packages or real-world data were added.
