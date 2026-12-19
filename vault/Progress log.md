@@ -12,3 +12,5 @@ tags: [paid-out, log]
 - Added both game versions under `src/versions/` (v2, v0.3) with a version picker and `?v=` support. Latest (v0.3) is the default.
 - Type fixes only, no game logic changes. `strict` is off for now (467 errors with it on).
 - Created this vault.
+- Commits pushed to GitHub `main` with tags `v2` and `v0.3`.
+- Vercel deploy still blocked: connector returns 403 on project creation, CLI is not logged in. Next: owner runs `vercel login` (or imports the repo at vercel.com/new), then deploy v0.3 (default).
