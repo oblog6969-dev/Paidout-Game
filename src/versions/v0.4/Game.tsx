@@ -5,7 +5,7 @@
   The engine is pure, so it can later run on a server or inside a balance bot.
   Save + analytics are stored in localStorage for now (ready to sync to Supabase).
 */
-import { useReducer, useEffect, useRef, useState, useMemo } from "react";
+import { useReducer, useEffect, useLayoutEffect, useRef, useState, useMemo } from "react";
 
 /* ════════════════════════ 1) DATA ════════════════════════ */
 
@@ -617,6 +617,155 @@ const CSS = `
 .lsg textarea:focus{outline:none;border-color:var(--ac)}
 `;
 
+// Help is presentation-only: nothing here is stored in a run or save.
+const HELP = {
+  health: "Your condition. At zero, the run ends. Use food, medicine and safe sleep to recover.",
+  warmth: "Protection from cold. Below 20 at night costs health. Warm up, buy a coat or sleep in shelter.",
+  food: "How well fed you are. You lose food overnight; below 15 costs health. Choose meals or find food.",
+  energy: "Needed for work and other actions. Rest or sleep to restore it.",
+  morale: "Your spirits. Below 20 halves energy recovered from sleep. Choose actions that lift morale.",
+  reputation: "How others see you. Your choices change it and it helps determine your ending.",
+  sound: "Toggles ambient sound. Tap to turn it on or off.",
+  tips: "Toggles daily survival tips. Tap to change the setting.",
+  menu: "Returns to the city menu. Your current game is saved. Tap Continue there to resume.",
+  quit: "Opens a confirmation before permanently leaving the job. Tap to review the decision.",
+  endDay: "Ends your actions and opens sleeping options. Tap when ready; unused AP will be lost when you sleep.",
+  back: "Returns to today's actions. Tap to spend your remaining AP before sleeping.",
+  nextDay: "Advances after the night summary. Tap to begin the next day.",
+  continue: "Resumes your saved run. Tap to return to where you left off.",
+  begin: "Starts this city's run. Tap to begin day one.",
+  story: "Shows effects as arrows and stats as condition rings. Tap to select Story mode.",
+  strategy: "Shows exact effect amounts and stat values. Tap to select Strategy mode.",
+  how: "Shows or hides the rules. Tap to learn about AP, survival and the job.",
+  share: "Shares your run's record, or copies it to the clipboard. Tap to share.",
+  again: "Returns to city selection. Tap to choose a city for a new run.",
+  feedback: "Saves your rating and comment on this device. Tap Send feedback when ready.",
+};
+const tipProps = (title: string, text: string) => ({ "data-help-title": title, "data-help": text });
+const helpEffects = (fx) => Object.entries(fx).filter(([, n]) => typeof n === "number" && n !== 0)
+  .map(([k, n]: [string, number]) => `${k === "money" ? "Money" : STATS[k]?.label || k}: ${n > 0 ? "+" : ""}${k === "money" ? fmt(n) : n}`)
+  .join("; ") || "No immediate stat changes";
+const helpChance = (chance) => chance != null && chance < 1 ? ` Success chance: ${Math.round(chance * 100)}%.` : "";
+
+const HELP_CSS = `
+.lsg [data-help]{-webkit-touch-callout:none;user-select:none}
+.lsg .help-box{position:fixed;z-index:500;width:280px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:14px;background:var(--sf2);color:var(--tx);border:1px solid var(--ac);border-radius:12px;box-shadow:0 8px 32px #0009;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.lsg .help-box strong{display:block;color:var(--txb);margin-bottom:6px}
+.lsg .help-box small{display:block;color:var(--txd);margin-top:8px}
+`;
+
+function useLongPressHelp() {
+  const root = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [help, setHelp] = useState<{ title: string; text: string; x: number; y: number } | null>(null);
+  const [position, setPosition] = useState({ left: 8, top: 8 });
+
+  useLayoutEffect(() => {
+    if (!help || !box.current) return;
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft || 0, top = viewport?.offsetTop || 0;
+    const width = viewport?.width || window.innerWidth, height = viewport?.height || window.innerHeight;
+    box.current.style.maxWidth = `${Math.max(0, width - 16)}px`;
+    box.current.style.maxHeight = `${Math.max(0, height - 16)}px`;
+    const rect = box.current.getBoundingClientRect();
+    setPosition({
+      left: Math.max(left + 8, Math.min(help.x + 12, left + width - rect.width - 8)),
+      top: Math.max(top + 8, Math.min(help.y + 12, top + height - rect.height - 8)),
+    });
+  }, [help]);
+
+  useEffect(() => {
+    let press: { target: HTMLElement; id: number; x: number; y: number; scrollX: number; scrollY: number } | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let open = false;
+    let blockedClick: Element | null = null;
+    const cancel = () => { clearTimeout(timer); press = null; };
+    const close = () => { open = false; setHelp(null); };
+    const down = (e: PointerEvent) => {
+      cancel();
+      blockedClick = null;
+      if (!(e.target instanceof Element)) return;
+      if (box.current?.contains(e.target)) return;
+      if (open) { close(); blockedClick = e.target; return; }
+      if (!e.isPrimary || e.button !== 0) return;
+      const target = e.target.closest<HTMLElement>("[data-help]");
+      if (!target || !root.current?.contains(target) || target.closest("[inert]")) return;
+      press = { target, id: e.pointerId, x: e.clientX, y: e.clientY, scrollX: window.scrollX, scrollY: window.scrollY };
+      timer = setTimeout(() => {
+        if (!press || !target.isConnected) return;
+        blockedClick = target;
+        open = true;
+        setHelp({ title: target.dataset.helpTitle || "Help", text: target.dataset.help || "", x: press.x, y: press.y });
+        try { navigator.vibrate?.(30); } catch { /* Unsupported or blocked by the browser. */ }
+      }, 500);
+    };
+    const move = (e: PointerEvent) => {
+      if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) {
+        cancel(); close();
+      }
+    };
+    const up = (e: PointerEvent) => { if (e.pointerId === press?.id) cancel(); };
+    const leave = (e: PointerEvent) => {
+      if (press && e.pointerId === press.id && !(e.relatedTarget instanceof Node && press.target.contains(e.relatedTarget))) cancel();
+    };
+    const click = (e: MouseEvent) => {
+      if (e.target instanceof Node && blockedClick?.contains(e.target)) {
+        blockedClick = null;
+        e.preventDefault(); e.stopImmediatePropagation();
+        return;
+      }
+      if (open && e.target instanceof Node && !box.current?.contains(e.target)) close();
+    };
+    const contextMenu = (e: MouseEvent) => {
+      if (e.target instanceof Element && root.current?.contains(e.target) && e.target.closest("[data-help]")) e.preventDefault();
+    };
+    const scroll = () => {
+      if (press && Math.hypot(window.scrollX - press.scrollX, window.scrollY - press.scrollY) > 10) cancel();
+      // Nested scrolling may not move the window, but must cancel a pending hold too.
+      cancel(); close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { cancel(); close(); }
+    };
+    const blur = () => { cancel(); close(); };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointermove", move, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", up, true);
+    document.addEventListener("pointerout", leave, true);
+    document.addEventListener("click", click, true);
+    document.addEventListener("contextmenu", contextMenu, true);
+    document.addEventListener("scroll", scroll, true);
+    document.addEventListener("keydown", key, true);
+    window.addEventListener("blur", blur);
+    window.addEventListener("resize", blur);
+    window.visualViewport?.addEventListener("resize", blur);
+    window.visualViewport?.addEventListener("scroll", blur);
+    return () => {
+      cancel();
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointermove", move, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", up, true);
+      document.removeEventListener("pointerout", leave, true);
+      document.removeEventListener("click", click, true);
+      document.removeEventListener("contextmenu", contextMenu, true);
+      document.removeEventListener("scroll", scroll, true);
+      document.removeEventListener("keydown", key, true);
+      window.removeEventListener("blur", blur);
+      window.removeEventListener("resize", blur);
+      window.visualViewport?.removeEventListener("resize", blur);
+      window.visualViewport?.removeEventListener("scroll", blur);
+    };
+  }, []);
+
+  return { root, popup: help && (
+    <div ref={box} className="help-box" role="status" aria-live="polite" style={position}>
+      <strong>{help.title}</strong><p>{help.text}</p><small>Tap outside or press Escape to close.</small>
+    </div>
+  ) };
+}
+
 function Particles({ type }) {
   const pts = useMemo(() => {
     const n = { rain: 55, snow: 28, "snow-heavy": 48, blizzard: 70 }[type] || 0;
@@ -713,7 +862,7 @@ function StatRing({ k, value, delta, mode }) {
   const lo = Math.min(value, next), hi = Math.max(value, next);
   const danger = value <= m.danger;
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, minWidth: 52 }} title={`${m.label}: ${story ? statArrows(value) : `${value}/100`}`}>
+    <div {...tipProps(m.label, `${HELP[k]} Hold an action or choice to read its effects; hover or focus it to preview this ring.`)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, minWidth: 52 }} title={`${m.label}: ${story ? statArrows(value) : `${value}/100`}`}>
       <div style={{ position: "relative", width: 54, height: 54, animation: danger ? "lsgPulse 1s infinite" : "none" }}>
         <svg width="54" height="54" viewBox="0 0 56 56" style={{ transform: "rotate(-90deg)" }}>
           <circle cx="28" cy="28" r={R} fill="none" stroke="var(--bd)" strokeWidth="4" />
@@ -744,10 +893,11 @@ function ActionCard({ a, s, c, onAct, onPv, mode }) {
   const st = actionStatus(a, s, c);
   if (st.hidden) return null;
   const fx = a.fx(s, c);
+  const help = tipProps(a.label, `${helpEffects(fx)}.${helpChance(chanceOf(a, c))} Costs ${a.ap} AP. ${st.ok ? "Tap to perform this action." : `Unavailable: ${st.reason}.`}`);
   const pv = { onMouseEnter: () => onPv(fx), onMouseLeave: () => onPv(null), onFocus: () => onPv(fx), onBlur: () => onPv(null) };
   if (a.wide) {
     return (
-      <button className="act wide" disabled={!st.ok} onClick={() => onAct(a.id)} {...pv}>
+      <button {...help} className="act wide" disabled={!st.ok} onClick={() => onAct(a.id)} {...pv}>
         <span style={{ fontSize: 28 }}>{a.icon}</span>
         <div style={{ flex: 1 }}>
           <div className="act-l" style={{ fontSize: 13.5 }}>{a.label} <span style={{ color: "var(--ac)", fontSize: 9, letterSpacing: 2 }}>{"●".repeat(a.ap)}</span></div>
@@ -761,7 +911,7 @@ function ActionCard({ a, s, c, onAct, onPv, mode }) {
     );
   }
   return (
-    <button className={`act${a.danger ? " danger" : ""}`} disabled={!st.ok} onClick={() => onAct(a.id)} aria-label={`${a.label}${st.ok ? "" : ` — ${st.reason}`}`} {...pv}>
+    <button {...help} className={`act${a.danger ? " danger" : ""}`} disabled={!st.ok} onClick={() => onAct(a.id)} aria-label={`${a.label}${st.ok ? "" : ` — ${st.reason}`}`} {...pv}>
       <span className="pips">{"●".repeat(a.ap)}</span>
       <span className="act-ic">{a.icon}</span>
       <span className="act-l">{a.label}</span>
@@ -802,7 +952,7 @@ function EventCard({ s, c, onChoose, onPv, mode }) {
           const why = ch.need ? ch.need(s, c) : null;
           const fx = val(ch.fx, s, c);
           return (
-            <button key={i} className="choice" disabled={!!why} onClick={() => onChoose(i)} onMouseEnter={() => onPv(fx)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(fx)} onBlur={() => onPv(null)} style={{ animation: `lsgUp .3s ease ${0.06 + i * 0.07}s both` }}>
+            <button {...tipProps(ch.t, `${ev.title}: ${ev.desc} ${helpEffects(fx)}.${helpChance(ch.chance)}${ch.fail ? ` On failure: ${helpEffects(val(ch.fail, s, c))}.` : ""}${ch.ok ? ` ${ch.ok}` : ""}${ch.quit ? " Permanently ends the job." : ""} ${why ? `Unavailable: ${why}.` : `Tap or press ${i + 1} to choose.`}`)} key={i} className="choice" disabled={!!why} onClick={() => onChoose(i)} onMouseEnter={() => onPv(fx)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(fx)} onBlur={() => onPv(null)} style={{ animation: `lsgUp .3s ease ${0.06 + i * 0.07}s both` }}>
               <span className="mono" aria-hidden="true" style={{ fontSize: 10, color: "var(--txd)", border: "1px solid var(--bd)", borderRadius: 4, padding: "2px 5px" }}>{i + 1}</span>
               <span style={{ fontSize: 22 }}>{ch.i}</span>
               <div style={{ flex: 1 }}>
@@ -830,7 +980,7 @@ function NightPanel({ s, c, onSleep, onBack, onPv, mode }) {
           const out = nightOutcome(s, o);
           const cant = o.need && s.money < o.need;
           return (
-            <button key={o.id} className="choice" disabled={!!cant} onClick={() => onSleep(o.id)} onMouseEnter={() => onPv(out.total)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(out.total)} onBlur={() => onPv(null)}>
+            <button {...tipProps(o.label, `${o.note}. ${helpEffects(out.total)}. ${out.notes.join(" ")} ${cant ? `Need ${fmt(o.need)}.` : "Tap to sleep here and finish the day."}`)} key={o.id} className="choice" disabled={!!cant} onClick={() => onSleep(o.id)} onMouseEnter={() => onPv(out.total)} onMouseLeave={() => onPv(null)} onFocus={() => onPv(out.total)} onBlur={() => onPv(null)}>
               <span style={{ fontSize: 24 }}>{o.icon}</span>
               <div style={{ flex: 1 }}>
                 <div>{o.label}</div>
@@ -842,7 +992,7 @@ function NightPanel({ s, c, onSleep, onBack, onPv, mode }) {
           );
         })}
       </div>
-      {s.ap > 0 && <button className="ghost" style={{ marginTop: 12 }} onClick={onBack}>← Back ({s.ap} AP left)</button>}
+      {s.ap > 0 && <button {...tipProps("Back", HELP.back)} className="ghost" style={{ marginTop: 12 }} onClick={onBack}>← Back ({s.ap} AP left)</button>}
     </div>
   );
 }
@@ -871,7 +1021,7 @@ function SummaryCard({ s, onNext }) {
       <div className="mono" style={{ fontSize: 11, color: harsh ? "#e8a33a" : "var(--txd)", marginBottom: 14 }}>
         Tomorrow: {F.icon} {F.name}{harsh ? " — dangerous. Save money for a shelter bed." : "."}
       </div>
-      <button className="primary" onClick={onNext} autoFocus>START DAY {sm.day + 1} →</button>
+      <button {...tipProps(`Start day ${sm.day + 1}`, HELP.nextDay)} className="primary" onClick={onNext} autoFocus>START DAY {sm.day + 1} →</button>
     </div>
   );
 }
@@ -889,8 +1039,8 @@ function QuitModal({ s, onYes, onNo }) {
           <div style={{ color: "var(--txd)" }}>You can never get it back.</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button className="ghost" style={{ flex: 1 }} onClick={onNo} autoFocus>Keep the job</button>
-          <button className="ghost" style={{ flex: 1, color: "#e5534b", borderColor: "rgba(229,83,75,.5)" }} onClick={onYes}>Quit</button>
+          <button {...tipProps("Keep the job", "Closes this confirmation and keeps your job. Tap to return to today's actions.")} className="ghost" style={{ flex: 1 }} onClick={onNo} autoFocus>Keep the job</button>
+          <button {...tipProps("Quit", "Permanently leaves the job, ending future job pay. Tap to confirm; you cannot get it back.")} className="ghost" style={{ flex: 1, color: "#e5534b", borderColor: "rgba(229,83,75,.5)" }} onClick={onYes}>Quit</button>
         </div>
       </div>
     </div>
@@ -911,8 +1061,8 @@ function PauseModal({ day, onAnswer }) {
         <div className="eyebrow">Day {day}</div>
         <h3 id="pause-title" style={{ fontSize: 22, color: "var(--txb)", margin: "6px 0 10px" }}>Would you have quit by now?</h3>
         <div style={{ display: "flex", gap: 8 }}>
-          <button className="ghost" style={{ flex: 1 }} onClick={() => onAnswer(true)} autoFocus>Yes</button>
-          <button className="ghost" style={{ flex: 1 }} onClick={() => onAnswer(false)}>No</button>
+          <button {...tipProps("Yes", "Records that you would have quit by this day and continues play. Tap to answer; this does not quit the job.")} className="ghost" style={{ flex: 1 }} onClick={() => onAnswer(true)} autoFocus>Yes</button>
+          <button {...tipProps("No", "Records that you would not have quit by this day and continues play. Tap to answer.")} className="ghost" style={{ flex: 1 }} onClick={() => onAnswer(false)}>No</button>
         </div>
       </div>
     </div>
@@ -976,22 +1126,22 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
 
         {/* status bar */}
         <div className="bar">
-          <div style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={`${s.ap} action points left`}>
+          <div {...tipProps("Action Points", `${s.ap} AP left. Action cards spend AP shown by dots. Choose actions, then end the day and sleep to refresh them.`)} style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={`${s.ap} action points left`}>
             <span className="eyebrow" style={{ letterSpacing: 2 }}>AP</span>
             {[0, 1, 2, 3].map((i) => <div key={i} style={{ width: 12, height: 12, borderRadius: "50%", border: `2px solid ${i < s.ap ? "var(--ac)" : "var(--bd)"}`, background: i < s.ap ? "rgba(74,158,142,.3)" : "transparent", transition: "all .3s" }} />)}
           </div>
           <div className="mono" style={{ fontSize: 10, color: "var(--txd)", display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {s.inv.coat && <span title="Coat: cold −40%">🧥</span>}{s.inv.blanket && <span title="Blanket: +6 warmth on street nights">🛏️</span>}
-            {s.inv.medicine > 0 && <span title="Saved medicine">💊×{s.inv.medicine}</span>}{s.inv.spot && <span title="Hidden spot: street cold −40%">🏕️</span>}
-            {s.flags.dog && <span title="Your dog: +3 warmth at night">🐕</span>}{s.flags.evidence && <span title="You hold evidence">📁</span>}
-            {!s.inv.coat && !s.inv.blanket && !s.inv.spot && !s.inv.medicine && !s.flags.dog && <span>🎒 nothing</span>}
+            {s.inv.coat && <span {...tipProps("Coat", "Reduces cold by 40%. Works automatically while owned.")} title="Coat: cold −40%">🧥</span>}{s.inv.blanket && <span {...tipProps("Blanket", "Adds 6 warmth on street nights. Choose street sleep to use it automatically.")} title="Blanket: +6 warmth on street nights">🛏️</span>}
+            {s.inv.medicine > 0 && <span {...tipProps("Saved medicine", `${s.inv.medicine} doses saved. Choose Use saved medicine for +18 health at a cost of 1 AP.`)} title="Saved medicine">💊×{s.inv.medicine}</span>}{s.inv.spot && <span {...tipProps("Hidden spot", "Reduces street sleeping cold by 40%. Choose your hidden spot at night to use it.")} title="Hidden spot: street cold −40%">🏕️</span>}
+            {s.flags.dog && <span {...tipProps("Your dog", "Adds 3 warmth on street nights. Helps automatically when sleeping outside.")} title="Your dog: +3 warmth at night">🐕</span>}{s.flags.evidence && <span {...tipProps("Evidence", "You hold evidence about the job. Keep playing to see how your choices affect the ending.")} title="You hold evidence">📁</span>}
+            {!s.inv.coat && !s.inv.blanket && !s.inv.spot && !s.inv.medicine && !s.flags.dog && <span {...tipProps("Inventory", "You have no survival supplies. Buy items through action cards or find them in events.")}>🎒 nothing</span>}
           </div>
           <div className="mono" style={{ fontSize: 10, color: s.hasJob ? (s.injury > 0 ? "#e8a33a" : "var(--gold)") : "#e5534b" }}>
             {s.hasJob ? (s.injury > 0 ? "💼 injured" : `💼 ${fmt(netPay(s.day))} today`) : `💼 quit day ${s.quitDay}`}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
-            <button className="iconbtn" onClick={() => setSound(!sound)} aria-label={sound ? "Mute sound" : "Turn on sound"}>{sound ? "🔊" : "🔈"}</button>
-            <button className="iconbtn" onClick={onMenu} aria-label="Menu (your game is saved)">☰</button>
+            <button {...tipProps("Sound", HELP.sound)} className="iconbtn" onClick={() => setSound(!sound)} aria-label={sound ? "Mute sound" : "Turn on sound"}>{sound ? "🔊" : "🔈"}</button>
+            <button {...tipProps("Menu", HELP.menu)} className="iconbtn" onClick={onMenu} aria-label="Menu (your game is saved)">☰</button>
           </div>
         </div>
 
@@ -999,7 +1149,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
           <div className="tip">
             <span style={{ fontSize: 18 }}>💡</span>
             <div style={{ flex: 1 }}>{TIPS[s.day]}</div>
-            <button className="ghost" style={{ padding: "4px 8px", fontSize: 10 }} onClick={() => act({ type: "TIPS", on: false })}>Hide tips</button>
+            <button {...tipProps("Hide tips", "Hides daily tips and turns them off in your preferences. Tap Tips on in the menu to restore them.")} className="ghost" style={{ padding: "4px 8px", fontSize: 10 }} onClick={() => act({ type: "TIPS", on: false })}>Hide tips</button>
           </div>
         )}
 
@@ -1015,13 +1165,13 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
             <div className="grid3">
               {ACTIONS.map((a) => <ActionCard key={a.id} a={a} s={s} c={c} onAct={(id) => act({ type: "ACT", id })} onPv={setPv} mode={mode} />)}
               {s.hasJob && (
-                <button className="act danger" onClick={() => setQuitAsk(true)}>
+                <button {...tipProps("Quit the job", HELP.quit)} className="act danger" onClick={() => setQuitAsk(true)}>
                   <span className="act-ic">⚠️</span><span className="act-l" style={{ color: "#e5534b" }}>Quit the job</span>
                   <span className="act-why" style={{ color: "var(--txd)" }}>Permanent · asks first</span>
                 </button>
               )}
             </div>
-            <button className="primary" style={{ marginTop: 14 }} onClick={() => act({ type: "END_DAY" })}>
+            <button {...tipProps("End day", HELP.endDay)} className="primary" style={{ marginTop: 14 }} onClick={() => act({ type: "END_DAY" })}>
               {s.ap > 0 ? `END DAY (${s.ap} AP unused) →` : "END DAY → CHOOSE WHERE TO SLEEP"}
             </button>
           </>
@@ -1125,15 +1275,15 @@ function EndingView({ s, onAgain }) {
         {sent ? <p>Saved. Thank you — this shapes the next version.</p> : (
           <>
             <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-              {[["up", "👍 Fun"], ["down", "👎 Not fun"]].map(([v, l]) => <button key={v} className="ghost" style={{ flex: 1, borderColor: vote === v ? "var(--ac)" : "var(--bd)", color: vote === v ? "var(--ac)" : "var(--txd)" }} onClick={() => setVote(v)}>{l}</button>)}
+              {[["up", "👍 Fun"], ["down", "👎 Not fun"]].map(([v, l]) => <button {...tipProps(l, "Selects your rating of this run. Tap a rating, then Send feedback to save it.")} key={v} className="ghost" style={{ flex: 1, borderColor: vote === v ? "var(--ac)" : "var(--bd)", color: vote === v ? "var(--ac)" : "var(--txd)" }} onClick={() => setVote(v)}>{l}</button>)}
             </div>
-            <textarea placeholder="What felt unfair, boring, or great?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
-            <button className="ghost" style={{ marginTop: 8, width: "100%" }} disabled={!vote && !text.trim()} onClick={send}>Send feedback</button>
+            <textarea {...tipProps("Feedback comment", "Collects your thoughts about the run. Tap and type up to 1,000 characters, then tap Send feedback.")} placeholder="What felt unfair, boring, or great?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
+            <button {...tipProps("Send feedback", HELP.feedback)} className="ghost" style={{ marginTop: 8, width: "100%" }} disabled={!vote && !text.trim()} onClick={send}>Send feedback</button>
           </>
         )}
       </div>
-      <button className="ghost" style={{ width: "100%", marginBottom: 8 }} onClick={share}>{copied ? "COPIED" : "SHARE YOUR RECORD"}</button>
-      <button className="primary" onClick={onAgain}>PLAY AGAIN</button>
+      <button {...tipProps("Share your record", HELP.share)} className="ghost" style={{ width: "100%", marginBottom: 8 }} onClick={share}>{copied ? "COPIED" : "SHARE YOUR RECORD"}</button>
+      <button {...tipProps("Play again", HELP.again)} className="primary" onClick={onAgain}>PLAY AGAIN</button>
     </div>
   );
 }
@@ -1155,7 +1305,7 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
         </div>
 
         {saved && (
-          <button className="city" onClick={onContinue} style={{ marginBottom: 16, borderColor: "rgba(74,158,142,.45)", display: "flex", alignItems: "center", gap: 12 }}>
+          <button {...tipProps("Continue", HELP.continue)} className="city" onClick={onContinue} style={{ marginBottom: 16, borderColor: "rgba(74,158,142,.45)", display: "flex", alignItems: "center", gap: 12 }}>
             <span style={{ fontSize: 26 }}>▶️</span>
             <div style={{ flex: 1 }}>
               <div style={{ color: "var(--txb)", fontWeight: 600 }}>Continue</div>
@@ -1167,7 +1317,7 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
         <div className="eyebrow" style={{ textAlign: "center", marginBottom: 12 }}>{saved ? "Or start a new run (replaces the save)" : "Choose your city"}</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 10 }}>
           {Object.entries(CITIES).map(([id, c], i) => (
-            <button key={id} className="city" onClick={() => onStart(id)} style={{ animation: `lsgUp .5s ease ${0.2 + i * 0.07}s both` }}>
+            <button {...tipProps(c.name, `${c.flavor} Difficulty ${c.difficulty}/10. Tap to start a new run here${saved ? ", replacing your existing save" : ""}.`)} key={id} className="city" onClick={() => onStart(id)} style={{ animation: `lsgUp .5s ease ${0.2 + i * 0.07}s both` }}>
               <div style={{ background: `linear-gradient(180deg,${c.sky[0]},${c.sky[2]})`, borderRadius: 9, height: 46, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 9 }}>{c.icon}</div>
               <div style={{ color: "var(--txb)", fontWeight: 600, marginBottom: 4 }}>{c.name}</div>
               <div style={{ display: "flex", gap: 3, marginBottom: 6 }} aria-label={`Difficulty ${c.difficulty} of 10`}>
@@ -1180,11 +1330,11 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
 
         <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 18, flexWrap: "wrap" }}>
           <div role="group" aria-label="Play mode" style={{ display: "flex", gap: 4 }}>
-            {["story", "strategy"].map((mode) => <button key={mode} className="ghost" aria-pressed={prefs.mode === mode} style={{ color: prefs.mode === mode ? "var(--ac)" : "var(--txd)", borderColor: prefs.mode === mode ? "var(--ac)" : "var(--bd)" }} onClick={() => setPrefs({ ...prefs, mode })}>{mode === "story" ? "Story" : "Strategy"}</button>)}
+            {["story", "strategy"].map((mode) => <button {...tipProps(mode === "story" ? "Story mode" : "Strategy mode", HELP[mode])} key={mode} className="ghost" aria-pressed={prefs.mode === mode} style={{ color: prefs.mode === mode ? "var(--ac)" : "var(--txd)", borderColor: prefs.mode === mode ? "var(--ac)" : "var(--bd)" }} onClick={() => setPrefs({ ...prefs, mode })}>{mode === "story" ? "Story" : "Strategy"}</button>)}
           </div>
-          <button className="ghost" onClick={() => setPrefs({ ...prefs, sound: !prefs.sound })}>{prefs.sound ? "🔊 Sound on" : "🔈 Sound off"}</button>
-          <button className="ghost" onClick={() => setPrefs({ ...prefs, tips: !prefs.tips })}>{prefs.tips ? "💡 Tips on" : "💡 Tips off"}</button>
-          <button className="ghost" onClick={() => setHow(!how)}>❓ How to play</button>
+          <button {...tipProps("Sound", HELP.sound)} className="ghost" onClick={() => setPrefs({ ...prefs, sound: !prefs.sound })}>{prefs.sound ? "🔊 Sound on" : "🔈 Sound off"}</button>
+          <button {...tipProps("Tips", HELP.tips)} className="ghost" onClick={() => setPrefs({ ...prefs, tips: !prefs.tips })}>{prefs.tips ? "💡 Tips on" : "💡 Tips off"}</button>
+          <button {...tipProps("How to play", HELP.how)} className="ghost" onClick={() => setHow(!how)}>❓ How to play</button>
         </div>
         <p style={{ textAlign: "center", fontSize: 12, color: "var(--txd)", marginTop: 8 }}>{prefs.mode === "story" ? "Story: more arrows mean stronger effects. Rings show condition above or below the midpoint; — is neutral." : "Strategy: exact effect amounts and stat values."}</p>
         {how && (
@@ -1214,13 +1364,14 @@ function CaseFileView({ s, onBegin }) {
         <h1 style={{ color: "var(--txb)", margin: "0 0 8px" }}>{c.name}</h1>
         <p style={{ fontStyle: "italic", color: "var(--txd)", lineHeight: 1.6, margin: "0 0 20px" }}>{c.flavor}</p>
         <div className="eyebrow" style={{ marginBottom: 22 }}>DIFFICULTY · {c.difficulty}/10</div>
-        <button className="primary" style={{ width: "100%" }} onClick={onBegin}>BEGIN</button>
+        <button {...tipProps("Begin", HELP.begin)} className="primary" style={{ width: "100%" }} onClick={onBegin}>BEGIN</button>
       </div>
     </div>
   );
 }
 
 export default function LifeSurvival() {
+  const { root, popup } = useLongPressHelp();
   const [run, dispatch] = useReducer(reducer, null);
   const [view, setView] = useState("title");
   const [saved, setSaved] = useState(() => loadSave());
@@ -1258,8 +1409,9 @@ export default function LifeSurvival() {
   const toggleTips = (a) => { act(a); setPrefs({ ...prefs, tips: a.on }); };
 
   return (
-    <div className="lsg">
+    <div ref={root} className="lsg">
       <style>{CSS}</style>
+      <style>{HELP_CSS}</style>
       {view === "title" || !run ? (
         <TitleView saved={saved} prefs={prefs} setPrefs={setPrefs} onStart={start}
           onContinue={() => { dispatch({ type: "LOAD", run: saved }); setView("run"); }} />
@@ -1272,6 +1424,7 @@ export default function LifeSurvival() {
           setSound={(v) => setPrefs({ ...prefs, sound: v })}
           onMenu={() => { setSaved(loadSave()); setView("title"); }} />
       )}
+      {popup}
     </div>
   );
 }
