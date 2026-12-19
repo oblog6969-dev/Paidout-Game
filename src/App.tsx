@@ -1,5 +1,7 @@
-import { Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { latest, versions } from './versions'
+
+const Admin = lazy(() => import('./versions/v0.4/admin/Admin'))
 
 function readVersion(): string {
   const v = new URLSearchParams(window.location.search).get('v')
@@ -8,9 +10,13 @@ function readVersion(): string {
 
 export default function App() {
   const [id, setId] = useState(readVersion)
+  const [dev, setDev] = useState(() => new URLSearchParams(window.location.search).get('dev') === '1')
 
   useEffect(() => {
-    const onPop = () => setId(readVersion())
+    const onPop = () => {
+      setId(readVersion())
+      setDev(new URLSearchParams(window.location.search).get('dev') === '1')
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -24,6 +30,8 @@ export default function App() {
 
   const current = versions.find((x) => x.id === id) ?? latest
   const Game = current.Game
+
+  if (dev) return <Suspense fallback={<p>Loading local dashboard…</p>}><Admin /></Suspense>
 
   return (
     <>
