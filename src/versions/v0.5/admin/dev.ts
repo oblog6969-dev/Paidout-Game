@@ -3,7 +3,7 @@ export type DevConfig = {
   start?: { money?: number; seed?: number; stats?: Record<string, number>; inv?: Record<string, boolean> };
   mult?: { cold?: number; price?: number; pay?: number };
   events?: { disabled?: string[]; pin?: string };
-  flags?: { pause?: boolean };
+  flags?: { pause?: boolean; hideEffectPreviews?: boolean; hideResultDeltas?: boolean };
 };
 
 export const statKeys = ['health', 'warmth', 'food', 'energy', 'morale', 'reputation'];
@@ -71,8 +71,13 @@ export function validateDev(value: any): DevConfig {
     if (!Object.keys(out.events).length) delete out.events;
   }
   if (value.flags !== undefined) {
-    if (!object(value.flags) || (value.flags.pause !== undefined && typeof value.flags.pause !== 'boolean')) throw new Error('Pause flag must be boolean.');
-    if (value.flags.pause === false) out.flags = { pause: false };
+    if (!object(value.flags)) throw new Error('Flags must be an object.');
+    out.flags = {};
+    for (const key of ['pause', 'hideEffectPreviews', 'hideResultDeltas'] as const) {
+      if (value.flags[key] !== undefined && typeof value.flags[key] !== 'boolean') throw new Error(`${key} flag must be boolean.`);
+      if (key === 'pause' ? value.flags[key] === false : value.flags[key] === true) out.flags[key] = value.flags[key];
+    }
+    if (!Object.keys(out.flags).length) delete out.flags;
   }
   return out;
 }
