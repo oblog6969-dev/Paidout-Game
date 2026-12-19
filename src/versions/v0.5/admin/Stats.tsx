@@ -33,7 +33,7 @@ export default function Stats({ data }: { data: Record<string, any> }) {
   const [metric, setMetric] = useState('h');
   const allRuns = data.lsg_runs || [];
   const devIds = new Set(allRuns.filter(r => r.dev).map(r => r.runId).filter(Boolean));
-  if (data.lsg_v4_save?.dev && data.lsg_v4_save?.runId) devIds.add(data.lsg_v4_save.runId);
+  if (data.lsg_v5_save?.dev && data.lsg_v5_save?.runId) devIds.add(data.lsg_v5_save.runId);
   const devSeeds = new Set(allRuns.filter(r => r.dev).map(r => `${r.city}-${r.seed}`));
   const included = (r: any) => includeDev || (!r.dev && !devIds.has(r.runId) && !(r.runId == null && devSeeds.has(`${r.city}-${r.seed}`)));
   const runs = allRuns.filter(included);

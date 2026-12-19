@@ -40,6 +40,6 @@ export default function Data({ data, perform }: any) {
     <section><h3>Storage keys</h3><div className="table-scroll"><table><thead><tr><th>Key</th><th>Stored characters</th><th>Reset</th></tr></thead><tbody>{keys.map(key => <tr key={key}><th><code>{key}</code></th><td>{raw(key)?.length ?? 0}</td><td><button className="danger" disabled={raw(key) === null} onClick={() => {
       if (window.confirm(`Clear only ${key} from this browser? This cannot be undone without a backup.`)) perform(() => localStorage.removeItem(key), `${key} cleared.`);
     }}>Clear key</button></td></tr>)}</tbody></table></div></section>
-    <section><h3>Current save</h3>{data.lsg_v4_save ? <><p>{data.lsg_v4_save.cityId} · Day {data.lsg_v4_save.day} · {data.lsg_v4_save.phase} · Seed {data.lsg_v4_save.seed}{data.lsg_v4_save.dev ? ' · DEV' : ''}</p><details><summary>Inspect save JSON</summary><pre>{JSON.stringify(data.lsg_v4_save, null, 2)}</pre></details></> : <p className="empty">No valid unfinished save stored.</p>}</section>
+    <section><h3>Current save</h3>{data.lsg_v5_save ? <><p>{data.lsg_v5_save.cityId} · Day {data.lsg_v5_save.day} · {data.lsg_v5_save.phase} · Seed {data.lsg_v5_save.seed}{data.lsg_v5_save.dev ? ' · DEV' : ''}</p><details><summary>Inspect save JSON</summary><pre>{JSON.stringify(data.lsg_v5_save, null, 2)}</pre></details></> : <p className="empty">No valid unfinished save stored.</p>}</section>
   </>;
 }

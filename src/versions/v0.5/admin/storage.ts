@@ -1,7 +1,7 @@
 import { CITIES, ENDINGS, STATS, getEvent } from '../Game';
 import { validateDev } from './dev';
 
-export const knownKeys = ['lsg_runs', 'lsg_events', 'lsg_feedback', 'lsg_prefs', 'lsg_v4_save', 'lsg_dev'];
+export const knownKeys = ['lsg_runs', 'lsg_events', 'lsg_feedback', 'lsg_prefs', 'lsg_v5_save', 'lsg_dev'];
 const obj = (v: any) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const num = (v: any, min = -Infinity, max = Infinity) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 const ending = (v: any) => ENDINGS.some(e => e.id === v);
@@ -18,7 +18,7 @@ export function validateKey(key: string, value: any) {
     case 'lsg_feedback': valid = Array.isArray(value) && value.every(f => obj(f) && num(f.t) && city(f.city) && ending(f.ending) && num(f.day, 0, 30) && (f.vote === 'up' || f.vote === 'down' || f.vote === null) && typeof f.text === 'string'); break;
     case 'lsg_prefs': valid = obj(value) && ['sound', 'tips'].every(k => value[k] === undefined || typeof value[k] === 'boolean') && (value.mode === undefined || ['story', 'strategy'].includes(value.mode)); break;
     case 'lsg_dev': validateDev(value); break;
-    case 'lsg_v4_save':
+    case 'lsg_v5_save':
       valid = obj(value) && value.v === 3 && city(value.cityId) && Number.isInteger(value.day) && num(value.day, 0, 30) &&
         ['case-file', 'pause', 'event', 'actions', 'night', 'summary', 'ending'].includes(value.phase) &&
         stats(value.stats) &&
@@ -35,7 +35,7 @@ export function validateKey(key: string, value: any) {
       if (valid && value.phase === 'summary') valid = obj(value.summary) && dayStart(value.summary.before) && Array.isArray(value.summary.notes) && value.summary.notes.every(n => typeof n === 'string');
       break;
   }
-  if (!valid) throw new Error(`Invalid ${key} data${key === 'lsg_v4_save' ? ' (requires a complete v: 3 save)' : ''}.`);
+  if (!valid) throw new Error(`Invalid ${key} data${key === 'lsg_v5_save' ? ' (requires a complete v: 3 save)' : ''}.`);
 }
 
 export function readLocal() {
