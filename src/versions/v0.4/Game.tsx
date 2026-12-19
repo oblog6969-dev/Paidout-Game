@@ -29,6 +29,10 @@ const WEATHER = [
 ];
 // How much the weather's cold matters in each city (index = city.winter)
 const COLD_FACTOR = [0.2, 0.45, 0.7, 0.85, 1, 1.15];
+// Game severity, not a temperature or the player's coat-adjusted warmth loss.
+const coldLevel = (weather, c) => Math.round(WEATHER[weather].cold * COLD_FACTOR[c.winter]);
+const coldWord = (level) => level <= 3 ? "Mild" : level <= 8 ? "Chilly" : level <= 13 ? "Cold" : level <= 20 ? "Freezing" : "Severe";
+const WINTER_WORDS = ["No winter cold", "Mild", "Moderate", "Harsh", "Very harsh", "Extreme"];
 
 const STATS = {
   health: { label: "Health", icon: "❤️", color: "#e5534b", danger: 25 },
@@ -346,6 +350,14 @@ function rollWeather(c, r) {
   return 0;
 }
 
+function withArrivalWeather(s) {
+  // Legacy arrival saves have no forecast. Active saves keep their weather and RNG.
+  if (s.phase !== "case-file" || s.day !== 0 || s.forecast != null) return s;
+  const r = makeRng(s.rng);
+  const weather = rollWeather(CITIES[s.cityId], r);
+  return { ...s, weather, forecast: weather, rng: r.state() };
+}
+
 const coldOf = (s, c, mult) => {
   const W = WEATHER[s.weather];
   return Math.round(W.cold * COLD_FACTOR[c.winter] * mult * (s.inv.coat ? 0.6 : 1));
@@ -438,6 +450,7 @@ const checkDeath = (s) => (s.stats.health <= 0 ? finish(s, "died") : s);
 function startDay(s) {
   const c = CITIES[s.cityId]; const r = makeRng(s.rng);
   const day = s.day + 1;
+  // On day one, forecast holds the weather already shown on arrival.
   const weather = s.forecast ?? rollWeather(c, r);
   const forecast = rollWeather(c, r);
   let n = { ...s, day, weather, forecast, ap: 4, usedSoup: false, usedWarm: false, injury: Math.max(0, s.injury - 1), phase: "actions", summary: null, event: null, dayStart: { stats: { ...s.stats }, money: s.money }, log: [] };
@@ -452,13 +465,13 @@ function startDay(s) {
 }
 
 function newRun(cityId, seed, tips = true) {
-  return {
+  return withArrivalWeather({
     v: 3, cityId, seed, rng: seed >>> 0, day: 0, ap: 4, phase: "case-file",
     stats: { ...START_STATS }, money: 0, peak: 0, earnedJob: 0, hasJob: true, quitDay: null, injury: 0, usedSoup: false, usedWarm: false,
     inv: { coat: false, blanket: false, medicine: 0, spot: false }, flags: {}, pauseAnswers: {},
     tags: { compassionate: 0, pragmatic: 0, criminal: 0, cautious: 0, aggressive: 0, honest: 0 },
     weather: 0, forecast: null, event: null, recent: [], log: [], dayStart: null, summary: null, history: [], ending: null, fx: null, tips,
-  };
+  });
 }
 
 function resolveNight(s, where) {
@@ -477,7 +490,7 @@ function resolveNight(s, where) {
 
 function reducer(s, a) {
   switch (a.type) {
-    case "LOAD": return { ...a.run, pauseAnswers: a.run.pauseAnswers ?? {} };
+    case "LOAD": return withArrivalWeather({ ...a.run, pauseAnswers: a.run.pauseAnswers ?? {} });
     case "START": return newRun(a.cityId, a.seed, a.tips);
     case "BEGIN": return s && s.phase === "case-file" ? startDay(s) : s;
     case "TIPS": return s ? { ...s, tips: a.on } : s;
@@ -685,7 +698,9 @@ const helpEffects = (fx) => Object.entries(fx).filter(([, n]) => typeof n === "n
 const helpChance = (chance) => chance != null && chance < 1 ? ` Success chance: ${Math.round(chance * 100)}%.` : "";
 
 const HELP_CSS = `
-.lsg [data-help]{-webkit-touch-callout:none;user-select:none}
+/* A background badge also works on textareas, without changing item geometry. */
+.lsg [data-help]{-webkit-touch-callout:none;user-select:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='6' fill='%23111520' stroke='%235ec7b3'/%3E%3Cpath d='M7 6v4M7 3.7v.3' stroke='%235ec7b3' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 1px bottom 1px!important;background-size:12px 12px;animation:lsgHelpBadge 1.2s ease-out 2}
+@keyframes lsgHelpBadge{0%,100%{background-size:12px 12px}50%{background-size:14px 14px}}
 .lsg .help-box{position:fixed;z-index:500;width:280px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:14px;background:var(--sf2);color:var(--tx);border:1px solid var(--ac);border-radius:12px;box-shadow:0 8px 32px #0009;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .lsg .help-box strong{display:block;color:var(--txb);margin-bottom:6px}
 .lsg .help-box small{display:block;color:var(--txd);margin-top:8px}
@@ -867,6 +882,7 @@ function useAmbient(on, weatherIdx) {
 
 function Scene({ s, c }) {
   const W = WEATHER[s.weather];
+  const cold = coldLevel(s.weather, c);
   const lights = useMemo(() => { const r = makeRng(hashStr(s.cityId)); return Array.from({ length: 16 }, (_, i) => ({ x: 6 + i * 5.7 + r() * 2, b: 10 + r() * 28, o: 0.25 + r() * 0.5 })); }, [s.cityId]);
   const stars = useMemo(() => { const r = makeRng(hashStr(s.cityId + "*")); return Array.from({ length: 18 }, () => ({ x: r() * 100, y: r() * 42, o: 0.25 + r() * 0.4 })); }, [s.cityId]);
   const night = s.phase === "night" || s.phase === "summary";
@@ -874,19 +890,26 @@ function Scene({ s, c }) {
   const time = night ? "Night" : ["Dusk", "Evening", "Afternoon", "Late morning", "Morning"][s.ap] || "Morning";
   const who = night ? "😴" : s.stats.health < 25 ? "🤕" : s.stats.warmth < 25 ? "🥶" : "🧍";
   return (
-    <div className="scene" style={{ background: `linear-gradient(180deg,${c.sky[0]} 0%,${c.sky[1]} 45%,${c.sky[2]} 75%,#0b0b14 100%)` }} aria-hidden="true">
+    <div className="scene" style={{ background: `linear-gradient(180deg,${c.sky[0]} 0%,${c.sky[1]} 45%,${c.sky[2]} 75%,#0b0b14 100%)` }}>
       {stars.map((p, i) => <div key={i} style={{ position: "absolute", width: 2, height: 2, borderRadius: "50%", background: "#fff", left: `${p.x}%`, top: `${p.y}%`, opacity: W.cold >= 16 ? 0.08 : p.o }} />)}
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 64 }}>
-        <svg width="100%" height="64" viewBox="0 0 400 64" preserveAspectRatio="none">
+        <svg width="100%" height="64" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,64 L0,38 L20,38 L20,28 L30,28 L30,18 L35,18 L35,28 L50,28 L50,33 L65,33 L65,21 L70,21 L70,12 L78,12 L78,21 L85,21 L85,33 L100,33 L100,25 L115,25 L115,38 L130,38 L130,23 L140,23 L140,10 L148,6 L156,10 L156,23 L170,23 L170,38 L190,38 L190,31 L200,31 L200,18 L210,18 L210,31 L225,31 L225,38 L245,38 L245,28 L255,28 L255,14 L260,14 L260,28 L275,28 L275,33 L290,33 L290,23 L300,23 L300,38 L320,38 L320,25 L330,25 L330,33 L350,33 L350,21 L360,21 L360,33 L375,33 L375,38 L400,38 L400,64 Z" fill="rgba(0,0,0,.58)" />
         </svg>
         {lights.map((l, i) => <div key={i} style={{ position: "absolute", bottom: l.b, left: `${l.x}%`, width: 3, height: 4, borderRadius: 1, background: `rgba(255,220,120,${night ? Math.min(1, l.o + 0.3) : l.o})` }} />)}
       </div>
       <div style={{ position: "absolute", inset: 0, background: "#03040a", opacity: dusk, transition: "opacity .8s" }} />
-      <div style={{ position: "absolute", bottom: 4, left: "50%", transform: "translateX(-50%)", fontSize: 30, filter: "drop-shadow(0 0 8px rgba(0,0,0,.7))", animation: who === "🥶" ? "lsgShiver .3s infinite" : "none" }}>{who}</div>
       <div className="eyebrow" style={{ position: "absolute", top: 12, left: 14, color: "rgba(255,255,255,.35)" }}>{c.name} · {time}</div>
-      <div style={{ position: "absolute", top: 8, right: 14, fontSize: 30, opacity: 0.85 }}>{night ? "🌙" : W.icon}</div>
-      <div style={{ position: "absolute", bottom: 8, right: 12, fontSize: 11, fontStyle: "italic", color: "rgba(255,255,255,.4)", maxWidth: 190, textAlign: "right" }}>{W.name} — {W.desc}</div>
+      <section aria-label="Character and weather" style={{ position: "absolute", inset: "48px 12px 10px", display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", alignItems: "center", gap: 10, color: "#f7f9fc" }}>
+        <div style={{ textAlign: "center", minWidth: 0 }}>
+          <div aria-hidden="true" style={{ position: "relative", left: "50%", width: "max-content", transform: "translateX(-50%)", fontSize: 38, lineHeight: 1.2, filter: "drop-shadow(0 0 8px rgba(0,0,0,.7))", animation: who === "🥶" ? "lsgShiver .3s infinite" : "none" }}>{who}</div>
+          <div style={{ fontSize: 12, lineHeight: 1.4, marginTop: 4 }}>T-shirt &amp; pants{s.inv.coat ? " + coat" : ""}</div>
+        </div>
+        <div style={{ padding: "8px 10px", border: "1px solid rgba(180,220,255,.3)", borderRadius: 10, background: "rgba(9,11,16,.82)", minWidth: 0, lineHeight: 1.4 }}>
+          <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 14, fontWeight: 600 }}><span aria-hidden="true" style={{ fontSize: 24 }}>{W.icon}</span><span>{W.name}</span></div>
+          <div className="mono" style={{ fontSize: 12, marginTop: 4 }}>Cold {cold} · {coldWord(cold)}</div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -1161,6 +1184,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
         </div>
 
         {/* rings */}
+        <p style={{ fontSize: 12, color: "var(--txd)", margin: "0 0 10px" }}>Hold any item with ⓘ for help</p>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
           {STAT_KEYS.map((k) => <StatRing key={k} k={k} value={s.stats[k]} delta={pv?.[k]} mode={mode} />)}
         </div>
@@ -1395,6 +1419,8 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
 
 function CaseFileView({ s, onBegin }) {
   const c = CITIES[s.cityId];
+  const W = WEATHER[s.weather];
+  const cold = coldLevel(s.weather, c);
   const caseNumber = String((s.seed >>> 0) % 1000000).padStart(6, "0");
   return (
     <div className="wrap" style={{ paddingTop: 44 }}>
@@ -1403,7 +1429,19 @@ function CaseFileView({ s, onBegin }) {
         <div className="mono" style={{ color: "var(--txd)", marginBottom: 18 }}>No. {caseNumber}</div>
         <div style={{ fontSize: 42, marginBottom: 8 }} aria-hidden="true">{c.icon}</div>
         <h1 style={{ color: "var(--txb)", margin: "0 0 8px" }}>{c.name}</h1>
+        <p style={{ margin: "12px 0", textAlign: "left" }}>You just arrived in {c.name}. You are a stranger here. You know no one. You own nothing except the T-shirt and pants you are wearing. You have $0.</p>
         <p style={{ fontStyle: "italic", color: "var(--txd)", lineHeight: 1.6, margin: "0 0 20px" }}>{c.flavor}</p>
+        <div style={{ textAlign: "left", background: "var(--sf2)", border: "1px solid var(--bd)", borderRadius: 10, padding: 14, marginBottom: 18 }}>
+          <div className="eyebrow" style={{ marginBottom: 6 }}>Today · Day 1</div>
+          <div style={{ fontWeight: 600 }}><span aria-hidden="true">{W.icon}</span> {W.name}</div>
+          <div className="mono" style={{ fontSize: 13, marginBottom: 10 }}>Cold {cold} · {coldWord(cold)}</div>
+          <dl style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 12px", fontSize: 14 }}>
+            <dt>Winter</dt><dd>{WINTER_WORDS[c.winter]}</dd>
+            <dt>Cheap meal</dt><dd>{fmt(c.mealCheap)}</dd>
+            <dt>Shelter bed</dt><dd>{fmt(c.shelter)}</dd>
+            <dt>Charity level</dt><dd>{Math.round(c.charity * 100)}%</dd>
+          </dl>
+        </div>
         <div className="eyebrow" style={{ marginBottom: 22 }}>DIFFICULTY · {c.difficulty}/10</div>
         <button {...tipProps("Begin", HELP.begin)} className="primary" style={{ width: "100%" }} onClick={onBegin}>START DAY 1</button>
       </div>

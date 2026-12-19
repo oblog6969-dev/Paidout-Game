@@ -7,3 +7,6 @@ Do:
 No new packages. Do not invent real-world numbers.
 Done when: `npm run build` passes (if blocked say so).
 Result:
+- Implemented the arrival story and existing city/weather conditions, seeded day-1 weather retained through BEGIN, and compatibility for older arrival saves.
+- Added the character clothing caption, adjacent weather/cold-level block, and one shared CSS background info badge (including textareas) with a brief pulse and run-screen help hint.
+- Validation blocked: `npm.cmd run build` fails because `tsc` is not available; project dependencies are not installed. No packages installed. `git diff --check` passed before the final layout adjustment. Stopped as requested; build and visual verification remain incomplete.
