@@ -9,6 +9,8 @@ import { useReducer, useEffect, useLayoutEffect, useRef, useState, useMemo } fro
 import { cityWithOverrides, hasOverrides, jumpDay, prepareRun, readDev, runMeta } from "./admin/dev";
 import DevBanner from "./admin/DevBanner";
 import { useRunClock } from "./admin/useRunClock";
+import Tour from "./Tour";
+import Wiki from "./Wiki";
 
 /* ════════════════════════ 1) DATA ════════════════════════ */
 
@@ -1144,10 +1146,11 @@ function PauseModal({ day, onAnswer }) {
   );
 }
 
-function RunView({ s, act, onMenu, sound, setSound, mode }) {
+function RunView({ s, act, onMenu, sound, setSound, mode, onWiki, onReplay }) {
   const c = cityOf(s);
   const [pv, setPv] = useState(null);
   const [quitAsk, setQuitAsk] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const logRef = useRef(null);
   useEffect(() => {
     if (s.phase !== "event") return;
@@ -1175,7 +1178,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
       <Particles type={WEATHER[s.weather].fx} />
       <Floats fx={s.fx} />
       <div className="wrap" inert={s.phase === "pause"}>
-        <Scene s={s} c={c} />
+        <div data-tour="scene"><Scene s={s} c={c} /></div>
 
         {/* header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 10, gap: 8 }}>
@@ -1196,13 +1199,13 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
 
         {/* rings */}
         <p style={{ fontSize: 12, color: "var(--txd)", margin: "0 0 10px" }}>Hold any item with ⓘ for help</p>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
+        <div data-tour="stats" style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
           {STAT_KEYS.map((k) => <StatRing key={k} k={k} value={s.stats[k]} delta={pv?.[k]} mode={mode} />)}
         </div>
 
         {/* status bar */}
         <div className="bar">
-          <div {...tipProps("Action Points", `${s.ap} AP left. Action cards spend AP shown by dots. Choose actions, then end the day and sleep to refresh them.`)} style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={`${s.ap} action points left`}>
+          <div data-tour="ap" {...tipProps("Action Points", `${s.ap} AP left. Action cards spend AP shown by dots. Choose actions, then end the day and sleep to refresh them.`)} style={{ display: "flex", gap: 5, alignItems: "center" }} aria-label={`${s.ap} action points left`}>
             <span className="eyebrow" style={{ letterSpacing: 2 }}>AP</span>
             {[0, 1, 2, 3].map((i) => <div key={i} style={{ width: 12, height: 12, borderRadius: "50%", border: `2px solid ${i < s.ap ? "var(--ac)" : "var(--bd)"}`, background: i < s.ap ? "rgba(74,158,142,.3)" : "transparent", transition: "all .3s" }} />)}
           </div>
@@ -1212,14 +1215,20 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
             {s.flags.dog && <span {...tipProps("Your dog", "Adds 3 warmth on street nights. Helps automatically when sleeping outside.")} title="Your dog: +3 warmth at night">🐕</span>}{s.flags.evidence && <span {...tipProps("Evidence", "You hold evidence about the job. Keep playing to see how your choices affect the ending.")} title="You hold evidence">📁</span>}
             {!s.inv.coat && !s.inv.blanket && !s.inv.spot && !s.inv.medicine && !s.flags.dog && <span {...tipProps("Inventory", "You have no survival supplies. Buy items through action cards or find them in events.")}>🎒 No gear</span>}
           </div>
-          <div className="mono" style={{ fontSize: 10, color: s.hasJob ? (s.injury > 0 ? "#e8a33a" : "var(--gold)") : "#e5534b" }}>
+          <div data-tour="job" className="mono" style={{ fontSize: 10, color: s.hasJob ? (s.injury > 0 ? "#e8a33a" : "var(--gold)") : "#e5534b" }}>
             {s.hasJob ? (s.injury > 0 ? "💼 Injured" : `💼 Pay: ${fmt(netPay(s.day, s.devConfig?.mult?.pay ?? 1))}`) : `💼 Quit day ${s.quitDay}`}
           </div>
           <div style={{ display: "flex", gap: 6 }}>
+            <button className="ghost" onClick={onWiki}>📖 Wiki</button>
             <button {...tipProps("Sound", HELP.sound)} className="iconbtn" onClick={() => setSound(!sound)} aria-label={sound ? "Mute sound" : "Turn on sound"}>{sound ? "🔊" : "🔈"}</button>
-            <button {...tipProps("Menu", HELP.menu)} className="iconbtn" onClick={onMenu} aria-label="Menu (your game is saved)">☰</button>
+            <button className="iconbtn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Run menu" aria-expanded={menuOpen}>☰</button>
           </div>
         </div>
+
+        {menuOpen && <div className="panel" style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          <button className="ghost" onClick={() => { setMenuOpen(false); onReplay(); }}>Replay tour</button>
+          <button {...tipProps("City menu", HELP.menu)} className="ghost" onClick={onMenu}>City menu</button>
+        </div>}
 
         {tip && (
           <div className="tip">
@@ -1238,7 +1247,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
         {s.phase === "actions" && (
           <>
             <div className="eyebrow" style={{ marginBottom: 8 }}>Choose actions · {s.ap} AP left</div>
-            <div className="grid3">
+            <div className="grid3" data-tour="actions">
               {ACTIONS.map((a) => <ActionCard key={a.id} a={a} s={s} c={c} onAct={(id) => act({ type: "ACT", id })} onPv={setPv} mode={mode} />)}
               {s.hasJob && (
                 <button {...tipProps("Quit the job", HELP.quit)} className="act danger" onClick={() => setQuitAsk(true)}>
@@ -1247,7 +1256,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode }) {
                 </button>
               )}
             </div>
-            <button {...tipProps("End day", HELP.endDay)} className="primary" style={{ marginTop: 14 }} onClick={() => act({ type: "END_DAY" })}>
+            <button data-tour="end-day" {...tipProps("End day", HELP.endDay)} className="primary" style={{ marginTop: 14 }} onClick={() => act({ type: "END_DAY" })}>
               {s.ap > 0 ? `END DAY (${s.ap} AP left) →` : "END DAY → CHOOSE SLEEP"}
             </button>
           </>
@@ -1364,7 +1373,7 @@ function EndingView({ s, onAgain }) {
   );
 }
 
-function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
+function TitleView({ saved, onStart, onContinue, prefs, setPrefs, onWiki, onReplay }) {
   const [how, setHow] = useState(false);
   const runs = LS.get(KEYS.runs, []);
   return (
@@ -1411,6 +1420,8 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs }) {
           <button {...tipProps("Sound", HELP.sound)} className="ghost" onClick={() => setPrefs({ ...prefs, sound: !prefs.sound })}>{prefs.sound ? "🔊 Sound on" : "🔈 Sound off"}</button>
           <button {...tipProps("Tips", HELP.tips)} className="ghost" onClick={() => setPrefs({ ...prefs, tips: !prefs.tips })}>{prefs.tips ? "💡 Tips on" : "💡 Tips off"}</button>
           <button {...tipProps("How to play", HELP.how)} className="ghost" onClick={() => setHow(!how)}>❓ How to play</button>
+          <button className="ghost" onClick={onWiki}>📖 Wiki</button>
+          <button className="ghost" onClick={onReplay}>Replay tour</button>
         </div>
         <p style={{ textAlign: "center", fontSize: 12, color: "var(--txd)", marginTop: 8 }}>{prefs.mode === "story" ? "Story mode: arrows show how strong an effect is (↑ to ↑↑↑). — means average." : "Strategy mode: shows exact numbers for every stat and choice."}</p>
         {how && (
@@ -1464,6 +1475,8 @@ export default function LifeSurvival() {
   const { root, popup } = useLongPressHelp();
   const [run, dispatch] = useReducer(reducer, null);
   const [view, setView] = useState("title");
+  const [wikiOpen, setWikiOpen] = useState(false);
+  const [tourRequested, setTourRequested] = useState(false);
   const [saved, setSaved] = useState(() => loadSave());
   const [prefs, setPrefsState] = useState(() => ({ sound: true, tips: true, mode: "story", ...LS.get(KEYS.prefs, {}) }));
   const recorded = useRef(null);
@@ -1509,20 +1522,25 @@ export default function LifeSurvival() {
     <div ref={root} className="lsg">
       <style>{CSS}</style>
       <style>{HELP_CSS}</style>
+      <div data-guide-content>
       <DevBanner active={hasOverrides(activeDev) || !!run?.dev} run={view === "run" ? run : null} act={act} />
       {view === "title" || !run ? (
-        <TitleView saved={saved} prefs={prefs} setPrefs={setPrefs} onStart={start}
+        <TitleView saved={saved} prefs={prefs} setPrefs={setPrefs} onStart={start} onWiki={() => setWikiOpen(true)} onReplay={() => setTourRequested(true)}
           onContinue={() => { dispatch({ type: "LOAD", run: saved }); setView("run"); }} />
       ) : run.phase === "ending" ? (
         <EndingView s={run} onAgain={() => setView("title")} />
       ) : run.phase === "case-file" ? (
         <CaseFileView s={run} onBegin={() => act({ type: "BEGIN" })} />
       ) : (
-        <RunView s={run} act={(a) => (a.type === "TIPS" ? toggleTips(a) : act(a))} sound={prefs.sound} mode={prefs.mode}
+        <RunView s={run} act={(a) => (a.type === "TIPS" ? toggleTips(a) : act(a))} sound={prefs.sound} mode={prefs.mode} onWiki={() => setWikiOpen(true)} onReplay={() => setTourRequested(true)}
           setSound={(v) => setPrefs({ ...prefs, sound: v })}
           onMenu={() => { setSaved(loadSave()); setView("title"); }} />
       )}
+      {tourRequested && <p className="guide-notice" role="status">Tour ready. {view === "title" ? "Choose a city or Continue, then reach the action cards to begin." : "The tour starts when the action cards are available."}</p>}
       {popup}
+      </div>
+      <Tour ready={!wikiOpen && view === "run" && run?.phase === "actions"} requested={tourRequested} onDone={() => setTourRequested(false)} />
+      {wikiOpen && <Wiki actions={ACTIONS} stats={STATS} endings={ENDINGS} city={run ? cityOf(run) : CITIES.berlin} onClose={() => setWikiOpen(false)} />}
     </div>
   );
 }
