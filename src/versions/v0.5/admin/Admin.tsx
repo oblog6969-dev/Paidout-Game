@@ -1,0 +1,37 @@
+import { useEffect, useState } from 'react';
+import Stats from './Stats';
+import Controls from './Controls';
+import Data from './Data';
+import Simulator from './Simulator';
+import { readLocal } from './storage';
+import './admin.css';
+
+export default function Admin() {
+  const [tab, setTab] = useState('Stats');
+  const [snapshot, setSnapshot] = useState(readLocal);
+  const [message, setMessage] = useState('');
+  const [failed, setFailed] = useState(false);
+  const refresh = () => setSnapshot(readLocal());
+  useEffect(() => {
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, []);
+  const perform = (action: () => void, success = '') => {
+    try { action(); refresh(); setFailed(false); setMessage(success); }
+    catch (e) { setFailed(true); setMessage(e instanceof Error ? e.message : String(e)); }
+  };
+  const back = new URL(window.location.href);
+  back.searchParams.delete('dev'); back.searchParams.set('v', 'v0.5');
+  return <main className="paid-admin">
+    <header><div><p className="eyebrow">PAID OUT / DEVELOPER</p><h1>Control + Stats</h1></div><a href={back.pathname + back.search + back.hash}>Back to game ↗</a></header>
+    <aside className="notice"><strong>Local dev tool · NO real security.</strong> This browser-only dashboard has no authentication or backend. Anyone using this browser can inspect or change this local data. It does not show global player analytics.</aside>
+    <nav aria-label="Dashboard tabs">{['Stats', 'Controls', 'Data', 'Simulator'].map(name => <button key={name} aria-pressed={tab === name} onClick={() => { setTab(name); setMessage(''); }}>{name}</button>)}<button className="secondary refresh" onClick={() => perform(refresh, 'Local data refreshed.')}>Refresh</button></nav>
+    {message && <p className={failed ? 'notice' : 'message'} role={failed ? 'alert' : 'status'}>{message}</p>}
+    {!!snapshot.errors.length && <aside className="notice"><strong>Some local data could not be read. Valid keys remain available.</strong>{snapshot.errors.map(e => <p key={e}>{e}</p>)}<p>Export a backup or clear the affected key in Data.</p></aside>}
+    {tab === 'Stats' && <Stats data={snapshot.data} />}
+    {tab === 'Controls' && <Controls data={snapshot.data} perform={perform} />}
+    {tab === 'Data' && <Data data={snapshot.data} perform={perform} />}
+    {tab === 'Simulator' && <Simulator />}
+    <footer>Browser-local records · v0.5 engine · No backend</footer>
+  </main>;
+}

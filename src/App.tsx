@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { latest, versions } from './versions'
 
-const Admin = lazy(() => import('./versions/v0.4/admin/Admin'))
+const Admin = lazy(() => import('./versions/v0.5/admin/Admin'))
 
 function readVersion(): string {
   const v = new URLSearchParams(window.location.search).get('v')
