@@ -1,0 +1,5 @@
+# T8 Long-press help pop-up (UI logic -> codex gpt-6.1-sol)
+owner: codex | branch: t8-popup | allowed_paths: src/versions/v0.4/Game.tsx
+Do: add a pop-up info box. When the player presses and holds (mouse or touch, ~500ms) any interactive item (action cards, stat rings, event choices, buttons, icons), show a small box with the item's name, what it does, and how to use it. Add a helper (e.g. a `tipProps(title, text)` function returning onPointerDown/Up/Leave/Cancel handlers, or a `data-help` attribute with ONE delegated handler on the root) so it is not copy-pasted. Rules: a long press must NOT also fire the item's click; on activation call `navigator.vibrate?.(30)` (guard for unsupported); one tap/click outside the box hides it; Escape also hides it; box stays inside the viewport; ignore scroll movement >10px. Text comes from existing item data plus a short HELP map for stats/buttons. Put new CSS in a SEPARATE const string (e.g. HELP_CSS) rendered next to CSS, so it will not conflict with another task editing CSS. Keep saves compatible. No new packages.
+Done when: `npm run build` passes (if blocked, say so).
+Result:
