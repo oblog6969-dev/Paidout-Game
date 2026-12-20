@@ -13,10 +13,11 @@ Latest version: **v0.5** (default). Older versions stay at `/?v=`. Dashboard: `/
 `npm run typecheck`, `npm test`, `npm run lint`, `npm run build`. CI runs all four on push/PR.
 
 ## Not done / next
-- Owner: fill legal placeholders, legal review, set up Vercel.
+- Owner: fill legal placeholders, fix the items in `docs/legal-review.md`, lawyer review.
+- Owner: give the Vercel GitHub app access to the repo, then `vercel git connect` (project `paidout-game`, analytics already on).
 - Per-stat hide list; real temperatures (needs source); sourced fact per event card.
 - Test intro card, tour, Wiki and Character on a real phone.
 - Phase 5: Neon + API, auth for the dashboard.
 
 ## Tasks
-See `docs/tasks/` (t1-t24: task, owner, result; two files share t14). Agent worktrees live in `.worktrees/` (git-ignored).
+See `docs/tasks/` (t1-t24: task, owner, result; two files share t14). Agent worktrees go in `.worktrees/` (git-ignored); the t14-t24 ones were moved to `_to_delete/worktrees/`.

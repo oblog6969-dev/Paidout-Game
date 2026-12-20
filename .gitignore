@@ -33,3 +33,5 @@ vault/.obsidian/cache
 
 # Agent worktrees, logs, temp dev folders
 .worktrees/
+
+.env*.local

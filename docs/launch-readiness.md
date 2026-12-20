@@ -20,8 +20,8 @@ The client-only "Now" list in section 4 is done (tasks t14-errors to t24 in `doc
 
 Still open:
 - Owner: fill `[OWNER NAME]`, `[CONTACT EMAIL]`, `[EFFECTIVE DATE]`, `[SUPPORT LINK]` in `LICENSE` and `src/components/legal/`.
-- Owner: legal review of the legal pages.
-- Vercel project setup (Analytics only reports once deployed). Set an absolute `og:image` URL after the first deploy.
+- Owner: legal review of the legal pages. A Codex + Antigravity pre-review is in `docs/legal-review.md` (5 high items to fix first).
+- Vercel: project `paidout-game` is created and Web Analytics is enabled. The GitHub link failed because the Vercel GitHub app has no access to this private repo. Owner: grant access, then run `vercel git connect`. After the first production deploy, set an absolute `og:image` URL.
 - 64 lint warnings (`no-explicit-any`).
 - Everything marked [B] waits for Phase 5.
 
