@@ -14,7 +14,7 @@ Latest version: **v0.5** (default). Older versions stay at `/?v=`. Dashboard: `/
 
 ## Not done / next
 - Owner: fill legal placeholders, fix the items in `docs/legal-review.md`, lawyer review.
-- Owner: give the Vercel GitHub app access to the repo, then `vercel git connect` (project `paidout-game`, analytics already on).
+- Live at https://paidout.vercel.app (Vercel project `paidout`, analytics on). Until Git is linked, deploy with `vercel deploy --prod`. Owner: give the Vercel GitHub app access to `Paidout-Game`, then `vercel git connect`.
 - Per-stat hide list; real temperatures (needs source); sourced fact per event card.
 - Test intro card, tour, Wiki and Character on a real phone.
 - Phase 5: Neon + API, auth for the dashboard.
