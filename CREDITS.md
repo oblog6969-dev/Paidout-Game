@@ -28,4 +28,8 @@ No other third-party images, audio, or fonts are in `public/` or `src/`. The fav
 
 ## Game
 
-Game © 2026 Paid Out. All rights reserved.
+Game © 2026 Oblog. All rights reserved.
+
+## Libraries (MIT)
+
+react, react-dom and @vercel/analytics are used under the MIT licence.

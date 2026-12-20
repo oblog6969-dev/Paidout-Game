@@ -13,7 +13,7 @@ Latest version: **v0.5** (default). Older versions stay at `/?v=`. Dashboard: `/
 `npm run typecheck`, `npm test`, `npm run lint`, `npm run build`. CI runs all four on push/PR.
 
 ## Not done / next
-- Owner: fill legal placeholders, fix the items in `docs/legal-review.md`, lawyer review.
+- Owner: fill [CONTACT EMAIL], [EFFECTIVE DATE], [SUPPORT LINK]; lawyer review. High legal items are fixed; medium/low ones are listed in `docs/legal-review.md`.
 - Live at https://paidout.vercel.app (Vercel project `paidout`, analytics on). Pushing to `main` on `Paidout-Game` deploys automatically.
 - Per-stat hide list; real temperatures (needs source); sourced fact per event card.
 - Test intro card, tour, Wiki and Character on a real phone.

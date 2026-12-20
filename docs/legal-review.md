@@ -5,6 +5,9 @@ This is not legal advice. A lawyer should check the final text.
 
 Both reviewers agree on items 1-5.
 
+## Status
+Items 1-5 (High) are fixed in code (2026-12-20): Privacy rewritten (local data, Vercel, GDPR basis/transfers/rights, emails, children, deletion), the feedback button now reads "Save feedback (this device only)", Terms expanded (licence, liability, links, changes), and the owner is "Oblog" in LICENSE, CREDITS.md, Privacy and Terms. Items 6-13 are still open, except the parts of 6, 7 and 8 that the new Terms and Privacy text already covers. Still needed from the owner: [CONTACT EMAIL], [EFFECTIVE DATE], [SUPPORT LINK], and a lawyer check.
+
 ## High
 1. **Privacy omits local data.** The page names only saves, settings and stats. Add: `lsg_v5_save.bak`, `lsg_errors` (50 crash logs with stack traces), `lsg_events` (500 action events), `lsg_feedback` (free text up to 1,000 chars), `lsg_runs`, `lsg_tour_done`.
 2. **"Send feedback" sounds like it uploads.** The ending screen says "Send feedback ... this shapes the next version", but feedback stays in the browser. Reword the button, or say in Privacy that it is stored on this device only. Warn players not to type personal data.

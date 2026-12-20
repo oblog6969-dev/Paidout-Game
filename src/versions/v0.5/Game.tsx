@@ -704,7 +704,7 @@ const HELP = {
   how: "Shows or hides the rules. Tap to learn about AP, survival and the job.",
   share: "Shares your run's record, or copies it to the clipboard. Tap to share.",
   again: "Returns to city selection. Tap to choose a city for a new run.",
-  feedback: "Saves your rating and comment on this device. Tap Send feedback when ready.",
+  feedback: "Saves your rating and comment on this device only. Nothing is sent to us. Tap Save feedback when ready.",
 };
 const tipProps = (title: string, text: string) => ({ "data-help-title": title, "data-help": text });
 const helpEffects = (fx) => Object.entries(fx).filter(([, n]) => typeof n === "number" && n !== 0)
@@ -1391,13 +1391,13 @@ function EndingView({ s, onAgain }) {
       </div>
       <div className="panel" style={{ marginBottom: 16 }}>
         <div className="eyebrow" style={{ marginBottom: 8 }}>Quick feedback</div>
-        {sent ? <p>Saved. Thank you — this shapes the next version.</p> : (
+        {sent ? <p>Saved on this device only. It is not sent to us. Thank you.</p> : (
           <>
             <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-              {[["up", "👍 Fun"], ["down", "👎 Not fun"]].map(([v, l]) => <button {...tipProps(l, "Selects your rating of this run. Tap a rating, then Send feedback to save it.")} key={v} className="ghost" style={{ flex: 1, borderColor: vote === v ? "var(--ac)" : "var(--bd)", color: vote === v ? "var(--ac)" : "var(--txd)" }} onClick={() => setVote(v)}>{l}</button>)}
+              {[["up", "👍 Fun"], ["down", "👎 Not fun"]].map(([v, l]) => <button {...tipProps(l, "Selects your rating of this run. Tap a rating, then Save feedback to save it on this device.")} key={v} className="ghost" style={{ flex: 1, borderColor: vote === v ? "var(--ac)" : "var(--bd)", color: vote === v ? "var(--ac)" : "var(--txd)" }} onClick={() => setVote(v)}>{l}</button>)}
             </div>
-            <textarea {...tipProps("Feedback comment", "Collects your thoughts about the run. Tap and type up to 1,000 characters, then tap Send feedback.")} placeholder="What felt confusing, unfair, or fun?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
-            <button {...tipProps("Send feedback", HELP.feedback)} className="ghost" style={{ marginTop: 8, width: "100%" }} disabled={!vote && !text.trim()} onClick={send}>Send feedback</button>
+            <textarea {...tipProps("Feedback comment", "Collects your thoughts about the run. Tap and type up to 1,000 characters, then tap Save feedback. It stays on this device. Do not type personal details.")} placeholder="What felt confusing, unfair, or fun?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
+            <button {...tipProps("Save feedback", HELP.feedback)} className="ghost" style={{ marginTop: 8, width: "100%" }} disabled={!vote && !text.trim()} onClick={send}>Save feedback (this device only)</button>
           </>
         )}
       </div>
