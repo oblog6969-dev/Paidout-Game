@@ -6,7 +6,7 @@
     "react-dom": "^19.3.1"
   },
   "name": "paid-out",
-  "version": "0.0.1",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Paid Out - Everyone gets paid. Few make it out.",
