@@ -169,3 +169,7 @@ Weak:
 Unchecked, so treat as unverified: coat, medicine, the other shelter and blanket rows, mealGood (except Tokyo), and winter labels.
 
 Methodology warning: `labor` is benchmarked against the statutory minimum wage. That is not what a homeless newcomer with no papers earns in casual day labor, especially in Lagos, Mumbai and Moscow. The CHANGE flags on `labor` should not drive automatic rewrites. Also, the working-day divisors are inconsistent: 21 days for Moscow and 22 for Lagos.
+
+## Decision (2026-12-20): pay stays a game balance value
+
+The user decided that `labor` (daily pay) is a **game balance value, not real-world data**. Treat it like `difficulty` and `charity` (design). The statutory-wage rows above are kept only for reference and must not be applied to the game. The Terms page already says money figures are simplified game values.

@@ -48,7 +48,7 @@ describe('reducer', () => {
   });
   it('ACT work spends AP and is bounded', () => {
     for (const city of cityIds) {
-      let s: any = toActions(begin(city, 11));
+      const s: any = toActions(begin(city, 11));
       if (s.phase !== 'actions') continue;
       const c = cityOf(s);
       const legal = ACTIONS.filter(a => actionStatus(a, s, c).ok);

@@ -17,7 +17,9 @@ AI-powered life survival sim. The player moves through real-world cities under m
 - Do not push to GitHub until the user says so.
 - Keep `neon.ts`, `.neon`, and `@neon/*` packages. Do not use them yet.
 - Do not invent real-world data. City and event numbers need a source.
-- Never commit `node_modules`, `dist`, `.env`, `*.stale`, `_to_delete`.
+- Never commit `node_modules`, `dist`, `.env`, `*.stale`, `_to_delete`, `.worktrees`.
+- Temp dev folders (agent worktrees, logs) go inside this repo under `.worktrees/` (git-ignored), never outside it.
+- City pay (`labor`) is a game balance value, not real-world data.
 
 ## Layout
 - `src/components` UI
