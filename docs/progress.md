@@ -1,16 +1,22 @@
 # Dev progress (2026-12-20)
 
-Latest version: **v0.5** (default). Older versions stay at `/?v=`. Dashboard: `/?dev=1` (local only, no security).
+Latest version: **v0.5** (default). Older versions stay at `/?v=`. Dashboard: `/?dev=1` (dev builds only, or `VITE_ENABLE_DEV=1`; no auth).
 
 ## Done
 - v0.4 polish: readable text, plain wording, sound on by default, long-press help + haptics, arrival intro, weather/cold-level header, ⓘ badges.
 - Dashboard: Stats, Controls (overrides in `lsg_dev`), Data, Simulator (bot sweeps).
 - v0.5: effect-visibility switches, plain explanations, no future-pay hints, first-visit tour, Wiki, animated Character, intro card after city pick (common sense + analysis, then case file).
 
+- Launch prep (client-only): error boundary, save envelope + migrations + export/import, prod dev-tool gate, legal pages, meta/fonts/LICENSE, build stamp, Vitest (57 tests), ESLint, CI, Vercel Analytics. Details: `docs/launch-readiness.md` section 0.
+
+## Checks
+`npm run typecheck`, `npm test`, `npm run lint`, `npm run build`. CI runs all four on push/PR.
+
 ## Not done / next
+- Owner: fill legal placeholders, legal review, set up Vercel.
 - Per-stat hide list; real temperatures (needs source); sourced fact per event card.
 - Test intro card, tour, Wiki and Character on a real phone.
 - Phase 5: Neon + API, auth for the dashboard.
 
 ## Tasks
-See `docs/tasks/` (t1-t14: task, owner, result).
+See `docs/tasks/` (t1-t24: task, owner, result; two files share t14). Agent worktrees live in `.worktrees/` (git-ignored).

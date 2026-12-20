@@ -6,6 +6,27 @@ This is not legal advice. Have a lawyer check the legal items before launch.
 
 ---
 
+## 0. Progress (2026-12-20)
+
+The client-only "Now" list in section 4 is done (tasks t14-errors to t24 in `docs/tasks/`):
+- ErrorBoundary and global handlers, errors logged to `lsg_errors`.
+- Save envelope `{schemaVersion, build, savedAt, state}`, migrations, `.bak` recovery, export/import.
+- Dev tools gated (`DEV_TOOLS`), admin chunk dropped from prod builds.
+- City data sourced in `docs/city-sources.md` (not wired in). City pay stays a game balance value.
+- Favicon, og/meta tags, self-hosted OFL fonts, `CREDITS.md`, `LICENSE` (all rights reserved).
+- Privacy, terms and content-note pages, AI badge, footer links (`?page=`).
+- Build stamp (`__APP_VERSION__`, `__BUILD_SHA__`) on saves and events.
+- Vitest (57 tests), ESLint (0 errors), GitHub Actions CI, Vercel Analytics wired.
+
+Still open:
+- Owner: fill `[OWNER NAME]`, `[CONTACT EMAIL]`, `[EFFECTIVE DATE]`, `[SUPPORT LINK]` in `LICENSE` and `src/components/legal/`.
+- Owner: legal review of the legal pages.
+- Vercel project setup (Analytics only reports once deployed). Set an absolute `og:image` URL after the first deploy.
+- 64 lint warnings (`no-explicit-any`).
+- Everything marked [B] waits for Phase 5.
+
+The audit table below is the original snapshot, kept for reference.
+
 ## 1. Current state (repo audit)
 
 | Area | Status | Notes |
