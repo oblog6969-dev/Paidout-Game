@@ -16,7 +16,7 @@ const STEPS = [
 export function useGuideDialog(onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
-  close.current = onClose;
+  useLayoutEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const content = document.querySelector<HTMLElement>('[data-guide-content]');
@@ -99,11 +99,9 @@ export default function Tour({ ready, requested, onDone }) {
   const [done, setDone] = useState(() => {
     try { return localStorage.getItem(TOUR_KEY) === "1"; } catch { return false; }
   });
-  const [open, setOpen] = useState(false);
-  useEffect(() => { if (ready && (requested || !done)) setOpen(true); }, [ready, requested, done]);
   const finish = () => {
     try { localStorage.setItem(TOUR_KEY, "1"); } catch { /* Still finish when browser storage is unavailable. */ }
-    setDone(true); setOpen(false); onDone();
+    setDone(true); onDone();
   };
-  return open && ready ? <TourSteps onDone={finish} /> : null;
+  return ready && (requested || !done) ? <TourSteps onDone={finish} /> : null;
 }

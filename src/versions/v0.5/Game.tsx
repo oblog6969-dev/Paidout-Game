@@ -920,16 +920,16 @@ function Scene({ s, c }) {
   const dusk = night ? 0.55 : (4 - s.ap) * 0.09;
   const time = night ? "Night" : ["Dusk", "Evening", "Afternoon", "Late morning", "Morning"][s.ap] || "Morning";
   // Brief reaction when the last action helped or hurt (derived from the floating result items)
-  const [reaction, setReaction] = useState<"good" | "bad" | null>(null);
+  const [expiredFxN, setExpiredFxN] = useState<number | null>(null);
   const fxN = s.fx?.n;
+  const items = s.fx?.items || [];
+  const bad = items.filter((i) => i.c === "#e5534b").length, good = items.length - bad;
+  const reaction = fxN && expiredFxN !== fxN ? bad > good ? "bad" : good > 0 ? "good" : null : null;
   useEffect(() => {
-    const items = s.fx?.items || [];
-    if (!fxN || !items.length) return undefined;
-    const bad = items.filter((i) => i.c === "#e5534b").length, good = items.length - bad;
-    setReaction(bad > good ? "bad" : good > 0 ? "good" : null);
-    const t = setTimeout(() => setReaction(null), 1800);
+    if (!fxN) return undefined;
+    const t = setTimeout(() => setExpiredFxN(fxN), 1800);
     return () => clearTimeout(t);
-  }, [fxN]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fxN]);
   const mood = describeMood(s.stats, night, s.injury > 0);
   return (
     <div className="scene" style={{ background: `linear-gradient(180deg,${c.sky[0]} 0%,${c.sky[1]} 45%,${c.sky[2]} 75%,#0b0b14 100%)` }}>
@@ -1176,10 +1176,12 @@ function PauseModal({ day, onAnswer }) {
 
 function RunView({ s, act, onMenu, onImport, sound, setSound, mode, onWiki, onReplay }) {
   const c = cityOf(s);
-  const [pv, setPv] = useState(null);
+  const [pv, setPv] = useState({ phase: s.phase, day: s.day, ap: s.ap, fx: null });
+  const previewExpired = pv.phase !== s.phase || pv.day !== s.day || pv.ap !== s.ap;
+  if (previewExpired) setPv({ phase: s.phase, day: s.day, ap: s.ap, fx: null });
   const hidden = hidePreviews(s);
-  const preview = hidden ? null : pv;
-  const onPreview = (fx) => setPv(hidden ? null : fx);
+  const preview = hidden || previewExpired ? null : pv.fx;
+  const onPreview = (fx) => setPv({ phase: s.phase, day: s.day, ap: s.ap, fx: hidden ? null : fx });
   const [quitAsk, setQuitAsk] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
@@ -1200,7 +1202,6 @@ function RunView({ s, act, onMenu, onImport, sound, setSound, mode, onWiki, onRe
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [s.phase, s.event, s, c, act, quitAsk]);
-  useEffect(() => { setPv(null); }, [s.phase, s.day, s.ap]);
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [s.log.length]);
   const tip = s.tips && TIPS[s.day] && (s.phase === "actions" || s.phase === "event");
   const moneyD = preview?.money ? preview.money : 0;
@@ -1532,6 +1533,7 @@ export default function LifeSurvival() {
   const [wikiOpen, setWikiOpen] = useState(false);
   const [tourRequested, setTourRequested] = useState(false);
   const [saved, setSaved] = useState(() => loadSave());
+  if (saved && view === "run" && run?.phase === "ending") setSaved(null);
   const [prefs, setPrefsState] = useState(() => ({ sound: true, tips: true, mode: "story", ...LS.get(KEYS.prefs, {}) }));
   const recorded = useRef(null);
   const elapsed = useRunClock(run, view, dispatch);
@@ -1544,7 +1546,7 @@ export default function LifeSurvival() {
   useEffect(() => {
     if (!run || view !== "run") return;
     if (run.phase === "ending") {
-      clearSave(); setSaved(null);
+      clearSave();
       const key = runMeta(run).runId;
       if (recorded.current !== key) {
         recorded.current = key;
@@ -1553,7 +1555,7 @@ export default function LifeSurvival() {
         track("run_end", summary);
       }
     } else writeSave(run);
-  }, [run, view]);
+  }, [run, view, prefs.mode]);
 
   const act = (a) => {
     const next = reducer(run, a);
