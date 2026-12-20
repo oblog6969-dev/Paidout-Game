@@ -1,0 +1,7 @@
+export { default as Privacy } from './Privacy'
+export { default as Terms } from './Terms'
+export { default as ContentNote } from './ContentNote'
+export { default as AiBadge } from './AiBadge'
+export { default as LegalPage } from './LegalPage'
+export type { LegalKind } from './LegalPage'
+export { default as LegalFooter } from './LegalFooter'

@@ -1,21 +1,26 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { latest, versions } from './versions'
+import { DEV_TOOLS } from './versions/v0.5/admin/dev'
 
-const Admin = lazy(() => import('./versions/v0.5/admin/Admin'))
+// Inline check (same as DEV_TOOLS) so Vite can drop the admin chunk from prod builds.
+const Admin = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV === '1' ? lazy(() => import('./versions/v0.5/admin/Admin')) : null
+
+const readDev = () => DEV_TOOLS && new URLSearchParams(window.location.search).get('dev') === '1'
 
 function readVersion(): string {
+  if (!DEV_TOOLS) return latest.id
   const v = new URLSearchParams(window.location.search).get('v')
   return versions.some((x) => x.id === v) ? (v as string) : latest.id
 }
 
 export default function App() {
   const [id, setId] = useState(readVersion)
-  const [dev, setDev] = useState(() => new URLSearchParams(window.location.search).get('dev') === '1')
+  const [dev, setDev] = useState(readDev)
 
   useEffect(() => {
     const onPop = () => {
       setId(readVersion())
-      setDev(new URLSearchParams(window.location.search).get('dev') === '1')
+      setDev(readDev())
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -31,11 +36,11 @@ export default function App() {
   const current = versions.find((x) => x.id === id) ?? latest
   const Game = current.Game
 
-  if (dev) return <Suspense fallback={<p>Loading local dashboard…</p>}><Admin /></Suspense>
+  if (dev && Admin) return <Suspense fallback={<p>Loading local dashboard…</p>}><Admin /></Suspense>
 
   return (
     <>
-      <div
+      {DEV_TOOLS && <div
         style={{
           position: 'fixed',
           top: 6,
@@ -59,7 +64,7 @@ export default function App() {
             ))}
           </select>
         </label>
-      </div>
+      </div>}
       <Suspense fallback={null}>
         <Game key={current.id} />
       </Suspense>
