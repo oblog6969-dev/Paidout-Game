@@ -1,6 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { latest, versions } from './versions'
 import { DEV_TOOLS } from './versions/v0.5/admin/dev'
+import { LegalFooter, LegalPage, type LegalKind } from './components/legal'
+
+const LEGAL: LegalKind[] = ['privacy', 'terms', 'content']
+const readPage = () => {
+  const p = new URLSearchParams(window.location.search).get('page') as LegalKind
+  return LEGAL.includes(p) ? p : null
+}
 
 // Inline check (same as DEV_TOOLS) so Vite can drop the admin chunk from prod builds.
 const Admin = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV === '1' ? lazy(() => import('./versions/v0.5/admin/Admin')) : null
@@ -36,6 +43,9 @@ export default function App() {
   const current = versions.find((x) => x.id === id) ?? latest
   const Game = current.Game
 
+  const legal = readPage()
+  if (legal) return <LegalPage kind={legal} />
+
   if (dev && Admin) return <Suspense fallback={<p>Loading local dashboard…</p>}><Admin /></Suspense>
 
   return (
@@ -68,6 +78,7 @@ export default function App() {
       <Suspense fallback={null}>
         <Game key={current.id} />
       </Suspense>
+      <LegalFooter />
     </>
   )
 }
