@@ -14,10 +14,9 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       // Game code uses loose types on purpose (tsconfig strict: false).
       '@typescript-eslint/no-explicit-any': 'warn',
-      // React Compiler-style rules: existing v0.5 patterns; fix in a follow-up, then set back to error.
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/purity': 'warn',
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/refs': 'error',
+      'react-hooks/purity': 'error',
     },
   },
   {
