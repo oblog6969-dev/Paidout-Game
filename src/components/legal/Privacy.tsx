@@ -11,8 +11,16 @@ export default function Privacy() {
 
       <h2 style={h2}>What is stored</h2>
       <p>
-        Your saves, settings and gameplay stats. We have no accounts, no cookies,
-        no ads and no tracking today.
+        Your saves, settings and gameplay stats, kept in your browser. We have no
+        accounts, no cookies and no ads.
+      </p>
+
+      <h2 style={h2}>Visit statistics</h2>
+      <p>
+        The game is hosted on Vercel and uses Vercel Web Analytics to count visits.
+        It does not use cookies. It records pages viewed, referrer, browser, operating
+        system, device type and country, without building a profile of you. See
+        Vercel's privacy notice for details.
       </p>
 
       <h2 style={h2}>Where</h2>
@@ -32,8 +40,8 @@ export default function Privacy() {
 
       <h2 style={h2}>Possible future changes</h2>
       <p>
-        These may be added later: hosting on Vercel, a database on Neon, error
-        reporting, privacy-friendly analytics, and AI-generated story events via an
+        These may be added later: a database on Neon, error
+        reporting, and AI-generated story events via an
         AI provider. If any of this is added, this page will be updated first.
       </p>
 
