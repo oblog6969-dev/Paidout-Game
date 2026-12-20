@@ -60,7 +60,11 @@ export function writeSave(state: SaveState): boolean {
 export function clearSave(): boolean {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw !== null && parseSave(raw) === null) return false;
+    if (raw !== null) {
+      let parsed: SaveEnvelope | null | undefined;
+      try { parsed = parseSave(raw); } catch { if (!backup(raw)) return false; }
+      if (parsed === null) return false; // newer-version save: keep it
+    }
     localStorage.removeItem(KEY);
     return true;
   } catch { return false; }
