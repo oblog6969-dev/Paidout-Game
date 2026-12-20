@@ -21,7 +21,7 @@ The client-only "Now" list in section 4 is done (tasks t14-errors to t24 in `doc
 Still open:
 - Owner: fill `[OWNER NAME]`, `[CONTACT EMAIL]`, `[EFFECTIVE DATE]`, `[SUPPORT LINK]` in `LICENSE` and `src/components/legal/`.
 - Owner: legal review of the legal pages. A Codex + Antigravity pre-review is in `docs/legal-review.md` (5 high items to fix first).
-- Vercel: project `paidout` serves https://paidout.vercel.app with Web Analytics on. It was deployed from this repo with `vercel deploy --prod` (2026-12-20). The project has no Git link yet, because the Vercel GitHub app cannot see `Paidout-Game`. Owner: grant access, then run `vercel git connect https://github.com/oblog6969-dev/Paidout-Game`. The unused project `paidout-game` can be removed. Set an absolute `og:image` URL (https://paidout.vercel.app/og.png).
+- Vercel: project `paidout` serves https://paidout.vercel.app with Web Analytics on. It is linked to `Paidout-Game`: every push to `main` deploys to production, and other branches get preview URLs. The unused project `paidout-game` can be removed. Set an absolute `og:image` URL (https://paidout.vercel.app/og.png).
 - 64 lint warnings (`no-explicit-any`).
 - Everything marked [B] waits for Phase 5.
 
