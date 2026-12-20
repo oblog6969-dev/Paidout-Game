@@ -12,6 +12,8 @@ import { useRunClock } from "./admin/useRunClock";
 import Tour from "./Tour";
 import Wiki from "./Wiki";
 import Character, { describeMood } from "./Character";
+import { BUILD } from "../../buildInfo";
+import { clearSave, exportSave, importSave, readSave, writeSave } from "./save";
 
 /* ════════════════════════ 1) DATA ════════════════════════ */
 
@@ -564,7 +566,7 @@ function scoreOf(s) {
 
 /* ════════════════════════ 3) STORAGE + ANALYTICS ════════════════════════ */
 
-const KEYS = { save: "lsg_v5_save", prefs: "lsg_prefs", runs: "lsg_runs", events: "lsg_events", feedback: "lsg_feedback" };
+const KEYS = { prefs: "lsg_prefs", runs: "lsg_runs", events: "lsg_events", feedback: "lsg_feedback" };
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or blocked */ } },
@@ -573,10 +575,10 @@ const LS = {
 // Local analytics queue. Later: send this queue to Supabase or PostHog.
 function track(type, data = {}) {
   const q = LS.get(KEYS.events, []);
-  q.push({ type, ...data, t: Date.now() });
+  q.push({ type, ...data, t: Date.now(), build: BUILD });
   LS.set(KEYS.events, q.slice(-500));
 }
-function loadSave() { const s = LS.get(KEYS.save, null); return s && s.v === 3 && s.phase !== "ending" ? s : null; }
+function loadSave() { const s = readSave(() => track("save_corrupt")); return s && s.phase !== "ending" ? s : null; }
 
 /* ════════════════════════ 4) UI ════════════════════════ */
 
@@ -1173,7 +1175,7 @@ function PauseModal({ day, onAnswer }) {
   );
 }
 
-function RunView({ s, act, onMenu, sound, setSound, mode, onWiki, onReplay }) {
+function RunView({ s, act, onMenu, onImport, sound, setSound, mode, onWiki, onReplay }) {
   const c = cityOf(s);
   const [pv, setPv] = useState(null);
   const hidden = hidePreviews(s);
@@ -1181,6 +1183,7 @@ function RunView({ s, act, onMenu, sound, setSound, mode, onWiki, onReplay }) {
   const onPreview = (fx) => setPv(hidden ? null : fx);
   const [quitAsk, setQuitAsk] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const importRef = useRef<HTMLInputElement>(null);
   const logRef = useRef(null);
   useEffect(() => {
     if (s.phase !== "event") return;
@@ -1255,9 +1258,10 @@ function RunView({ s, act, onMenu, sound, setSound, mode, onWiki, onReplay }) {
           </div>
         </div>
 
-        {menuOpen && <div className="panel" style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+        {menuOpen && <div className="panel" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
           <button className="ghost" onClick={() => { setMenuOpen(false); onReplay(); }}>Replay tour</button>
           <button {...tipProps("City menu", HELP.menu)} className="ghost" onClick={onMenu}>City menu</button>
+          <span className="mono" style={{ fontSize: 11 }}>Save file: <button className="ghost" onClick={() => { if (!exportSave()) window.alert("No save file to export."); }}>Export</button> | <button className="ghost" onClick={() => importRef.current?.click()}>Import</button><input ref={importRef} type="file" accept=".json,application/json" style={{ display: "none" }} onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; try { onImport(await importSave(file)); setMenuOpen(false); } catch (error) { window.alert(error instanceof Error ? error.message : "Could not import save."); } e.target.value = ""; }} /></span>
         </div>}
 
         {tip && (
@@ -1541,7 +1545,7 @@ export default function LifeSurvival() {
   useEffect(() => {
     if (!run || view !== "run") return;
     if (run.phase === "ending") {
-      LS.del(KEYS.save); setSaved(null);
+      clearSave(); setSaved(null);
       const key = runMeta(run).runId;
       if (recorded.current !== key) {
         recorded.current = key;
@@ -1549,7 +1553,7 @@ export default function LifeSurvival() {
         LS.set(KEYS.runs, [...LS.get(KEYS.runs, []), summary].slice(-100));
         track("run_end", summary);
       }
-    } else LS.set(KEYS.save, run);
+    } else writeSave(run);
   }, [run, view]);
 
   const act = (a) => {
@@ -1585,6 +1589,7 @@ export default function LifeSurvival() {
       ) : (
         <RunView s={run} act={(a) => (a.type === "TIPS" ? toggleTips(a) : act(a))} sound={prefs.sound} mode={prefs.mode} onWiki={() => setWikiOpen(true)} onReplay={() => setTourRequested(true)}
           setSound={(v) => setPrefs({ ...prefs, sound: v })}
+          onImport={(loaded) => { dispatch({ type: "LOAD", run: loaded }); setSaved(loaded); setView("run"); }}
           onMenu={() => { setSaved(loadSave()); setView("title"); }} />
       )}
       {tourRequested && <p className="guide-notice" role="status">Tour ready. {view === "title" ? "Choose a city or Continue, then reach the action cards to begin." : "The tour starts when the action cards are available."}</p>}

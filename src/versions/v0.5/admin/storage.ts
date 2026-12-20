@@ -19,6 +19,8 @@ export function validateKey(key: string, value: any) {
     case 'lsg_prefs': valid = obj(value) && ['sound', 'tips'].every(k => value[k] === undefined || typeof value[k] === 'boolean') && (value.mode === undefined || ['story', 'strategy'].includes(value.mode)); break;
     case 'lsg_dev': validateDev(value); break;
     case 'lsg_v5_save':
+      // T15: saves are now {schemaVersion, build, savedAt, state}; legacy raw v3 still accepted.
+      if (obj(value) && 'schemaVersion' in value) value = value.state;
       valid = obj(value) && value.v === 3 && city(value.cityId) && Number.isInteger(value.day) && num(value.day, 0, 30) &&
         ['case-file', 'pause', 'event', 'actions', 'night', 'summary', 'ending'].includes(value.phase) &&
         stats(value.stats) &&
