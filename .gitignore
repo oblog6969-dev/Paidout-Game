@@ -30,3 +30,6 @@ vault/.obsidian/workspace*.json
 vault/.obsidian/cache
 .vercel
 .gstack/
+
+# Agent worktrees, logs, temp dev folders
+.worktrees/
