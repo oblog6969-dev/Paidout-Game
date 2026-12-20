@@ -583,7 +583,6 @@ function loadSave() { const s = readSave(() => track("save_corrupt")); return s 
 /* ════════════════════════ 4) UI ════════════════════════ */
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap');
 .lsg{--bg:#090b10;--sf:#111520;--sf2:#181e2c;--bd:#323b52;--tx:#e5e9f2;--txd:#b4bdd0;--txb:#ffffff;--ac:#5ec7b3;--dn:#ff7a72;--ok:#86efac;--warn:#fcd34d;--gold:#f5c754;--mn:'DM Mono',ui-monospace,monospace;--sr:'Bitter',Georgia,serif;
   min-height:100vh;background:var(--bg);color:var(--tx);font-family:var(--sr);font-size:16px;line-height:1.55;position:relative;overflow-x:hidden}
 .lsg *{box-sizing:border-box;margin:0;padding:0}
