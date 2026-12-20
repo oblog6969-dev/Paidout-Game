@@ -7,6 +7,7 @@ export const cities = [];
 const RETRIEVED = "2026-12-20";
 
 // STATUS: draft, partly verified. Not wired into the game. See "Verification" in docs/city-sources.md.
+// labor: kept for reference only. Pay is a game balance value by user decision (2026-12-20); do not wire it in.
 export const SOURCED_CITIES = {
   new_york: {
     labor: {

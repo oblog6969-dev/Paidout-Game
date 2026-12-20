@@ -26,6 +26,6 @@ jobs:
 
       - run: npm test -- --passWithNoTests
 
-      # - run: npm run lint   # enable once ESLint config is added
+      - run: npm run lint
 
       - run: npm run build

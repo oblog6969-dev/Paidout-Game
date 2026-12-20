@@ -1,4 +1,4 @@
-import { Component, type CSSProperties, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type CSSProperties, type ReactNode } from 'react'
 
 const ERR_KEY = 'lsg_errors'
 const SAVE_KEY = 'lsg_v5_save'
@@ -35,7 +35,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     return { failed: true }
   }
 
-  componentDidCatch(error: Error, _info: ErrorInfo) {
+  componentDidCatch(error: Error) {
     reportError(error, 'render')
   }
 
