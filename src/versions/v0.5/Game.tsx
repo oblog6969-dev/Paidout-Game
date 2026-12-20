@@ -1469,8 +1469,29 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs, onWiki, onRepl
   );
 }
 
+function IntroCard({ c, onContinue }) {
+  return (
+    <div className="wrap" style={{ paddingTop: 44 }}>
+      <div className="panel" style={{ maxWidth: 440, margin: "0 auto", textAlign: "center", padding: 24 }}>
+        <div className="eyebrow" style={{ letterSpacing: 5, marginBottom: 12 }}>YOUR NEW SITUATION</div>
+        <div style={{ fontSize: 42, marginBottom: 8 }} aria-hidden="true">{c.icon}</div>
+        <h1 style={{ color: "var(--txb)", margin: "0 0 12px" }}>Welcome to {c.name}</h1>
+        <div style={{ textAlign: "left", lineHeight: 1.6 }}>
+          <p style={{ margin: "0 0 12px" }}>Your old life is gone. You have no money, no home and no one to call. Nobody is coming to save you.</p>
+          <p style={{ margin: "0 0 12px" }}>Each day you have a few actions. Every choice costs time, money or health, and the city does not wait.</p>
+          <p style={{ margin: "0 0 12px" }}>Use your common sense. Read the weather, check prices, and think about tonight before you spend today.</p>
+          <p style={{ margin: "0 0 20px" }}>Analyse every offer. A cheap shortcut can cost you more later. Survive long enough and you may find a way out.</p>
+        </div>
+        <button className="primary" style={{ width: "100%" }} onClick={onContinue}>I UNDERSTAND</button>
+      </div>
+    </div>
+  );
+}
+
 function CaseFileView({ s, onBegin }) {
+  const [introDone, setIntroDone] = useState(false);
   const c = CITIES[s.cityId];
+  if (!introDone) return <IntroCard c={c} onContinue={() => setIntroDone(true)} />;
   const W = WEATHER[s.weather];
   const cold = coldLevel(s.weather, c);
   const caseNumber = String((s.seed >>> 0) % 1000000).padStart(6, "0");
