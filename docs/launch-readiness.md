@@ -124,7 +124,7 @@ The audit table below is the original snapshot, kept for reference.
 | Audit | Audit log, backup and branch status, runbook link |
 
 ### Schema additions to `docs/db-schema.sql`
-`players`, `sessions`, `feedback`, `save_snapshots`, `content_versions`, `config`/`flags`, `ai_generations`, `announcements`, `admin_audit`. Also add `build_version` and `player_id` columns to `runs` and `run_events`.
+`players`, `sessions`, `save_snapshots`, `content_versions`, `config`/`flags`, `ai_generations`, `announcements`, `admin_audit`. Already live (2026-12-19): `runs` (with `player_id`, `game_version`), `events`, `feedback`.
 
 ---
 
