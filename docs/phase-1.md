@@ -16,5 +16,12 @@ Goal: a playable 30-day loop with money pressure, no UI polish, no AI, no databa
 - What ends a run early (money below zero? stat at zero?)
 - Story / Strategy toggle now or later?
 
+## Answers (2026-12-21)
+- Stats: keep the six in the game.
+- City numbers: official and open sources only. Items with none stay marked as estimates.
+- Cities: look for more candidates.
+- A run ends early on quit or health 0 (v0.6).
+- Story / Strategy toggle: already in the game since v0.4.
+
 ## Rules
 Engine stays pure functions (no UI, no network). See `CLAUDE.md`.

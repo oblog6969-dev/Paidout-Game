@@ -35,3 +35,11 @@ Rules: the database URL never reaches the browser. Never commit secrets.
 - [ ] Per-stat hide list in the dashboard (skipped in v0.5)
 - [ ] Real temperatures (needs a sourced dataset per city, e.g. published climate averages)
 - [ ] Wiki copy in the vault; playtest tour on a real phone
+
+## v0.6
+- [x] Quitting ends the run
+- [x] Compare score with earlier runs on this device
+- [x] Share card image (share or download)
+- [ ] Compare with other players (needs the API)
+- [ ] City numbers from official and open sources, then scaled for game balance
+- [ ] More cities (London, São Paulo suggested)
