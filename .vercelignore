@@ -1,0 +1,8 @@
+node_modules
+dist
+_to_delete
+.worktrees
+vault
+.env
+.env*.local
+*.stale

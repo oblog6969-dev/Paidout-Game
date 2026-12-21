@@ -1,16 +1,34 @@
-import { Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { latest, versions } from './versions'
+import { DEV_TOOLS } from './versions/v0.5/admin/dev'
+import { LegalFooter, LegalPage, type LegalKind } from './components/legal'
+
+const LEGAL: LegalKind[] = ['privacy', 'terms', 'content']
+const readPage = () => {
+  const p = new URLSearchParams(window.location.search).get('page') as LegalKind
+  return LEGAL.includes(p) ? p : null
+}
+
+// Inline check (same as DEV_TOOLS) so Vite can drop the admin chunk from prod builds.
+const Admin = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV === '1' ? lazy(() => import('./versions/v0.5/admin/Admin')) : null
+
+const readDev = () => DEV_TOOLS && new URLSearchParams(window.location.search).get('dev') === '1'
 
 function readVersion(): string {
+  if (!DEV_TOOLS) return latest.id
   const v = new URLSearchParams(window.location.search).get('v')
   return versions.some((x) => x.id === v) ? (v as string) : latest.id
 }
 
 export default function App() {
   const [id, setId] = useState(readVersion)
+  const [dev, setDev] = useState(readDev)
 
   useEffect(() => {
-    const onPop = () => setId(readVersion())
+    const onPop = () => {
+      setId(readVersion())
+      setDev(readDev())
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -25,9 +43,14 @@ export default function App() {
   const current = versions.find((x) => x.id === id) ?? latest
   const Game = current.Game
 
+  const legal = readPage()
+  if (legal) return <LegalPage kind={legal} />
+
+  if (dev && Admin) return <Suspense fallback={<p>Loading local dashboard…</p>}><Admin /></Suspense>
+
   return (
     <>
-      <div
+      {DEV_TOOLS && <div
         style={{
           position: 'fixed',
           top: 6,
@@ -51,10 +74,11 @@ export default function App() {
             ))}
           </select>
         </label>
-      </div>
+      </div>}
       <Suspense fallback={null}>
         <Game key={current.id} />
       </Suspense>
+      <LegalFooter />
     </>
   )
 }

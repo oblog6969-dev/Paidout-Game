@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [paid-out, versions]
 ---
 # Versions
@@ -6,7 +6,8 @@ tags: [paid-out, versions]
 | Version | Source | Folder |
 |---|---|---|
 | v2 | life_survival_game.jsx | `src/versions/v2/Game.tsx` |
-| v0.3 | life_survival_game_v03.jsx | `src/versions/v0.3/Game.tsx` (latest, default) |
+| v0.3 | life_survival_game_v03.jsx | `src/versions/v0.3/Game.tsx` |
+| v0.4 | copy of v0.3 + features from `docs/plan-summary.md` | `src/versions/v0.4/Game.tsx` (latest, default) |
 
 ## Add a new version (v0.4+)
 1. Create `src/versions/v0.4/Game.tsx` with a default-exported component.
@@ -14,3 +15,6 @@ tags: [paid-out, versions]
 3. Run `npm run build`.
 4. Commit, tag `v0.4`.
 5. Open `/?v=v0.4`. The last entry is the default.
+
+## v0.5 (latest, default)
+Copy of v0.4 with: effect-visibility dashboard switches, plain explanations in pop-ups, no future-pay hints, first-visit tour, in-game Wiki, animated Character. Folder `src/versions/v0.5/` (Game.tsx, Character.tsx, Tour.tsx, Wiki.tsx, admin/). Save key `lsg_v5_save`. Dashboard: `/?dev=1`.

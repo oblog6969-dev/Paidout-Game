@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [paid-out, plan]
 ---
 # Roadmap
@@ -16,3 +16,22 @@ tags: [paid-out, plan]
 1. Core engine 2. World and economy (8 cities) 3. AI events and story 4. NPCs 5. API and analytics
 
 Rules: the database URL never reaches the browser. Never commit secrets.
+
+## v0.4 (from docs/plan-summary.md)
+- [x] Share button on ending (text record)
+- [x] Record of 30 Days: story paragraph, hardest night, where the AP went
+- [x] Number-key choices (1-4)
+- [x] Story / Strategy toggle (arrows vs numbers). Known gap: floating popups, day summary, night notes and job pay still show exact numbers in Story mode
+- [ ] Sourced fact on each event card (needs sources)
+- [x] Pauses on days 5, 15, 25: "Would you have quit by now?"
+- [x] Day 0 case file (share button on case file: not yet)
+
+## v0.5
+- [x] Dashboard: hide effect previews / result numbers (player instinct mode)
+- [x] Plain-language explanations in long-press pop-ups
+- [x] No future job pay shown (player ignorance is part of the design)
+- [x] First-visit tour + in-game Wiki
+- [x] Animated Character tied to stats and emotion
+- [ ] Per-stat hide list in the dashboard (skipped in v0.5)
+- [ ] Real temperatures (needs a sourced dataset per city, e.g. published climate averages)
+- [ ] Wiki copy in the vault; playtest tour on a real phone
