@@ -1,10 +1,11 @@
 # Dev progress (2026-12-20)
 
-Latest version: **v0.5** (default). Older versions stay at `/?v=`. Dashboard: `/?dev=1` (dev builds only, or `VITE_ENABLE_DEV=1`; no auth).
+Latest version: **v0.6** (default). Older versions stay at `/?v=`. Dashboard: `/?dev=1` (dev builds only, or `VITE_ENABLE_DEV=1`; no auth).
 
 ## Done
 - v0.4 polish: readable text, plain wording, sound on by default, long-press help + haptics, arrival intro, weather/cold-level header, ⓘ badges.
 - Dashboard: Stats, Controls (overrides in `lsg_dev`), Data, Simulator (bot sweeps).
+- v0.6: quitting ends the run (new ending "The One Who Walked"), comparison with earlier runs on this device, hardest day = biggest health drop, share card image. Own save key `lsg_v6_save`.
 - v0.5: effect-visibility switches, plain explanations, no future-pay hints, first-visit tour, Wiki, animated Character, intro card after city pick (common sense + analysis, then case file).
 
 - Launch prep (client-only): error boundary, save envelope + migrations + export/import, prod dev-tool gate, legal pages, meta/fonts/LICENSE, build stamp, Vitest (57 tests), ESLint, CI, Vercel Analytics. Details: `docs/launch-readiness.md` section 0.
