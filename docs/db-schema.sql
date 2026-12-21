@@ -1,7 +1,7 @@
 -- Neon schema applied to project "Paid Out" (flat-fire-11928819), branch production.
 -- Applied 2026-12-19. Replaced the empty runs/run_events tables.
 -- Stat-agnostic: game state lives in jsonb until Phase 1 fixes the stats.
--- Not used by the app yet (no /api endpoints).
+-- Used by the /api functions (api/*.ts). Branch `preview` is a copy for Vercel Preview.
 
 CREATE TABLE runs (
   id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
