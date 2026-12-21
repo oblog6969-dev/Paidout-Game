@@ -23,7 +23,7 @@ Other scripts: `npm run build`, `npm run preview`.
 
 Each game version lives in `src/versions/<id>/Game.tsx` and is listed in `src/versions/index.ts`. The last entry is the default; open another with `?v=v2`.
 
-**Add a new version:** create `src/versions/v0.4/Game.tsx` (default export), add one line at the end of `src/versions/index.ts`, run `npm run build`, commit, tag `v0.4`.
+**Add a new version:** copy the latest version folder to `src/versions/<id>/`, give it its own save key and `VERSION` constant (keep its `sync` calls so it sends data to `/api`), add one line at the end of `src/versions/index.ts`, run `npm run build`, commit, tag it. The latest is `v0.6`.
 
 ## Project layout
 
