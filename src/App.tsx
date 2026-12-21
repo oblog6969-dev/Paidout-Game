@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { latest, versions } from './versions'
-import { DEV_TOOLS } from './versions/v0.5/admin/dev'
+import { DEV_TOOLS } from './versions/v0.6/admin/dev'
 import { LegalFooter, LegalPage, type LegalKind } from './components/legal'
 
 const LEGAL: LegalKind[] = ['privacy', 'terms', 'content']
@@ -10,7 +10,7 @@ const readPage = () => {
 }
 
 // Inline check (same as DEV_TOOLS) so Vite can drop the admin chunk from prod builds.
-const Admin = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV === '1' ? lazy(() => import('./versions/v0.5/admin/Admin')) : null
+const Admin = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV === '1' ? lazy(() => import('./versions/v0.6/admin/Admin')) : null
 
 const readDev = () => DEV_TOOLS && new URLSearchParams(window.location.search).get('dev') === '1'
 
