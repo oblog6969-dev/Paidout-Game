@@ -46,7 +46,7 @@ public/          static assets
 4. **NPCs and relationships**.
 5. **API and analytics**.
 
-Later: Neon database and Vercel hosting (not set up yet).
+Hosting: Vercel. Database: Neon tables `runs`, `events`, `feedback` exist (see `docs/db-schema.sql`), but the game does not use them yet.
 
 See [CLAUDE.md](CLAUDE.md) for project rules and [docs/plan-summary.md](docs/plan-summary.md) for the design plan.
 
