@@ -23,7 +23,7 @@ Still open:
 - Owner: legal review of the legal pages. A Codex + Antigravity pre-review is in `docs/legal-review.md` (the 5 high items are fixed; medium and low items remain).
 - Vercel: project `paidout` serves https://paidout.vercel.app with Web Analytics on. It is linked to `Paidout-Game`: every push to `main` deploys to production, and other branches get preview URLs. The unused project `paidout-game` can be removed. Set an absolute `og:image` URL (https://paidout.vercel.app/og.png).
 - 64 lint warnings (`no-explicit-any`).
-- Everything marked [B] waits for Phase 5.
+- Backend started (2026-12-21): `/api` run, event, feedback and stats endpoints on Neon, with input checks and rate limits, and background sync from the game. Needs `DATABASE_URL` set in Vercel. Other [B] items are still open.
 
 The audit table below is the original snapshot, kept for reference.
 

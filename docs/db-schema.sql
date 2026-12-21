@@ -1,7 +1,7 @@
 -- Neon schema applied to project "Paid Out" (flat-fire-11928819), branch production.
 -- Applied 2026-12-19. Replaced the empty runs/run_events tables.
 -- Stat-agnostic: game state lives in jsonb until Phase 1 fixes the stats.
--- Not used by the app yet (no /api endpoints).
+-- Used by the /api functions (api/*.ts). Branch `preview` is a copy for Vercel Preview.
 
 CREATE TABLE runs (
   id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -36,3 +36,10 @@ CREATE TABLE feedback (
   message    text CHECK (char_length(message) <= 2000),
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Added 2026-12-21: indexes on run_id and created_at (spec Phase 3, step 3).
+-- events.run_id is covered by UNIQUE (run_id, seq).
+CREATE INDEX runs_started_at_idx     ON runs (started_at);
+CREATE INDEX events_created_at_idx   ON events (created_at);
+CREATE INDEX feedback_run_id_idx     ON feedback (run_id);
+CREATE INDEX feedback_created_at_idx ON feedback (created_at);

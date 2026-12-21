@@ -32,7 +32,10 @@ src/versions     game versions + registry
 src/components   UI
 src/data         cities, events, endings
 src/engine       salary, stats, day loop
-src/ai           narrative stubs (no API wired yet)
+src/ai           narrative stubs (no AI wired yet)
+src/sync         background sync of runs, events, feedback to /api
+api/             Vercel functions: run, event, feedback, stats
+server/          shared API code: input checks, rate limits, Neon client
 docs/            plan and notes
 vault/           Obsidian vault: progress log and plan
 public/          static assets
@@ -46,7 +49,20 @@ public/          static assets
 4. **NPCs and relationships**.
 5. **API and analytics**.
 
-Hosting: Vercel. Database: Neon tables `runs`, `events`, `feedback` exist (see `docs/db-schema.sql`), but the game does not use them yet.
+Hosting: Vercel. Database: Neon tables `runs`, `events`, `feedback` (see `docs/db-schema.sql`).
+
+## API
+
+The game saves to localStorage first. In production builds it also sends a copy to `/api` in the background, and retries if a send fails. Players are anonymous: a random id in `lsg_player`.
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/run` | Create a run, or record how it ended |
+| `POST /api/event` | Store up to 50 game events for one run |
+| `POST /api/feedback` | Store a rating (1 to 5) and/or a comment |
+| `GET /api/stats` | Run totals per version and per ending |
+
+Needs `DATABASE_URL` in Vercel (Production: Neon branch `production`; Preview: Neon branch `preview`). It is server only: never give it a `VITE_` prefix. A new game version sends data only if its `Game.tsx` calls `sync` from `src/sync/outbox.ts`.
 
 See [CLAUDE.md](CLAUDE.md) for project rules and [docs/plan-summary.md](docs/plan-summary.md) for the design plan.
 

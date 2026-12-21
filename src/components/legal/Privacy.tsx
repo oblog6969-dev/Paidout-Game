@@ -15,10 +15,23 @@ export default function Privacy() {
         <code>lsg_</code>): your current save and a backup save, settings (sound, tips,
         display mode), whether you finished the tour, summaries of finished runs, a local
         log of recent in-game actions, error details (up to 50 recent crash records, used
-        for debugging), and any feedback you choose to save on the ending screen (a rating
-        and a comment of up to 1,000 characters). This data stays on your device and is
-        not sent to us. Please do not type personal details into the feedback box. We have
-        no accounts, no cookies and no ads.
+        for debugging), any feedback you send from the ending screen, a random player ID
+        (<code>lsg_player</code>) and a queue of game data waiting to be sent. We have no
+        accounts, no cookies and no ads.
+      </p>
+
+      <h2 style={h2}>What is sent to us</h2>
+      <p>
+        To see how the game is played and balanced, the game sends a copy of some game data
+        to our database in the background: for each run, the version, city, start and end
+        time, the day it ended, the ending and the final score and money; the in-game
+        actions and choices you make, with the day; and any feedback you send (a rating and
+        a comment of up to 1,000 characters). Each record carries the random player ID, not
+        your name or email. Please do not type personal details into the feedback box. The
+        database is hosted by Neon Inc. on Amazon Web Services in the United States. If a
+        send fails, the game keeps the data on your device and tries again later. Runs that
+        use developer tools are not sent. We publish only totals, such as runs per version
+        and per ending.
       </p>
 
       <h2 style={h2}>Hosting and visit statistics</h2>
@@ -43,9 +56,9 @@ export default function Privacy() {
       <h2 style={h2}>Legal basis, transfers and your rights</h2>
       <p>
         Where EU or UK data protection law applies, we rely on legitimate interests
-        (GDPR Art. 6(1)(f)) to run and secure the game, measure basic traffic and reply
-        to messages. Data processed by Vercel may be transferred to the United States,
-        under the safeguards Vercel provides (such as the EU-US Data Privacy Framework or
+        (GDPR Art. 6(1)(f)) to run and secure the game, measure basic traffic and gameplay,
+        and reply to messages. Data processed by Vercel and Neon may be transferred to the United States,
+        under the safeguards they provide (such as the EU-US Data Privacy Framework or
         Standard Contractual Clauses). You may ask us for access to, correction or deletion
         of, or restriction of any personal data we hold about you (for example an email
         you sent us), and you may object to processing. You may also complain to your local
@@ -61,22 +74,22 @@ export default function Privacy() {
 
       <h2 style={h2}>How long</h2>
       <p>
-        On your device: until you delete it or your browser clears it. We do not keep a
-        copy. Visit statistics are kept by Vercel under its own retention rules.
+        On your device: until you delete it or your browser clears it. In our database:
+        [RETENTION PERIOD]. Visit statistics are kept by Vercel under its own retention rules.
       </p>
 
       <h2 style={h2}>How to delete</h2>
       <p>
         Clear this site's data in your browser settings to remove everything the game
-        stores. The "Start fresh" button on the crash screen keeps a backup save on your
+        stores. To delete the game data we hold, email [CONTACT EMAIL] with your player ID
+        (the <code>lsg_player</code> value in this site's storage). The "Start fresh" button on the crash screen keeps a backup save on your
         device. Save files you exported stay wherever you saved them. An in-game delete
         button may be added later.
       </p>
 
       <h2 style={h2}>Possible future changes</h2>
       <p>
-        These may be added later: a database on Neon, error
-        reporting, and AI-generated story events via an
+        These may be added later: error reporting, and AI-generated story events via an
         AI provider. If any of this is added, this page will be updated first.
       </p>
 

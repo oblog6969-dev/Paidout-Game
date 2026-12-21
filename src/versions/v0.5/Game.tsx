@@ -13,7 +13,10 @@ import Tour from "./Tour";
 import Wiki from "./Wiki";
 import Character, { describeMood } from "./Character";
 import { BUILD } from "../../buildInfo";
+import { sync } from "../../sync/outbox";
 import { clearSave, exportSave, importSave, readSave, writeSave } from "./save";
+
+const VERSION = "v0.5";
 
 /* ════════════════════════ 1) DATA ════════════════════════ */
 
@@ -573,10 +576,16 @@ const LS = {
   del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
 // Local analytics queue. Later: send this queue to Supabase or PostHog.
-function track(type, data = {}) {
+function track(type, data: any = {}) {
   const q = LS.get(KEYS.events, []);
   q.push({ type, ...data, t: Date.now(), build: BUILD });
   LS.set(KEYS.events, q.slice(-500));
+  // Copy to the server in the background. Dev runs stay local; run_end goes as the run row.
+  if (data.runId && !data.dev && type !== "run_end") {
+    const rest = { ...data, build: BUILD };
+    for (const k of ["runId", "seed", "city", "dev", "day", "id"]) delete rest[k];
+    sync.event(data.runId, { day: data.day, type, choice: data.id, data: rest });
+  }
 }
 function loadSave() { const s = readSave(() => track("save_corrupt")); return s && s.phase !== "ending" ? s : null; }
 
@@ -704,7 +713,7 @@ const HELP = {
   how: "Shows or hides the rules. Tap to learn about AP, survival and the job.",
   share: "Shares your run's record, or copies it to the clipboard. Tap to share.",
   again: "Returns to city selection. Tap to choose a city for a new run.",
-  feedback: "Saves your rating and comment on this device only. Nothing is sent to us. Tap Save feedback when ready.",
+  feedback: "Saves your rating and comment on this device and sends a copy to us, linked to a random player ID, not your name. Tap Send feedback when ready.",
 };
 const tipProps = (title: string, text: string) => ({ "data-help-title": title, "data-help": text });
 const helpEffects = (fx) => Object.entries(fx).filter(([, n]) => typeof n === "number" && n !== 0)
@@ -1351,6 +1360,7 @@ function EndingView({ s, onAgain }) {
     const q = LS.get(KEYS.feedback, []);
     q.push({ t: Date.now(), ...runMeta(s), ending: s.ending, day: s.day, vote, text: text.slice(0, 1000) });
     LS.set(KEYS.feedback, q.slice(-200)); track("feedback", { ...runMeta(s), vote, len: text.length }); setSent(true);
+    if (!s.dev) sync.feedback({ runId: runMeta(s).runId, rating: vote === "up" ? 5 : vote === "down" ? 1 : null, message: text.trim().slice(0, 1000) || null });
   };
   return (
     <div className="wrap" style={{ paddingTop: 40 }}>
@@ -1391,13 +1401,13 @@ function EndingView({ s, onAgain }) {
       </div>
       <div className="panel" style={{ marginBottom: 16 }}>
         <div className="eyebrow" style={{ marginBottom: 8 }}>Quick feedback</div>
-        {sent ? <p>Saved on this device only. It is not sent to us. Thank you.</p> : (
+        {sent ? <p>Saved on this device and sent to us. Thank you.</p> : (
           <>
             <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-              {[["up", "👍 Fun"], ["down", "👎 Not fun"]].map(([v, l]) => <button {...tipProps(l, "Selects your rating of this run. Tap a rating, then Save feedback to save it on this device.")} key={v} className="ghost" style={{ flex: 1, borderColor: vote === v ? "var(--ac)" : "var(--bd)", color: vote === v ? "var(--ac)" : "var(--txd)" }} onClick={() => setVote(v)}>{l}</button>)}
+              {[["up", "👍 Fun"], ["down", "👎 Not fun"]].map(([v, l]) => <button {...tipProps(l, "Selects your rating of this run. Tap a rating, then Send feedback to save and send it.")} key={v} className="ghost" style={{ flex: 1, borderColor: vote === v ? "var(--ac)" : "var(--bd)", color: vote === v ? "var(--ac)" : "var(--txd)" }} onClick={() => setVote(v)}>{l}</button>)}
             </div>
-            <textarea {...tipProps("Feedback comment", "Collects your thoughts about the run. Tap and type up to 1,000 characters, then tap Save feedback. It stays on this device. Do not type personal details.")} placeholder="What felt confusing, unfair, or fun?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
-            <button {...tipProps("Save feedback", HELP.feedback)} className="ghost" style={{ marginTop: 8, width: "100%" }} disabled={!vote && !text.trim()} onClick={send}>Save feedback (this device only)</button>
+            <textarea {...tipProps("Feedback comment", "Collects your thoughts about the run. Tap and type up to 1,000 characters, then tap Send feedback. It is saved on this device and sent to us. Do not type personal details.")} placeholder="What felt confusing, unfair, or fun?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} />
+            <button {...tipProps("Send feedback", HELP.feedback)} className="ghost" style={{ marginTop: 8, width: "100%" }} disabled={!vote && !text.trim()} onClick={send}>Send feedback</button>
           </>
         )}
       </div>
@@ -1553,6 +1563,7 @@ export default function LifeSurvival() {
         const summary = { t: Date.now(), ...runMeta(run), mode: run.mode ?? prefs.mode, deathCause: run.deathCause ?? null, durationMs: run.durationMs ?? 0, history: (run.history || []).slice(-30), seed: run.seed, city: run.cityId, ending: run.ending, day: run.day, money: run.money, quitDay: run.quitDay, pauseAnswers: run.pauseAnswers ?? {}, score: scoreOf(run), tags: run.tags };
         LS.set(KEYS.runs, [...LS.get(KEYS.runs, []), summary].slice(-100));
         track("run_end", summary);
+        if (!run.dev) sync.runEnd({ id: key, version: VERSION, city: run.cityId, day: run.day, ending: run.ending, state: { score: summary.score, money: run.money, endReason: run.endReason ?? null, deathCause: summary.deathCause, quitDay: run.quitDay ?? null, mode: summary.mode, durationMs: summary.durationMs, build: BUILD } });
       }
     } else writeSave(run);
   }, [run, view, prefs.mode]);
@@ -1569,6 +1580,7 @@ export default function LifeSurvival() {
     const runId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     recorded.current = null;
     dispatch({ type: "START", cityId, seed, tips: prefs.tips, devConfig, runId, mode: prefs.mode });
+    if (!hasOverrides(devConfig)) sync.runStart({ id: runId, version: VERSION, city: cityId });
     track("run_start", { city: cityId, seed, runId, dev: hasOverrides(devConfig) });
     setView("run");
   };
