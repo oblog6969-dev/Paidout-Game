@@ -43,3 +43,5 @@ Rules: the database URL never reaches the browser. Never commit secrets.
 - [ ] Compare with other players (needs the API)
 - [ ] City numbers from official and open sources, then scaled for game balance
 - [ ] More cities (London, São Paulo suggested)
+- [x] Story / Strategy: keep both, Story is the default (decided 2026-12-22)
+- [ ] Later: hide the numbers that still show in Story mode (popups, day summary, night notes)
