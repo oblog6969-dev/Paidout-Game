@@ -64,6 +64,7 @@ The game saves to localStorage first. In production builds it also sends a copy 
 | `GET /api/messages` | Admin: support messages, newest first |
 | `GET /api/analytics` | Admin: recent runs, events and feedback for the dashboard |
 | `POST /api/messages` | Admin: mark a message as read or unread |
+| `GET /api/cleanup` | Daily job: delete runs, events and feedback older than 12 months |
 | `GET /api/stats` | Run totals per version and per ending |
 
 Needs `DATABASE_URL` in Vercel (Production: Neon branch `production`; Preview: Neon branch `preview`). It is server only: never give it a `VITE_` prefix. A new game version sends data only if its `Game.tsx` calls `sync` from `src/sync/outbox.ts`.

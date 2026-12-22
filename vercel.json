@@ -4,6 +4,9 @@
     { "source": "/support", "destination": "/index.html" },
     { "source": "/admin", "destination": "/index.html" }
   ],
+  "schedules": {
+    "cleanup": { "path": "/api/cleanup", "schedule": "0 4 * * *", "requestMethod": "GET" }
+  },
   "headers": [
     { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ]
