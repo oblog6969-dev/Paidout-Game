@@ -6,6 +6,7 @@
     "types": [],
     "skipLibCheck": true,
     "module": "nodenext",
+    "resolveJsonModule": true,
     "moduleResolution": "nodenext",
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",

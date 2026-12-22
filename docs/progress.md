@@ -14,7 +14,7 @@ Latest version: **v0.6** (default). Older versions stay at `/?v=`. Dashboard: `/
 `npm run typecheck`, `npm test`, `npm run lint`, `npm run build`. CI runs all four on push/PR.
 
 ## Not done / next
-- Owner: lawyer review. Privacy promises to delete game data and support messages after 12 months: add a cleanup job before December 2027. High legal items are fixed; medium/low ones are listed in `docs/legal-review.md`.
+- Owner: lawyer review. Game data older than 12 months is deleted daily by `/api/cleanup`. Support messages are not: Privacy says "normally within 12 months", so delete them by hand or extend the job. High legal items are fixed; medium/low ones are listed in `docs/legal-review.md`.
 - Live at https://paidout.vercel.app (Vercel project `paidout`, analytics on). Pushing to `main` on `Paidout-Game` deploys automatically.
 - Per-stat hide list; real temperatures (needs source); sourced fact per event card.
 - Test intro card, tour, Wiki and Character on a real phone.
