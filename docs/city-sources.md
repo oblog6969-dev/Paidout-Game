@@ -1,4 +1,47 @@
-# City Economy & Climate Sources (T17)
+# City prices and climate sources
+
+## Prices in the game (v0.6, 2026-12-22)
+
+**Source:** World Bank, International Comparison Program (ICP) 2021, price level index (World = 100). Licence: [CC BY 4.0](https://datacatalog.worldbank.org/search/dataset/0066092/international-comparison-program-2021). Retrieved 2026-12-22 from the [World Bank API](https://api.worldbank.org/v2/sources/90/country/USA;JPN;DEU;IND;RUT;NGA/series/1111000;1103000;1105000;9080000/classification/PX.WL/time/YR2021?format=json&per_page=1000).
+
+**Formula:** city price = Berlin base price × (country price level ÷ Germany price level). Rounded to whole dollars from $10 up, one decimal below.
+
+| Country (city) | Restaurants and hotels | Clothing and footwear | Furnishings | Health |
+| :--- | ---: | ---: | ---: | ---: |
+| United States (New York) | 142.00 | 122.80 | 114.44 | 207.91 |
+| Japan (Tokyo) | 147.86 | 134.51 | 135.75 | 97.16 |
+| Germany (Berlin) | 149.25 | 129.80 | 123.14 | 117.52 |
+| India (Mumbai) | 39.13 | 36.94 | 47.41 | 23.03 |
+| Russian Federation (Moscow) | 53.58 | 85.42 | 63.02 | 32.10 |
+| Nigeria (Lagos) | 50.19 | 40.84 | 42.90 | 32.90 |
+
+Used for: meals and shelter bed = restaurants and hotels; coat = clothing; blanket = furnishings; medicine = health.
+
+| City | Cheap meal | Good meal | Shelter | Coat | Blanket | Medicine | Day labor |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| New York | 7 → 3.8 | 18 → 11 | 25 → 14 | 60 → 38 | 15 → 9.3 | 12 → 11 | 22 → 12 |
+| Tokyo | 5 → 4 | 15 → 12 | 20 → 15 | 50 → 41 | 12 → 11 | 8 → 5 | 18 → 14 |
+| Berlin | 4 | 12 | 15 | 40 | 10 | 6 | 14 |
+| Mumbai | 1.5 → 1 | 5 → 3.1 | 6 → 3.9 | 15 → 11 | 4 → 3.9 | 2 → 1.2 | 5 → 3.3 |
+| Moscow | 4 → 1.4 | 14 → 4.3 | 18 → 5.4 | 45 → 26 | 12 → 5.1 | 7 → 1.6 | 14 → 4.3 |
+| Lagos | 1 → 1.3 | 4 | 4 → 5 | 10 → 13 | 3 → 3.5 | 2 → 1.7 | 4 → 5 |
+
+**Still estimates (no source):**
+- The six Berlin base prices. They set the money scale.
+- `labor`. It is a balance value. It was rescaled so one day of pay buys the same share of a cheap meal plus a bed as before.
+- `charity`, `difficulty`, and the money amounts in events (they follow the cheap meal price).
+
+**Limits:**
+- The figures are country averages for 2021. They are not city prices, and big cities usually cost more.
+- "Health" covers all health care, not only medicine. "Restaurants and hotels" is not the same as a shelter bed.
+
+**Balance check:** 400 bot runs per city and play style, same seeds before and after. Survival, random play: New York 16.8% → 14.8%, Tokyo 20.0% → 21.5%, Berlin 19.3% → 19.3%, Mumbai 67.3% → 69.3%, Moscow 7.3% → 14.0%, Lagos 61.0% → 63.5%. Keep-job play stays at 99.8% or more everywhere (Moscow was 96.8%, now 100%).
+
+---
+
+# Older audit (T17, 2026-12-20): not used for prices
+
+The owner ruled out Numbeo-type data on 2026-12-21. The price rows below (Numbeo, BudgetYourTrip, Expatistan, shop pages) are history only. Do not put them in the game.
 
 Audit of the `CITIES` table in [`src/versions/v0.5/Game.tsx`](../src/versions/v0.5/Game.tsx) (lines 18–27) against publicly citable real-world data.
 
