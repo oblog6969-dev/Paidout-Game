@@ -596,7 +596,7 @@ function loadSave() { const s = readSave(() => track("save_corrupt")); return s 
 
 const CSS = `
 .lsg{--bg:#090b10;--sf:#111520;--sf2:#181e2c;--bd:#323b52;--tx:#e5e9f2;--txd:#b4bdd0;--txb:#ffffff;--ac:#5ec7b3;--dn:#ff7a72;--ok:#86efac;--warn:#fcd34d;--gold:#f5c754;--mn:'DM Mono',ui-monospace,monospace;--sr:'Bitter',Georgia,serif;
-  min-height:100vh;background:var(--bg);color:var(--tx);font-family:var(--sr);font-size:16px;line-height:1.55;position:relative;overflow-x:hidden}
+  min-height:100vh;background:var(--bg);color:var(--tx);font-family:var(--sr);font-size:16px;line-height:1.55;position:relative;overflow-x:hidden;overflow-x:clip}
 .lsg *{box-sizing:border-box;margin:0;padding:0}
 .lsg button{font:inherit;color:inherit;background:none;border:none}
 .lsg .wrap{position:relative;z-index:20;max-width:560px;margin:0 auto;padding:14px 16px 32px}
@@ -625,12 +625,15 @@ const CSS = `
 .lsg .panel{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:20px;font-size:15.5px;line-height:1.6;animation:lsgUp .35s ease}
 .lsg .panel h3{font-size:23px;font-weight:700;color:var(--txb);margin:6px 0 8px;line-height:1.25}
 .lsg .panel p{font-size:16px;color:var(--tx);font-style:normal;line-height:1.6}
-.lsg .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media (max-width:440px){.lsg .grid3{grid-template-columns:repeat(2,1fr)}.lsg .act.wide{grid-column:span 2}}
-.lsg .act{position:relative;text-align:left;padding:12px;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;min-height:106px;display:flex;flex-direction:column;gap:5px}
+.lsg .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lsg .act{position:relative;min-width:0;scroll-margin-top:64px;text-align:left;padding:12px;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;min-height:106px;display:flex;flex-direction:column;gap:5px}
 .lsg .act:hover:not(:disabled),.lsg .act:focus-visible{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.35);outline:2px solid var(--ac);outline-offset:1px}
 .lsg .act:disabled{opacity:.74;background:#121620;border-color:#262d40;cursor:not-allowed}
-.lsg .act.wide{grid-column:span 3;min-height:72px;flex-direction:row;align-items:center;gap:12px;padding:14px;border-color:rgba(245,199,84,.55);background:linear-gradient(135deg,rgba(245,199,84,.09),var(--sf2))}
+.lsg .act.wide{grid-column:1/-1;min-height:72px;flex-direction:row;align-items:center;gap:12px;padding:14px;border-color:rgba(245,199,84,.55);background:linear-gradient(135deg,rgba(245,199,84,.09),var(--sf2))}
+@media (max-width:440px){.lsg .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lsg .ap-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;margin:0 -16px 8px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg);border-bottom:1px solid var(--bd);font-family:var(--mn);font-size:14px;font-weight:600;color:var(--txb)}
+.lsg .ap-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--bd);transition:all .3s}
+.lsg .ap-dot.on{border-color:var(--ac);background:var(--ac)}
 .lsg .act.wide .act-l{font-size:15.5px!important}
 .lsg .act.wide > .mono{font-size:12.5px!important;line-height:1.6!important;color:var(--tx)!important}
 .lsg .act.wide > .mono span{font-weight:700}
@@ -668,7 +671,8 @@ const CSS = `
 .lsg .modal h3{font-size:23px!important;font-weight:700}
 .lsg .modal .mono{font-size:14.5px!important;line-height:1.85!important;color:var(--tx)}
 .lsg .modal .mono span{font-weight:700}
-.lsg .city{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;min-height:52px;cursor:pointer;text-align:left;transition:all .25s;width:100%}
+.lsg .city{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;min-height:52px;cursor:pointer;text-align:left;transition:all .25s;width:100%;min-width:0}
+.lsg .city-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
 .lsg .city:hover,.lsg .city:focus-visible{border-color:var(--ac);transform:translateY(-3px);box-shadow:0 12px 34px rgba(0,0,0,.4);outline:2px solid var(--ac);outline-offset:1px}
 .lsg .city .mono{font-size:13px!important;color:var(--txd)!important;margin-top:3px}
 .lsg .city > div:nth-child(4){font-size:13.5px!important;font-style:normal!important;color:var(--tx)!important;line-height:1.5!important}
@@ -981,9 +985,9 @@ function StatRing({ k, value, delta, mode, hidePreview }) {
   const lo = Math.min(value, next), hi = Math.max(value, next);
   const danger = value <= m.danger;
   return (
-    <div {...tipProps(m.label, `${HELP[k]} ${hidePreview ? "Hold an action or choice to learn what it is." : "Hold an action or choice to read its effects; hover or focus it to preview this ring."}`)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, minWidth: 52 }} title={`${m.label}: ${story ? statArrows(value) : `${value}/100`}`}>
-      <div style={{ position: "relative", width: 54, height: 54, animation: danger ? "lsgPulse 1s infinite" : "none" }}>
-        <svg width="54" height="54" viewBox="0 0 56 56" style={{ transform: "rotate(-90deg)" }}>
+    <div {...tipProps(m.label, `${HELP[k]} ${hidePreview ? "Hold an action or choice to learn what it is." : "Hold an action or choice to read its effects; hover or focus it to preview this ring."}`)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, flex: "1 1 0", minWidth: 0 }} title={`${m.label}: ${story ? statArrows(value) : `${value}/100`}`}>
+      <div style={{ position: "relative", width: "100%", maxWidth: 54, aspectRatio: "1", animation: danger ? "lsgPulse 1s infinite" : "none" }}>
+        <svg width="100%" height="100%" viewBox="0 0 56 56" style={{ display: "block", transform: "rotate(-90deg)" }}>
           <circle cx="28" cy="28" r={R} fill="none" stroke="var(--bd)" strokeWidth="4" />
           <circle cx="28" cy="28" r={R} fill="none" stroke={danger ? "#e5534b" : m.color} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(lo / 100) * C} ${C}`} style={{ transition: "stroke-dasharray .6s ease" }} />
           {d !== 0 && <circle cx="28" cy="28" r={R} fill="none" stroke={d > 0 ? m.color : "#ff5a4a"} strokeOpacity={d > 0 ? 0.45 : 0.85} strokeWidth="4" strokeDasharray={`${((hi - lo) / 100) * C} ${C}`} strokeDashoffset={-(lo / 100) * C} style={{ animation: "lsgPulse 1.1s infinite" }} />}
@@ -1292,7 +1296,11 @@ function RunView({ s, act, onMenu, onImport, sound, setSound, mode, onWiki, onRe
 
         {s.phase === "actions" && (
           <>
-            <div className="eyebrow" style={{ marginBottom: 8 }}>Choose actions · {s.ap} AP left</div>
+            <div className="ap-bar">
+              <span style={{ display: "flex", gap: 5 }} aria-hidden="true">{[0, 1, 2, 3].map((i) => <span key={i} className={`ap-dot${i < s.ap ? " on" : ""}`} />)}</span>
+              <span>{s.ap} AP left</span>
+              <span style={{ marginLeft: "auto", color: "var(--gold)" }}>{fmt(s.money)}</span>
+            </div>
             <div className="grid3" data-tour="actions">
               {ACTIONS.map((a) => <ActionCard key={a.id} a={a} s={s} c={c} onAct={(id) => act({ type: "ACT", id })} onPv={onPreview} mode={mode} />)}
               {s.hasJob && (
@@ -1453,6 +1461,7 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs, onWiki, onRepl
           <p style={{ fontStyle: "italic", color: "var(--txd)", fontSize: 16, lineHeight: 1.7, maxWidth: 380, margin: "0 auto 26px" }}>
             No money. No home. No safety net.<br />Survive 30 days with a shady job and hard choices.
           </p>
+          <div className="mono" style={{ fontSize: 13, color: "var(--txd)", marginTop: -14, marginBottom: 22 }}>{VERSION}</div>
         </div>
 
         {saved && (
@@ -1468,7 +1477,7 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs, onWiki, onRepl
         <div className="eyebrow" style={{ textAlign: "center", marginBottom: 12 }}>{saved ? "Or start a new game (replaces your save)" : "Pick a city"}</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 10 }}>
           {Object.entries(CITIES).map(([id, c], i) => (
-            <button {...tipProps(c.name, `${c.flavor} Difficulty ${c.difficulty}/10. Tap to start a new run here${saved ? ", replacing your existing save" : ""}.`)} key={id} className="city" onClick={() => onStart(id)} style={{ animation: `lsgUp .5s ease ${0.2 + i * 0.07}s both` }}>
+            <button {...tipProps(c.name, `${c.flavor} Difficulty ${c.difficulty}/10. Tap to start a new run here${saved ? ", replacing your existing save" : ""}.`)} key={id} className="city city-card" onClick={() => onStart(id)} style={{ animation: `lsgUp .5s ease ${0.2 + i * 0.07}s both` }}>
               <div style={{ background: `linear-gradient(180deg,${c.sky[0]},${c.sky[2]})`, borderRadius: 9, height: 46, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 9 }}>{c.icon}</div>
               <div style={{ color: "var(--txb)", fontWeight: 600, marginBottom: 4 }}>{c.name}</div>
               <div style={{ display: "flex", gap: 3, marginBottom: 6 }} aria-label={`Difficulty ${c.difficulty} of 10`}>
