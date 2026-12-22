@@ -21,13 +21,16 @@ const VERSION = "v0.6";
 
 /* ════════════════════════ 1) DATA ════════════════════════ */
 
+// Prices: Berlin's base price × World Bank ICP 2021 price level (country vs Germany). Berlin's base
+// prices are estimates. labor is a balance value: it buys the same share of a cheap meal + bed as before.
+// Data and formula: src/data/cities.js, docs/city-sources.md. Checked by cityPrices.test.ts.
 const CITIES = {
-  new_york: { name: "New York", icon: "🗽", difficulty: 7, winter: 4, blizzard: 0.12, charity: 0.8, labor: 22, mealCheap: 7, mealGood: 18, shelter: 25, coat: 60, blanket: 15, medicine: 12, flavor: "High prices and freezing winter nights.", sky: ["#0c1929", "#1a2a40", "#2c3e50"] },
-  tokyo: { name: "Tokyo", icon: "🗼", difficulty: 6, winter: 3, blizzard: 0.04, charity: 0.6, labor: 18, mealCheap: 5, mealGood: 15, shelter: 20, coat: 50, blanket: 12, medicine: 8, flavor: "Bright streets, quiet crowds. Nobody notices you.", sky: ["#1a0a2e", "#2d1b4e", "#1a1a3e"] },
+  new_york: { name: "New York", icon: "🗽", difficulty: 7, winter: 4, blizzard: 0.12, charity: 0.8, labor: 12, mealCheap: 3.8, mealGood: 11, shelter: 14, coat: 38, blanket: 9.3, medicine: 11, flavor: "High prices and freezing winter nights.", sky: ["#0c1929", "#1a2a40", "#2c3e50"] },
+  tokyo: { name: "Tokyo", icon: "🗼", difficulty: 6, winter: 3, blizzard: 0.04, charity: 0.6, labor: 14, mealCheap: 4, mealGood: 12, shelter: 15, coat: 41, blanket: 11, medicine: 5, flavor: "Bright streets, quiet crowds. Nobody notices you.", sky: ["#1a0a2e", "#2d1b4e", "#1a1a3e"] },
   berlin: { name: "Berlin", icon: "🏛️", difficulty: 5, winter: 4, blizzard: 0.1, charity: 0.85, labor: 14, mealCheap: 4, mealGood: 12, shelter: 15, coat: 40, blanket: 10, medicine: 6, flavor: "Cold wind, fair prices, and strong local charity.", sky: ["#1c1c24", "#2a2a38", "#3a3a48"] },
-  mumbai: { name: "Mumbai", icon: "🕌", difficulty: 4, winter: 1, blizzard: 0, charity: 0.8, labor: 5, mealCheap: 1.5, mealGood: 5, shelter: 6, coat: 15, blanket: 4, medicine: 2, flavor: "Mild nights, low pay, and tough streets.", sky: ["#2e1a0a", "#4a2a10", "#3a2a1a"] },
-  moscow: { name: "Moscow", icon: "⛪", difficulty: 8, winter: 5, blizzard: 0.22, charity: 0.5, labor: 14, mealCheap: 4, mealGood: 14, shelter: 18, coat: 45, blanket: 12, medicine: 7, flavor: "Deadly cold. Find warmth or shelter fast.", sky: ["#0a1220", "#152238", "#1a2a44"] },
-  lagos: { name: "Lagos", icon: "🌍", difficulty: 3, winter: 0, blizzard: 0, charity: 0.6, labor: 4, mealCheap: 1, mealGood: 4, shelter: 4, coat: 10, blanket: 3, medicine: 2, flavor: "No winter cold, but cash is tight.", sky: ["#1a2e0a", "#2a4a1a", "#2a3a1a"] },
+  mumbai: { name: "Mumbai", icon: "🕌", difficulty: 4, winter: 1, blizzard: 0, charity: 0.8, labor: 3.3, mealCheap: 1, mealGood: 3.1, shelter: 3.9, coat: 11, blanket: 3.9, medicine: 1.2, flavor: "Mild nights, low pay, and tough streets.", sky: ["#2e1a0a", "#4a2a10", "#3a2a1a"] },
+  moscow: { name: "Moscow", icon: "⛪", difficulty: 8, winter: 5, blizzard: 0.22, charity: 0.5, labor: 4.3, mealCheap: 1.4, mealGood: 4.3, shelter: 5.4, coat: 26, blanket: 5.1, medicine: 1.6, flavor: "Deadly cold. Find warmth or shelter fast.", sky: ["#0a1220", "#152238", "#1a2a44"] },
+  lagos: { name: "Lagos", icon: "🌍", difficulty: 3, winter: 0, blizzard: 0, charity: 0.6, labor: 5, mealCheap: 1.3, mealGood: 4, shelter: 5, coat: 13, blanket: 3.5, medicine: 1.7, flavor: "No winter cold, but cash is tight.", sky: ["#1a2e0a", "#2a4a1a", "#2a3a1a"] },
 };
 
 const WEATHER = [

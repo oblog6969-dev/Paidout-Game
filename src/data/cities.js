@@ -1,12 +1,12 @@
 // Phase 2: Sourced real-world city economy & climate data.
-// Only values backed by public sources are included; fields without a source are omitted.
-// See docs/city-sources.md for full FX conversion details and game comparison tables.
+// Prices come from PRICE_LEVELS (World Bank, open licence). Climate and wages are in SOURCED_CITIES.
+// See docs/city-sources.md for the method and limits.
 
 export const cities = [];
 
 const RETRIEVED = "2026-12-20";
 
-// STATUS: draft, partly verified. Not wired into the game. See "Verification" in docs/city-sources.md.
+// SOURCED_CITIES status: draft, partly verified. Not wired into the game. See "Verification" in docs/city-sources.md.
 // labor: kept for reference only. Pay is a game balance value by user decision (2026-12-20); do not wire it in.
 export const SOURCED_CITIES = {
   new_york: {
@@ -14,37 +14,6 @@ export const SOURCED_CITIES = {
       value: 136,
       unit: "USD/day (8h statutory min wage)",
       source: "https://dol.ny.gov/minimum-wage-0",
-      retrieved: RETRIEVED,
-    },
-    mealCheap: {
-      value: 15,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/New-York",
-      retrieved: RETRIEVED,
-    },
-    mealGood: {
-      value: 26.5,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/New-York",
-      retrieved: RETRIEVED,
-    },
-    shelter: {
-      value: 47,
-      unit: "USD/night",
-      source: "https://www.budgetyourtrip.com/hotels/united-states-of-america/new-york-city",
-      retrieved: RETRIEVED,
-    },
-    coat: {
-      value: 89.9,
-      unit: "USD/item",
-      source: "https://www.uniqlo.com/us/en/",
-      retrieved: RETRIEVED,
-    },
-    // blanket removed: IKEA US $4.99 claim failed verification (2026-12-20).
-    medicine: {
-      value: 20,
-      unit: "USD/pack",
-      source: "https://www.expatistan.com/cost-of-living/new-york",
       retrieved: RETRIEVED,
     },
     winter: {
@@ -61,42 +30,6 @@ export const SOURCED_CITIES = {
       source: "https://saiteichingin.mhlw.go.jp/",
       retrieved: RETRIEVED,
     },
-    mealCheap: {
-      value: 4.96,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Tokyo",
-      retrieved: RETRIEVED,
-    },
-    mealGood: {
-      value: 7.44,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Tokyo",
-      retrieved: RETRIEVED,
-    },
-    shelter: {
-      value: 31,
-      unit: "USD/night",
-      source: "https://www.budgetyourtrip.com/hotels/japan/tokyo",
-      retrieved: RETRIEVED,
-    },
-    coat: {
-      value: 49.53,
-      unit: "USD/item",
-      source: "https://www.uniqlo.com/jp/ja/",
-      retrieved: RETRIEVED,
-    },
-    blanket: {
-      value: 3.09,
-      unit: "USD/item",
-      source: "https://www.ikea.com/jp/ja/",
-      retrieved: RETRIEVED,
-    },
-    medicine: {
-      value: 8.98,
-      unit: "USD/pack",
-      source: "https://www.expatistan.com/cost-of-living/tokyo",
-      retrieved: RETRIEVED,
-    },
     winter: {
       value: 5.4,
       unit: "°C (Jan mean, 1991-2020 normal)",
@@ -111,42 +44,6 @@ export const SOURCED_CITIES = {
       source: "https://www.mindestlohn-kommission.de/",
       retrieved: RETRIEVED,
     },
-    mealCheap: {
-      value: 14.02,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Berlin",
-      retrieved: RETRIEVED,
-    },
-    mealGood: {
-      value: 16.19,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Berlin",
-      retrieved: RETRIEVED,
-    },
-    shelter: {
-      value: 25,
-      unit: "USD/night",
-      source: "https://www.budgetyourtrip.com/hotels/germany/berlin",
-      retrieved: RETRIEVED,
-    },
-    coat: {
-      value: 86.21,
-      unit: "USD/item",
-      source: "https://www.uniqlo.com/de/de/",
-      retrieved: RETRIEVED,
-    },
-    blanket: {
-      value: 2.16,
-      unit: "USD/item",
-      source: "https://www.ikea.com/de/de/",
-      retrieved: RETRIEVED,
-    },
-    medicine: {
-      value: 9.71,
-      unit: "USD/pack",
-      source: "https://www.expatistan.com/cost-of-living/berlin",
-      retrieved: RETRIEVED,
-    },
     winter: {
       value: 1.2,
       unit: "°C (Jan mean, 1991-2020 normal)",
@@ -159,42 +56,6 @@ export const SOURCED_CITIES = {
       value: 5.9,
       unit: "USD/day (statutory min wage)",
       source: "https://mahakamgar.maharashtra.gov.in/",
-      retrieved: RETRIEVED,
-    },
-    mealCheap: {
-      value: 3.79,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Mumbai",
-      retrieved: RETRIEVED,
-    },
-    mealGood: {
-      value: 5.42,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Mumbai",
-      retrieved: RETRIEVED,
-    },
-    shelter: {
-      value: 9,
-      unit: "USD/night",
-      source: "https://www.budgetyourtrip.com/hotels/india/mumbai",
-      retrieved: RETRIEVED,
-    },
-    coat: {
-      value: 75.71,
-      unit: "USD/item",
-      source: "https://www.uniqlo.com/in/en/",
-      retrieved: RETRIEVED,
-    },
-    blanket: {
-      value: 2.48,
-      unit: "USD/item",
-      source: "https://www.ikea.com/in/en/",
-      retrieved: RETRIEVED,
-    },
-    medicine: {
-      value: 1.39,
-      unit: "USD/pack",
-      source: "https://www.expatistan.com/cost-of-living/mumbai",
       retrieved: RETRIEVED,
     },
     winter: {
@@ -217,36 +78,6 @@ export const SOURCED_CITIES = {
       source: "https://www.consultant.ru/",
       retrieved: RETRIEVED,
     },
-    mealCheap: {
-      value: 7.19,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Moscow",
-      retrieved: RETRIEVED,
-    },
-    mealGood: {
-      value: 11.98,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Moscow",
-      retrieved: RETRIEVED,
-    },
-    coat: {
-      value: 39.53,
-      unit: "USD/item",
-      source: "https://www.sportmaster.ru/",
-      retrieved: RETRIEVED,
-    },
-    blanket: {
-      value: 8.86,
-      unit: "USD/item",
-      source: "https://hoff.ru/catalog/tovary_dlya_doma/tekstil/pledy/fleece/",
-      retrieved: RETRIEVED,
-    },
-    medicine: {
-      value: 8.84,
-      unit: "USD/pack",
-      source: "https://www.expatistan.com/cost-of-living/moscow",
-      retrieved: RETRIEVED,
-    },
     winter: {
       value: -6.2,
       unit: "°C (Jan mean, 1991-2020 normal)",
@@ -267,31 +98,6 @@ export const SOURCED_CITIES = {
       source: "https://placng.org/",
       retrieved: RETRIEVED,
     },
-    mealCheap: {
-      value: 5.16,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Lagos",
-      retrieved: RETRIEVED,
-    },
-    mealGood: {
-      value: 3.82,
-      unit: "USD/meal",
-      source: "https://www.numbeo.com/cost-of-living/in/Lagos",
-      retrieved: RETRIEVED,
-    },
-    // shelter removed: $15 claim failed verification; Hostelz lists one Lagos hostel at ~$38 (2026-12-20).
-    blanket: {
-      value: 15.04,
-      unit: "USD/item",
-      source: "https://www.jumia.com.ng/",
-      retrieved: RETRIEVED,
-    },
-    medicine: {
-      value: 8.34,
-      unit: "USD/pack",
-      source: "https://www.expatistan.com/cost-of-living/lagos",
-      retrieved: RETRIEVED,
-    },
     winter: {
       value: 24.9,
       unit: "°C (Aug mean, coldest month)",
@@ -305,4 +111,34 @@ export const SOURCED_CITIES = {
       retrieved: RETRIEVED,
     },
   },
+};
+
+// World Bank, International Comparison Program (ICP) 2021, "Price level index (World = 100)".
+// Licence: CC BY 4.0. Retrieved 2026-12-22. These are COUNTRY averages, not city prices.
+export const PRICE_LEVEL_SOURCE = "https://api.worldbank.org/v2/sources/90/country/USA;JPN;DEU;IND;RUT;NGA/series/1111000;1103000;1105000;9080000/classification/PX.WL/time/YR2021?format=json&per_page=1000";
+export const PRICE_LEVELS = {
+  new_york: { country: "United States", restaurantsHotels: 142.0, clothing: 122.8, furnishings: 114.44, health: 207.91 },
+  tokyo: { country: "Japan", restaurantsHotels: 147.86, clothing: 134.51, furnishings: 135.75, health: 97.16 },
+  berlin: { country: "Germany", restaurantsHotels: 149.25, clothing: 129.8, furnishings: 123.14, health: 117.52 },
+  mumbai: { country: "India", restaurantsHotels: 39.13, clothing: 36.94, furnishings: 47.41, health: 23.03 },
+  moscow: { country: "Russian Federation", restaurantsHotels: 53.58, clothing: 85.42, furnishings: 63.02, health: 32.1 },
+  lagos: { country: "Nigeria", restaurantsHotels: 50.19, clothing: 40.84, furnishings: 42.9, health: 32.9 },
+};
+
+// base = the game's Berlin price in USD. ESTIMATE, no source: it sets the money scale for game balance.
+export const PRICE_ITEMS = {
+  mealCheap: { base: 4, category: "restaurantsHotels" },
+  mealGood: { base: 12, category: "restaurantsHotels" },
+  shelter: { base: 15, category: "restaurantsHotels" },
+  coat: { base: 40, category: "clothing" },
+  blanket: { base: 10, category: "furnishings" },
+  medicine: { base: 6, category: "health" },
+};
+
+// Whole dollars from $10 up, one decimal below, to match how the game shows money.
+const roundPrice = (n) => (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
+
+export const cityPrice = (cityId, item) => {
+  const { base, category } = PRICE_ITEMS[item];
+  return roundPrice((base * PRICE_LEVELS[cityId][category]) / PRICE_LEVELS.berlin[category]);
 };
