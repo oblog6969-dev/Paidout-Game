@@ -1,4 +1,4 @@
-﻿# Paid Out
+﻿# Paidout
 
 > Everyone gets paid. Few make it out.
 

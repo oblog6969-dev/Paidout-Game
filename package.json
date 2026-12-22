@@ -11,7 +11,7 @@
   "version": "0.5.0",
   "private": true,
   "type": "module",
-  "description": "Paid Out - Everyone gets paid. Few make it out.",
+  "description": "Paidout - Everyone gets paid. Few make it out.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
