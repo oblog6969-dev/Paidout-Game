@@ -1,4 +1,4 @@
-# Paid Out
+# Paidout
 
 Tagline: "Everyone gets paid. Few make it out."
 AI-powered life survival sim. The player moves through real-world cities under money pressure.

@@ -7,7 +7,7 @@ export default function Privacy() {
       <p style={muted}>Effective date: 22 December 2026</p>
 
       <h2 style={h2}>Who we are</h2>
-      <p>Paid Out is a browser game run by Oblog. Contact: oblog6969@gmail.com.</p>
+      <p>Paidout is a browser game run by Oblog. Contact: oblog6969@gmail.com.</p>
 
       <h2 style={h2}>What is stored on your device</h2>
       <p>
@@ -98,7 +98,7 @@ export default function Privacy() {
 
       <h2 style={h2}>Children</h2>
       <p>
-        Paid Out is not directed at children under 13, and we do not knowingly collect
+        Paidout is not directed at children under 13, and we do not knowingly collect
         personal information from children under 13. If you believe a child under 13 has
         contacted us or given us personal information, email oblog6969@gmail.com and we will
         delete it. Where the age of digital consent in your country is higher than 13

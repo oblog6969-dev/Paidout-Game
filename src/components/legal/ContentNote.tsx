@@ -7,7 +7,7 @@ export default function ContentNote() {
     >
       <h1 style={h1}>Content note</h1>
       <p>
-        Paid Out deals with poverty, debt, homelessness and money stress. It is a
+        Paidout deals with poverty, debt, homelessness and money stress. It is a
         game, not real advice.
       </p>
       <p>

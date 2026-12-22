@@ -50,7 +50,7 @@ export default function Support() {
       <h1 style={h1}>Support</h1>
       {state === 'sent' ? <p role="status">Thank you. Your message was sent.</p> : <>
         <p>
-          Found a problem or have a question about Paid Out? Send us a message, or email{' '}
+          Found a problem or have a question about Paidout? Send us a message, or email{' '}
           <a href="mailto:oblog6969@gmail.com" style={link}>oblog6969@gmail.com</a>.
         </p>
         <p style={muted}>

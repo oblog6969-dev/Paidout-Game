@@ -8,13 +8,13 @@ export default function Terms() {
 
       <h2 style={h2}>Who can play</h2>
       <p>
-        You must be 13 or older to play Paid Out. If you are under the age of majority
+        You must be 13 or older to play Paidout. If you are under the age of majority
         where you live, you confirm that a parent or guardian is aware you are playing.
       </p>
 
       <h2 style={h2}>Ownership and licence</h2>
       <p>
-        Paid Out, including its code, text, artwork and design, is owned by Oblog and
+        Paidout, including its code, text, artwork and design, is owned by Oblog and
         protected by copyright. You may play it in your web browser for personal,
         non-commercial use. You may not copy, resell, scrape or redistribute the game, or
         interfere with the hosting service. Third-party fonts and libraries stay under
