@@ -1,5 +1,5 @@
 /*
-  LIFE SURVIVAL — v0.6
+  PAIDOUT — v0.6
   Single-file React component (default export).
   Structure:  1) Data   2) Pure game engine (no React)   3) Storage + analytics   4) UI
   The engine is pure, so it can later run on a server or inside a balance bot.
@@ -1364,7 +1364,7 @@ function EndingView({ s, onAgain }) {
     `You finished with ${fmt(s.money)}${s.peak && s.peak > s.money ? `, down from a peak of ${fmt(s.peak)}` : ""}.`,
     worst ? `Your hardest day was day ${worst.d}, when your health fell by ${Math.round(worst.drop)} to ${Math.max(0, Math.round(worst.h))}.` : "",
   ].filter(Boolean).join(" ");
-  const shareText = `PAID OUT · Record of 30 Days\n${c.name}: ${e.name}\n${outcomeOf(s)} · Score ${scoreOf(s)}\nWealth ${fmt(s.money)} · Peak ${fmt(s.peak || s.money)} · Rep ${s.stats.reputation}\nJob: ${s.quitDay ? `quit on day ${s.quitDay}` : "never quit"}\n${worst ? `Hardest night: day ${worst.d}\n` : ""}Everyone gets paid. Few make it out.`;
+  const shareText = `PAIDOUT · Record of 30 Days\n${c.name}: ${e.name}\n${outcomeOf(s)} · Score ${scoreOf(s)}\nWealth ${fmt(s.money)} · Peak ${fmt(s.peak || s.money)} · Rep ${s.stats.reputation}\nJob: ${s.quitDay ? `quit on day ${s.quitDay}` : "never quit"}\n${worst ? `Hardest night: day ${worst.d}\n` : ""}Everyone gets paid. Few make it out.`;
   const share = async () => {
     try {
       if (navigator.share) await navigator.share({ text: shareText });
@@ -1456,7 +1456,8 @@ function TitleView({ saved, onStart, onContinue, prefs, setPrefs, onWiki, onRepl
       <div className="wrap" style={{ paddingTop: 44 }}>
         <div style={{ textAlign: "center", animation: "lsgUp .8s ease" }}>
           <div className="eyebrow" style={{ letterSpacing: 8 }}>30-day survival</div>
-          <h1 style={{ fontSize: 46, color: "var(--txb)", margin: "14px 0 0", lineHeight: 1.1 }}>Life Survival</h1>
+          <h1 style={{ fontSize: 46, color: "var(--txb)", margin: "14px 0 0", lineHeight: 1.1 }}>Paidout</h1>
+          <p style={{ color: "var(--tx)", fontSize: 18, lineHeight: 1.4, margin: "10px 0 0" }}>Everyone gets paid. Few make it out.</p>
           <div style={{ width: 56, height: 2, background: "var(--ac)", margin: "18px auto" }} />
           <p style={{ fontStyle: "italic", color: "var(--txd)", fontSize: 16, lineHeight: 1.7, maxWidth: 380, margin: "0 auto 26px" }}>
             No money. No home. No safety net.<br />Survive 30 days with a shady job and hard choices.

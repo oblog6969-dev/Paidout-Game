@@ -21,7 +21,7 @@ export async function shareCard(d: CardData): Promise<File> {
     g.fillStyle = fill
     g.fillText(text, 540, y, 920)
   }
-  line('PAID OUT · RECORD OF 30 DAYS', 140, '30px "DM Mono", monospace', '#7d8494')
+  line('PAIDOUT · RECORD OF 30 DAYS', 140, '30px "DM Mono", monospace', '#7d8494')
   line(d.city, 260, '600 64px Bitter, Georgia, serif', '#eef0f4')
   line(d.outcome, 330, '36px "DM Mono", monospace', '#c8ccd4')
   line(d.ending, 500, '700 76px Bitter, Georgia, serif', '#eef0f4')
