@@ -28,7 +28,7 @@ export default function Admin({ onLock }: { onLock?: () => void }) {
   back.searchParams.delete('dev'); back.searchParams.set('v', 'v0.6');
   const backHref = onLock ? '/' : back.pathname + back.search + back.hash;
   return <main className="paid-admin">
-    <header><div><p className="eyebrow">PAID OUT / DEVELOPER</p><h1>Control + Stats</h1></div><a href={backHref}>Back to game ↗</a></header>
+    <header><div><p className="eyebrow">{onLock ? 'PAIDOUT / ADMIN' : 'PAIDOUT / DEVELOPER'}</p><h1>Control + Stats</h1></div><a href={backHref}>Back to game ↗</a></header>
     {onLock ? <p className="muted">Stats and Messages read the live database. Controls, Data and Simulator only affect this browser, not other players.</p> : <aside className="notice"><strong>Local dev tool · NO real security.</strong> This dashboard has no login. Only the Messages tab reads the server, and it needs the admin key. Anyone using this browser can inspect or change this local data. It does not show global player analytics.</aside>}
     <nav aria-label="Dashboard tabs">{['Stats', 'Controls', 'Data', 'Simulator', 'Messages'].map(name => <button key={name} aria-pressed={tab === name} onClick={() => { setTab(name); setMessage(''); }}>{name}</button>)}<button className="secondary refresh" onClick={() => { setLoads(loads + 1); perform(refresh, onLock ? 'Data refreshed.' : 'Local data refreshed.'); }}>Refresh</button>{onLock && <button className="secondary" onClick={onLock}>Lock</button>}</nav>
     {message && <p className={failed ? 'notice' : 'message'} role={failed ? 'alert' : 'status'}>{message}</p>}
