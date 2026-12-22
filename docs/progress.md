@@ -9,6 +9,7 @@ Latest version: **v0.6** (default). Older versions stay at `/?v=`. Dashboard: `/
 - v0.5: effect-visibility switches, plain explanations, no future-pay hints, first-visit tour, Wiki, animated Character, intro card after city pick (common sense + analysis, then case file).
 
 - Launch prep (client-only): error boundary, save envelope + migrations + export/import, prod dev-tool gate, legal pages, meta/fonts/LICENSE, build stamp, Vitest (57 tests), ESLint, CI, Vercel Analytics. Details: `docs/launch-readiness.md` section 0.
+- 2026-12-22 results: owner played a game and quit successfully. Story/Strategy: keep both, Story is the default.
 
 ## Checks
 `npm run typecheck`, `npm test`, `npm run lint`, `npm run build`. CI runs all four on push/PR.
