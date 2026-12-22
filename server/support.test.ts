@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const sql = vi.hoisted(() => vi.fn())
 vi.mock('./db.js', () => ({ db: () => sql }))
 
+import analytics from '../api/analytics.js'
 import messages from '../api/messages.js'
 import support from '../api/support.js'
 import { parseMarkRead, parseSupport } from './validate.js'
@@ -78,5 +79,21 @@ describe('/api/messages', () => {
     const res = await get(KEY)
     expect([res.status, await res.json()]).toEqual([200, { messages: [{ id: '2' }], total: 1, unread: 1 }])
     expect((await messages.fetch(post('/api/messages', { id: '2', read: true }, { authorization: `Bearer ${KEY}` }))).status).toBe(201)
+  })
+})
+
+describe('GET /api/analytics', () => {
+  const get = (key?: string) => analytics.fetch(new Request('https://x.test/api/analytics', { headers: key ? { authorization: `Bearer ${key}` } : {} }))
+  it('needs the admin key', async () => {
+    vi.stubEnv('ADMIN_KEY', KEY)
+    expect((await get()).status).toBe(401)
+    expect(sql).not.toHaveBeenCalled()
+  })
+  it('returns records in the local shape', async () => {
+    vi.stubEnv('ADMIN_KEY', KEY)
+    sql.mockResolvedValueOnce([{ started: 2, finished: 1, players: 1 }]).mockResolvedValueOnce([{ city: 'oslo' }]).mockResolvedValueOnce([]).mockResolvedValueOnce([])
+    expect(await (await get(KEY)).json()).toEqual({
+      started: 2, finished: 1, players: 1, data: { lsg_runs: [{ city: 'oslo' }], lsg_events: [], lsg_feedback: [] },
+    })
   })
 })

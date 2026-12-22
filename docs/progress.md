@@ -1,6 +1,6 @@
 # Dev progress (2026-12-20)
 
-Latest version: **v0.6** (default). Older versions stay at `/?v=`. Dashboard: `/?dev=1` (dev builds only, or `VITE_ENABLE_DEV=1`; no auth).
+Latest version: **v0.6** (default). Older versions stay at `/?v=`. Dashboard: `/admin` on the live site (needs `ADMIN_KEY`), or `/?dev=1` (dev builds only, or `VITE_ENABLE_DEV=1`; no auth).
 
 ## Done
 - v0.4 polish: readable text, plain wording, sound on by default, long-press help + haptics, arrival intro, weather/cold-level header, ⓘ badges.
@@ -18,7 +18,6 @@ Latest version: **v0.6** (default). Older versions stay at `/?v=`. Dashboard: `/
 - Live at https://paidout.vercel.app (Vercel project `paidout`, analytics on). Pushing to `main` on `Paidout-Game` deploys automatically.
 - Per-stat hide list; real temperatures (needs source); sourced fact per event card.
 - Test intro card, tour, Wiki and Character on a real phone.
-- Phase 5: Neon + API, auth for the dashboard.
 
 ## Tasks
 See `docs/tasks/` (t1-t24: task, owner, result; two files share t14). Agent worktrees go in `.worktrees/` (git-ignored); the t14-t24 ones were moved to `_to_delete/worktrees/`.

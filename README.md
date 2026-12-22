@@ -62,12 +62,13 @@ The game saves to localStorage first. In production builds it also sends a copy 
 | `POST /api/feedback` | Store a rating (1 to 5) and/or a comment |
 | `POST /api/support` | Store a message from the `/support` form |
 | `GET /api/messages` | Admin: support messages, newest first |
+| `GET /api/analytics` | Admin: recent runs, events and feedback for the dashboard |
 | `POST /api/messages` | Admin: mark a message as read or unread |
 | `GET /api/stats` | Run totals per version and per ending |
 
 Needs `DATABASE_URL` in Vercel (Production: Neon branch `production`; Preview: Neon branch `preview`). It is server only: never give it a `VITE_` prefix. A new game version sends data only if its `Game.tsx` calls `sync` from `src/sync/outbox.ts`.
 
-The admin endpoints need `ADMIN_KEY` in Vercel (20+ characters) and an `Authorization: Bearer <key>` header. To read messages: `npm run dev`, open `/?dev=1`, tab Messages, enter the key. It shows the live messages.
+The admin endpoints need `ADMIN_KEY` in Vercel (20+ characters) and an `Authorization: Bearer <key>` header. The dashboard is at `/admin` on the live site and asks for that key. Stats and Messages show live data; Controls, Data and Simulator only affect your own browser. The local version is still at `/?dev=1` with `npm run dev`.
 
 See [CLAUDE.md](CLAUDE.md) for project rules and [docs/plan-summary.md](docs/plan-summary.md) for the design plan.
 
