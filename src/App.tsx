@@ -13,6 +13,9 @@ const readPage = () => {
 // Inline check (same as DEV_TOOLS) so Vite can drop the admin chunk from prod builds.
 const Admin = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV === '1' ? lazy(() => import('./versions/v0.6/admin/Admin')) : null
 
+// The live dashboard. Its own chunk, loaded only at /admin; the server checks the key.
+const AdminGate = lazy(() => import('./versions/v0.6/admin/AdminGate'))
+
 const readDev = () => DEV_TOOLS && new URLSearchParams(window.location.search).get('dev') === '1'
 
 function readVersion(): string {
@@ -44,8 +47,9 @@ export default function App() {
   const current = versions.find((x) => x.id === id) ?? latest
   const Game = current.Game
 
-  // vercel.json serves index.html at /support.
+  // vercel.json serves index.html at /support and /admin.
   if (/^\/support\/?$/.test(window.location.pathname)) return <Support />
+  if (/^\/admin\/?$/.test(window.location.pathname)) return <Suspense fallback={<p>Loading…</p>}><AdminGate /></Suspense>
 
   const legal = readPage()
   if (legal) return <LegalPage kind={legal} />

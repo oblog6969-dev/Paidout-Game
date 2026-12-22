@@ -8,6 +8,14 @@ export type DevConfig = {
 
 export const DEV_TOOLS = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV === '1';
 
+// Set in this browser when the live /admin page is unlocked. It only affects this
+// browser's own games: changed runs are marked dev and are never sent to the server.
+export const OVERRIDES_KEY = 'paid_admin';
+const overridesOn = () => {
+  if (DEV_TOOLS) return true;
+  try { return localStorage.getItem(OVERRIDES_KEY) === '1'; } catch { return false; }
+};
+
 export const statKeys = ['health', 'warmth', 'food', 'energy', 'morale', 'reputation'];
 const object = (x: any) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const finite = (x: any, lo: number, hi: number) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
@@ -86,12 +94,12 @@ export function validateDev(value: any): DevConfig {
 
 export const hasOverrides = (config: DevConfig = {}) => Object.keys(config).length > 0;
 export function readDev(): DevConfig {
-  if (!DEV_TOOLS) return {};
+  if (!overridesOn()) return {};
   try { return validateDev(JSON.parse(localStorage.getItem('lsg_dev') || '{}')); } catch { return {}; }
 }
 
 export function prepareRun(s: any, config: DevConfig = {}, runId = `legacy-${s.cityId}-${s.seed}`, mode = 'story') {
-  const devConfig = DEV_TOOLS ? validateDev(config) : {};
+  const devConfig = overridesOn() ? validateDev(config) : {};
   const seed = devConfig.start?.seed ?? s.seed;
   const money = devConfig.start?.money ?? s.money;
   return { ...s, seed, rng: seed >>> 0, money, peak: money, runId, mode, durationMs: 0,
@@ -100,7 +108,7 @@ export function prepareRun(s: any, config: DevConfig = {}, runId = `legacy-${s.c
 }
 
 export function cityWithOverrides(city: any, s: any) {
-  if (!DEV_TOOLS || !s.devConfig?.mult) return city;
+  if (!overridesOn() || !s.devConfig?.mult) return city;
   const c = { ...city };
   for (const k of ['mealCheap', 'mealGood', 'shelter', 'coat', 'blanket', 'medicine']) c[k] *= s.devConfig.mult.price ?? 1;
   c.labor *= s.devConfig.mult.pay ?? 1;
@@ -111,7 +119,7 @@ export const runMeta = (s: any) => ({ runId: s.runId || `legacy-${s.cityId}-${s.
 
 // Debug jumps use startDay to advance RNG, weather, event queues and dayStart together.
 export function jumpDay(s: any, day: number, startDay: (s: any) => any) {
-  if (!DEV_TOOLS || !s || s.phase === 'ending' || !Number.isInteger(day) || day <= s.day || day > 30) return s;
+  if (!overridesOn() || !s || s.phase === 'ending' || !Number.isInteger(day) || day <= s.day || day > 30) return s;
   let n = { ...s, dev: true };
   while (n.day < day && n.phase !== 'ending') {
     if (n.day > 0 && !n.history.some((row: any) => row.d === n.day)) n = { ...n, history: [...n.history, { d: n.day, h: n.stats.health, m: n.money, w: n.stats.warmth, f: n.stats.food }] };

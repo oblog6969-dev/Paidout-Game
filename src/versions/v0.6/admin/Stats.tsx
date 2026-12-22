@@ -24,7 +24,7 @@ export function Curve({ points, label, percent = false }: { points: { day: numbe
   </svg><figcaption>{label} · Days 1–30</figcaption></figure>;
 }
 
-export default function Stats({ data }: { data: Record<string, any> }) {
+export default function Stats({ data, live = false }: { data: Record<string, any>; live?: boolean }) {
   const [includeDev, setIncludeDev] = useState(false);
   const [city, setCity] = useState('');
   const [ending, setEnding] = useState('');
@@ -58,10 +58,10 @@ export default function Stats({ data }: { data: Record<string, any> }) {
   const funnel = [['Start', unique('run_start')], ['Day 1', unique('BEGIN')], ...[5, 10, 15, 20, 25].map(d => [`Day ${d}`, unique('NEXT_DAY', d)]), ['Finish', unique('run_end')], ['Share', unique('share')], ['Feedback', unique('feedback')]];
 
   return <>
-    <div className="toolbar"><h2>Local playtest stats</h2><label className="check"><input type="checkbox" checked={includeDev} onChange={e => setIncludeDev(e.target.checked)} /> Include dev runs</label></div>
-    <p className="muted">This browser only. Runs retain the latest 100 records; event rates and funnel use the latest 500 events. Survival means a completed 30-day run; all surviving endings count as wins. Unfinished saves are excluded.</p>
+    <div className="toolbar"><h2>{live ? 'All players' : 'Local playtest stats'}</h2>{!live && <label className="check"><input type="checkbox" checked={includeDev} onChange={e => setIncludeDev(e.target.checked)} /> Include dev runs</label>}</div>
+    <p className="muted">{live ? 'Live database. Uses the latest 1,000 finished runs, 5,000 events and 200 feedback entries. Runs with dev overrides are never sent.' : 'This browser only. Runs retain the latest 100 records; event rates and funnel use the latest 500 events.'} Survival means a completed 30-day run; all surviving endings count as wins. Unfinished saves are excluded.</p>
     <div className="tiles">{[['Runs', runs.length], ['Survival / win rate', pct(runs.filter(survived).length, runs.length)], ['Average day', runs.length ? mean(runs, 'day').toFixed(1) : '—'], ['Average score', runs.length ? mean(runs, 'score').toFixed(1) : '—'], ['Median active duration', med == null ? '—' : `${(med / 60000).toFixed(1)} min`]].map(([label, v]) => <div className="tile" key={label}><span>{label}</span><strong>{v}</strong></div>)}</div>
-    {!runs.length && <p className="empty">No completed runs in this selection. Finish a game or import local data.</p>}
+    {!runs.length && <p className="empty">No completed runs in this selection. {live ? 'No player has finished a run yet.' : 'Finish a game or import local data.'}</p>}
     <section><h3>Per city</h3><div className="table-scroll"><table><thead><tr>{['City', 'Runs', 'Survival / win', 'Avg day', 'Avg score'].map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{Object.entries(CITIES).map(([id, c]) => {
       const rows = runs.filter(r => r.city === id);
       return <tr key={id}><th>{c.name}</th><td>{rows.length}</td><td>{pct(rows.filter(survived).length, rows.length)}</td><td>{rows.length ? mean(rows, 'day').toFixed(1) : '—'}</td><td>{rows.length ? mean(rows, 'score').toFixed(1) : '—'}</td></tr>;
@@ -70,7 +70,7 @@ export default function Stats({ data }: { data: Record<string, any> }) {
       const count = runs.filter(r => r.ending === e.id).length;
       return <div className="bar-row" key={e.id}><span>{e.name}</span><meter min={0} max={Math.max(1, runs.length)} value={count} /><span>{count} · {pct(count, runs.length)}</span></div>;
     })}</section><section><h3>Survival after each day</h3>{runs.length ? <Curve points={survival} label="Alive after day (% of completed runs)" percent /> : <p className="muted">No completed runs yet.</p>}<p className="muted">A death on day N is counted as lost on that day.</p></section></div>
-    <section><h3>Money and stat history</h3><label>Average metric <select value={metric} onChange={e => setMetric(e.target.value)}>{[['h', 'Health'], ['m', 'Money ($)'], ['w', 'Warmth'], ['f', 'Food']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label><Curve points={history} label={`Mean ${({ h: 'health', m: 'money ($)', w: 'warmth', f: 'food' })[metric]} (runs with history)`} /><p className="muted">Older summaries without history are excluded from this curve.</p></section>
+    {!live && <section><h3>Money and stat history</h3><label>Average metric <select value={metric} onChange={e => setMetric(e.target.value)}>{[['h', 'Health'], ['m', 'Money ($)'], ['w', 'Warmth'], ['f', 'Food']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label><Curve points={history} label={`Mean ${({ h: 'health', m: 'money ($)', w: 'warmth', f: 'food' })[metric]} (runs with history)`} /><p className="muted">Older summaries without history are excluded from this curve.</p></section>}
     <section><h3>Run funnel (recent events)</h3><div className="tiles">{funnel.map(([label, n]) => <div className="tile" key={label}><span>{label}</span><strong>{n}</strong></div>)}</div><p className="muted">Unique run IDs per step; older events without a run ID are excluded. Truncation may leave later steps with larger counts.</p></section>
     <section><h3>Death causes</h3><div className="chips">{['cold', 'hunger', 'work_injury', 'event', 'crime', 'unknown'].map(cause => <span key={cause}>{cause}: {runs.filter(r => r.ending === 'fallen' && (r.deathCause || 'unknown') === cause).length}</span>)}</div></section>
     <section><h3>Action and event picks</h3>{!picked.length ? <p className="empty">No action events recorded yet.</p> : <div className="table-scroll"><table><thead><tr><th>Pick</th><th>Count</th><th>Share of type</th><th>Success (known outcomes)</th></tr></thead><tbody>{Object.entries(groups).sort((a, b) => b[1].length - a[1].length).map(([name, rows]) => {
@@ -80,7 +80,7 @@ export default function Stats({ data }: { data: Record<string, any> }) {
     <section><h3>Feedback · {ups} up / {downs} down · {pct(ups, ups + downs)} positive</h3><div className="toolbar">
       <label>City <select value={city} onChange={e => setCity(e.target.value)}><option value="">All</option>{Object.entries(CITIES).map(([id, c]) => <option key={id} value={id}>{c.name}</option>)}</select></label>
       <label>Ending <select value={ending} onChange={e => setEnding(e.target.value)}><option value="">All</option>{ENDINGS.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
-      <label>Day <input type="number" min="1" max="30" value={day} onChange={e => setDay(e.target.value)} /></label><label>Seed <input value={seed} onChange={e => setSeed(e.target.value)} /></label>
-    </div>{!comments.length ? <p className="empty">No feedback in this selection.</p> : comments.slice().reverse().map((f, i) => <article className="comment" key={`${f.t}-${i}`}><strong>{f.vote || 'Comment'} · {CITIES[f.city]?.name} · {f.ending} · Day {f.day}</strong><p>{f.text || 'No comment.'}</p><small>{new Date(f.t).toLocaleString()} · Seed {f.seed} · Run {f.runId || 'legacy'}</small></article>)}</section>
+      <label>Day <input type="number" min="1" max="30" value={day} onChange={e => setDay(e.target.value)} /></label>{!live && <label>Seed <input value={seed} onChange={e => setSeed(e.target.value)} /></label>}
+    </div>{!comments.length ? <p className="empty">No feedback in this selection.</p> : comments.slice().reverse().map((f, i) => <article className="comment" key={`${f.t}-${i}`}><strong>{f.vote || 'Comment'} · {CITIES[f.city]?.name ?? 'No run'} · {f.ending ?? 'not finished'} · Day {f.day ?? '—'}</strong><p>{f.text || 'No comment.'}</p><small>{new Date(f.t).toLocaleString()} {!live && `· Seed ${f.seed} `}· Run {f.runId || 'legacy'}</small></article>)}</section>
   </>;
 }
