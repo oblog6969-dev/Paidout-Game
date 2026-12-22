@@ -43,3 +43,14 @@ CREATE INDEX runs_started_at_idx     ON runs (started_at);
 CREATE INDEX events_created_at_idx   ON events (created_at);
 CREATE INDEX feedback_run_id_idx     ON feedback (run_id);
 CREATE INDEX feedback_created_at_idx ON feedback (created_at);
+
+-- Messages from the public /support form. Holds names and emails: admin only.
+CREATE TABLE support_messages (
+  id         bigserial PRIMARY KEY,
+  name       text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 100),
+  email      text NOT NULL CHECK (char_length(email) BETWEEN 3 AND 254),
+  message    text NOT NULL CHECK (char_length(message) BETWEEN 1 AND 2000),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  read_at    timestamptz                -- null = unread
+);
+CREATE INDEX support_messages_created_at_idx ON support_messages (created_at);

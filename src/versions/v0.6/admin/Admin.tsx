@@ -3,6 +3,7 @@ import Stats from './Stats';
 import Controls from './Controls';
 import Data from './Data';
 import Simulator from './Simulator';
+import Messages from './Messages';
 import { readLocal } from './storage';
 import './admin.css';
 
@@ -24,14 +25,15 @@ export default function Admin() {
   back.searchParams.delete('dev'); back.searchParams.set('v', 'v0.6');
   return <main className="paid-admin">
     <header><div><p className="eyebrow">PAID OUT / DEVELOPER</p><h1>Control + Stats</h1></div><a href={back.pathname + back.search + back.hash}>Back to game ↗</a></header>
-    <aside className="notice"><strong>Local dev tool · NO real security.</strong> This browser-only dashboard has no authentication or backend. Anyone using this browser can inspect or change this local data. It does not show global player analytics.</aside>
-    <nav aria-label="Dashboard tabs">{['Stats', 'Controls', 'Data', 'Simulator'].map(name => <button key={name} aria-pressed={tab === name} onClick={() => { setTab(name); setMessage(''); }}>{name}</button>)}<button className="secondary refresh" onClick={() => perform(refresh, 'Local data refreshed.')}>Refresh</button></nav>
+    <aside className="notice"><strong>Local dev tool · NO real security.</strong> This dashboard has no login. Only the Messages tab reads the server, and it needs the admin key. Anyone using this browser can inspect or change this local data. It does not show global player analytics.</aside>
+    <nav aria-label="Dashboard tabs">{['Stats', 'Controls', 'Data', 'Simulator', 'Messages'].map(name => <button key={name} aria-pressed={tab === name} onClick={() => { setTab(name); setMessage(''); }}>{name}</button>)}<button className="secondary refresh" onClick={() => perform(refresh, 'Local data refreshed.')}>Refresh</button></nav>
     {message && <p className={failed ? 'notice' : 'message'} role={failed ? 'alert' : 'status'}>{message}</p>}
     {!!snapshot.errors.length && <aside className="notice"><strong>Some local data could not be read. Valid keys remain available.</strong>{snapshot.errors.map(e => <p key={e}>{e}</p>)}<p>Export a backup or clear the affected key in Data.</p></aside>}
     {tab === 'Stats' && <Stats data={snapshot.data} />}
     {tab === 'Controls' && <Controls data={snapshot.data} perform={perform} />}
     {tab === 'Data' && <Data data={snapshot.data} perform={perform} />}
     {tab === 'Simulator' && <Simulator />}
-    <footer>Browser-local records · v0.6 engine · No backend</footer>
+    {tab === 'Messages' && <Messages />}
+    <footer>Browser-local records · v0.6 engine</footer>
   </main>;
 }

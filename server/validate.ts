@@ -6,7 +6,9 @@ export const LIMITS = {
   bodyBytes: 32_000, // whole request
   dataChars: 1_000, // one event's extra data, as JSON
   stateChars: 4_000, // a run's final state, as JSON
-  message: 2_000, // feedback text (matches the DB check)
+  message: 2_000, // feedback and support text (matches the DB check)
+  name: 100, // support form (matches the DB check)
+  email: 254,
   eventsPerBatch: 50,
   maxDay: 365,
   maxSeq: 100_000,
@@ -100,4 +102,31 @@ export function parseFeedback(b: unknown): Parsed<FeedbackInput> {
     ok: true,
     value: { playerId: b.playerId, runId: (b.runId as string) ?? null, rating: (b.rating as number) ?? null, message: message || null },
   }
+}
+
+export interface SupportInput { name: string; email: string; message: string; spam: boolean }
+
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
+
+export function parseSupport(b: unknown): Parsed<SupportInput> {
+  if (!isObj(b)) return fail('body must be an object')
+  const { name, email, message } = b
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof message !== 'string')
+    return fail('name, email and message are required')
+  // Postgres text cannot hold a NUL character.
+  if ([name, email, message].some((s) => s.includes('\0'))) return fail('text is invalid')
+  const v = { name: name.trim().replace(/\s+/g, ' '), email: email.trim(), message: message.trim() }
+  if (!v.name || !v.email || !v.message) return fail('name, email and message are required')
+  if (v.name.length > LIMITS.name) return fail('name is too long')
+  if (v.email.length > LIMITS.email || !EMAIL.test(v.email)) return fail('email is invalid')
+  if (v.message.length > LIMITS.message) return fail('message is too long')
+  // `website` is a hidden field: people leave it empty, simple bots fill it in.
+  return { ok: true, value: { ...v, spam: b.website != null && b.website !== '' } }
+}
+
+export function parseMarkRead(b: unknown): Parsed<{ id: string; read: boolean }> {
+  if (!isObj(b)) return fail('body must be an object')
+  if (typeof b.id !== 'string' || !/^\d{1,18}$/.test(b.id)) return fail('id is invalid')
+  if (typeof b.read !== 'boolean') return fail('read must be true or false')
+  return { ok: true, value: { id: b.id, read: b.read } }
 }
