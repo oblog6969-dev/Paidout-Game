@@ -6,7 +6,7 @@ This is not legal advice. A lawyer should check the final text.
 Both reviewers agree on items 1-5.
 
 ## Status
-Items 1-5 (High) are fixed in code (2026-12-20): Privacy rewritten (local data, Vercel, GDPR basis/transfers/rights, emails, children, deletion), the feedback button now reads "Save feedback (this device only)", Terms expanded (licence, liability, links, changes), and the owner is "Oblog" in LICENSE, CREDITS.md, Privacy and Terms. Items 6-13 are still open, except the parts of 6, 7 and 8 that the new Terms and Privacy text already covers. Filled 2026-12-22: contact email, effective date, support link. Still needed from the owner: [RETENTION PERIOD] and a lawyer check.
+Items 1-5 (High) are fixed in code (2026-12-20): Privacy rewritten (local data, Vercel, GDPR basis/transfers/rights, emails, children, deletion), the feedback button now reads "Save feedback (this device only)", Terms expanded (licence, liability, links, changes), and the owner is "Oblog" in LICENSE, CREDITS.md, Privacy and Terms. Items 6-13 are still open, except the parts of 6, 7 and 8 that the new Terms and Privacy text already covers. Filled 2026-12-22: contact email, effective date, support link. Retention period filled: 12 months. Still needed from the owner: a lawyer check.
 
 ## High
 1. **Privacy omits local data.** The page names only saves, settings and stats. Add: `lsg_v5_save.bak`, `lsg_errors` (50 crash logs with stack traces), `lsg_events` (500 action events), `lsg_feedback` (free text up to 1,000 chars), `lsg_runs`, `lsg_tour_done`.
