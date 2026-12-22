@@ -12,7 +12,7 @@ export default function ContentNote() {
       </p>
       <p>
         If these themes affect you, support is available:{' '}
-        <a href="[SUPPORT LINK]" style={link}>[SUPPORT LINK]</a>
+        <a href="https://paidout.vercel.app/support" style={link}>https://paidout.vercel.app/support</a>
       </p>
     </article>
   )

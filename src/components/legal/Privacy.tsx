@@ -4,10 +4,10 @@ export default function Privacy() {
   return (
     <article>
       <h1 style={h1}>Privacy Policy</h1>
-      <p style={muted}>Effective date: [EFFECTIVE DATE]</p>
+      <p style={muted}>Effective date: 22 December 2026</p>
 
       <h2 style={h2}>Who we are</h2>
-      <p>Paid Out is a browser game run by Oblog. Contact: [CONTACT EMAIL].</p>
+      <p>Paid Out is a browser game run by Oblog. Contact: oblog6969@gmail.com.</p>
 
       <h2 style={h2}>What is stored on your device</h2>
       <p>
@@ -62,26 +62,29 @@ export default function Privacy() {
         Standard Contractual Clauses). You may ask us for access to, correction or deletion
         of, or restriction of any personal data we hold about you (for example an email
         you sent us), and you may object to processing. You may also complain to your local
-        data protection authority. Contact: [CONTACT EMAIL].
+        data protection authority. Contact: oblog6969@gmail.com.
       </p>
 
-      <h2 style={h2}>Emails you send us</h2>
+      <h2 style={h2}>Messages you send us</h2>
       <p>
-        If you write to [CONTACT EMAIL], we use your address and message only to reply, and
-        delete them when they are no longer needed, normally within 12 months, unless the
-        law requires us to keep them.
+        If you email oblog6969@gmail.com or use the support form, we use your name, email
+        address and message only to reply, and delete them when they are no longer needed,
+        normally within 12 months, unless the law requires us to keep them. Support form
+        messages are stored in the same database as the game data, but are not linked to
+        your player ID. To limit spam, our server briefly holds your IP address in memory
+        and does not store it in the database.
       </p>
 
       <h2 style={h2}>How long</h2>
       <p>
-        On your device: until you delete it or your browser clears it. In our database:
+        On your device: until you delete it or your browser clears it. Game data in our database:
         [RETENTION PERIOD]. Visit statistics are kept by Vercel under its own retention rules.
       </p>
 
       <h2 style={h2}>How to delete</h2>
       <p>
         Clear this site's data in your browser settings to remove everything the game
-        stores. To delete the game data we hold, email [CONTACT EMAIL] with your player ID
+        stores. To delete the game data we hold, email oblog6969@gmail.com with your player ID
         (the <code>lsg_player</code> value in this site's storage). The "Start fresh" button on the crash screen keeps a backup save on your
         device. Save files you exported stay wherever you saved them. An in-game delete
         button may be added later.
@@ -97,7 +100,7 @@ export default function Privacy() {
       <p>
         Paid Out is not directed at children under 13, and we do not knowingly collect
         personal information from children under 13. If you believe a child under 13 has
-        contacted us or given us personal information, email [CONTACT EMAIL] and we will
+        contacted us or given us personal information, email oblog6969@gmail.com and we will
         delete it. Where the age of digital consent in your country is higher than 13
         (up to 16 in some EU countries), please play with a parent or guardian's
         permission.
@@ -107,7 +110,7 @@ export default function Privacy() {
       <p>We may update this policy. The effective date above shows the latest version.</p>
 
       <h2 style={h2}>Contact</h2>
-      <p>Oblog, [CONTACT EMAIL]</p>
+      <p>Oblog, oblog6969@gmail.com</p>
     </article>
   )
 }

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { latest, versions } from './versions'
 import { DEV_TOOLS } from './versions/v0.6/admin/dev'
+import Support from './components/support/Support'
 import { LegalFooter, LegalPage, type LegalKind } from './components/legal'
 
 const LEGAL: LegalKind[] = ['privacy', 'terms', 'content']
@@ -42,6 +43,9 @@ export default function App() {
 
   const current = versions.find((x) => x.id === id) ?? latest
   const Game = current.Game
+
+  // vercel.json serves index.html at /support.
+  if (/^\/support\/?$/.test(window.location.pathname)) return <Support />
 
   const legal = readPage()
   if (legal) return <LegalPage kind={legal} />

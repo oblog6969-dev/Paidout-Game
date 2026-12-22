@@ -4,7 +4,7 @@ export default function Terms() {
   return (
     <article>
       <h1 style={h1}>Terms of Use</h1>
-      <p style={muted}>Effective date: [EFFECTIVE DATE]</p>
+      <p style={muted}>Effective date: 22 December 2026</p>
 
       <h2 style={h2}>Who can play</h2>
       <p>
@@ -53,7 +53,7 @@ export default function Terms() {
       </p>
 
       <h2 style={h2}>Contact</h2>
-      <p>Oblog, [CONTACT EMAIL]</p>
+      <p>Oblog, oblog6969@gmail.com</p>
     </article>
   )
 }

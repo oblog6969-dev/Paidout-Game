@@ -7,12 +7,13 @@ export const json = (status: number, body: unknown, headers: Record<string, stri
 // Basic per-IP limit. It lives in one function instance's memory, so it is a soft
 // limit; the per-player caps in the SQL are the hard ones.
 const hits = new Map<string, { n: number; reset: number }>()
-export function rateLimited(req: Request, max = 60, windowMs = 60_000, now = Date.now()): boolean {
+export function rateLimited(req: Request, max = 60, windowMs = 60_000, scope = 'all', now = Date.now()): boolean {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  const h = hits.get(ip)
+  const id = `${scope} ${ip}` // each scope counts on its own
+  const h = hits.get(id)
   if (!h || h.reset <= now) {
     if (hits.size > 5_000) hits.clear()
-    hits.set(ip, { n: 1, reset: now + windowMs })
+    hits.set(id, { n: 1, reset: now + windowMs })
     return false
   }
   h.n += 1
