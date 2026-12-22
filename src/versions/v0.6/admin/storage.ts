@@ -65,7 +65,7 @@ export function exportLocal() {
 
 export function parseImport(text: string): Record<string, string> {
   const file = JSON.parse(text);
-  if (!obj(file) || file.format !== 'paid-out-local-v1' || !obj(file.keys)) throw new Error('Expected a Paid Out JSON export (paid-out-local-v1).');
+  if (!obj(file) || file.format !== 'paid-out-local-v1' || !obj(file.keys)) throw new Error('Expected a Paidout JSON export (paid-out-local-v1).');
   const entries = Object.entries(file.keys);
   if (!entries.length) throw new Error('The export contains no keys.');
   for (const [key, raw] of entries) {
