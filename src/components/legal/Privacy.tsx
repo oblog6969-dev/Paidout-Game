@@ -78,7 +78,7 @@ export default function Privacy() {
       <h2 style={h2}>How long</h2>
       <p>
         On your device: until you delete it or your browser clears it. Game data in our database:
-        [RETENTION PERIOD]. Visit statistics are kept by Vercel under its own retention rules.
+        we keep it for up to 12 months, then delete it. Visit statistics are kept by Vercel under its own retention rules.
       </p>
 
       <h2 style={h2}>How to delete</h2>
