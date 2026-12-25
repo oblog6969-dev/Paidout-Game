@@ -68,8 +68,9 @@ export default function Privacy() {
       <h2 style={h2}>Messages you send us</h2>
       <p>
         If you email oblog6969@gmail.com or use the support form, we use your name, email
-        address and message only to reply, and delete them when they are no longer needed,
-        normally within 12 months, unless the law requires us to keep them. Support form
+        address and message only to reply. We keep them only as long as we need them to deal
+        with your message, then delete them, unless the law requires us to keep them. You can
+        ask us to delete them at any time. Support form
         messages are stored in the same database as the game data, but are not linked to
         your player ID. To limit spam, our server briefly holds your IP address in memory
         and does not store it in the database.
@@ -78,7 +79,8 @@ export default function Privacy() {
       <h2 style={h2}>How long</h2>
       <p>
         On your device: until you delete it or your browser clears it. Game data in our database:
-        we keep it for up to 12 months, then delete it. Visit statistics are kept by Vercel under its own retention rules.
+        we keep it only as long as it helps us run and balance the game. You can ask us to delete
+        yours at any time (see How to delete). Visit statistics are kept by Vercel under its own retention rules.
       </p>
 
       <h2 style={h2}>How to delete</h2>
